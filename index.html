@@ -13,7 +13,7 @@
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-image: url('./bg3.jpg') !important;
+      background-image: url('./bg2.jpg') !important;
       background-repeat: repeat;
       background-size: 320px auto;
       background-attachment: fixed;
@@ -163,6 +163,8 @@
         <p class="text-xs text-slate-500 mt-0.5">Tap your Secret Santa group below to log in.</p>
       </div>
 
+      <p id="events-loading" class="hidden text-xs text-slate-500 text-center py-6">Loading events from Supabase...</p>
+      <p id="events-error" class="hidden text-xs text-rose-600 font-medium bg-rose-50 border border-rose-200 rounded-xl p-3"></p>
       <ul id="events-list" class="space-y-2.5"></ul>
       <p id="events-empty" class="hidden text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 rounded-xl">
         No events created yet. Go back and create the first one!
@@ -479,11 +481,7 @@
     // =========================================================
     const SUPABASE_URL = 'https://knsgrojuaywcovaqksey.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_oB4w7r3gTshBfHGSNgW00Q_0YSqraI1';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: {
-        lock: async (_name, _acquireTimeout, fn) => await fn()
-      }
-    });
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     // =========================================================
     // APP STATE
@@ -491,6 +489,8 @@
     const state = {
       loading: true,
       loadFailed: false,
+      eventsLoading: false,
+      eventsError: '',
       view: 'home', // 'home' | 'create' | 'events' | 'login'
       events: [], // all events from ss_events
       selectedEvent: null,
@@ -545,17 +545,15 @@
       render();
 
       try {
-        const [evRes, sessRes] = await withTimeout(
-          Promise.all([
-            sb.from('ss_events').select('*').order('created_at', { ascending: false }),
-            sb.auth.getSession()
-          ]),
-          8000
-        );
+        const sessRes = await withTimeout(sb.auth.getSession(), 6000).catch(() => ({ data: { session: null } }));
+        state.sessionUser = sessRes.data && sessRes.data.session ? sessRes.data.session.user : null;
 
+        const evRes = await withTimeout(
+          sb.from('ss_events').select('*').order('created_at', { ascending: false }),
+          12000
+        );
         if (evRes.error) throw evRes.error;
         state.events = evRes.data || [];
-        state.sessionUser = sessRes.data && sessRes.data.session ? sessRes.data.session.user : null;
 
         const urlEventId = getQueryEventId();
 
@@ -772,7 +770,22 @@
     function renderEventsList() {
       const ul = document.getElementById('events-list');
       const emptyEl = document.getElementById('events-empty');
+      const loadingEl = document.getElementById('events-loading');
+      const errorEl = document.getElementById('events-error');
       ul.innerHTML = '';
+
+      loadingEl.classList.toggle('hidden', !state.eventsLoading);
+      if (state.eventsError) {
+        errorEl.textContent = state.eventsError;
+        errorEl.classList.remove('hidden');
+      } else {
+        errorEl.classList.add('hidden');
+      }
+
+      if (state.eventsLoading || state.eventsError) {
+        emptyEl.classList.add('hidden');
+        return;
+      }
 
       if (state.events.length === 0) {
         emptyEl.classList.remove('hidden');
@@ -1156,14 +1169,28 @@
       render();
     });
 
-    document.getElementById('home-join-btn').addEventListener('click', async () => {
-      state.view = 'events';
+    async function fetchEventsList() {
+      state.eventsLoading = true;
+      state.eventsError = '';
       render();
       try {
-        const { data } = await sb.from('ss_events').select('*').order('created_at', { ascending: false });
+        const { data, error } = await withTimeout(
+          sb.from('ss_events').select('*').order('created_at', { ascending: false }),
+          12000
+        );
+        if (error) throw error;
         state.events = data || [];
+      } catch (err) {
+        state.eventsError = 'Could not load events: ' + (err.message || 'Check connection and tap Refresh');
+      } finally {
+        state.eventsLoading = false;
         render();
-      } catch (e) {}
+      }
+    }
+
+    document.getElementById('home-join-btn').addEventListener('click', () => {
+      state.view = 'events';
+      fetchEventsList();
     });
 
     document.getElementById('create-back-btn').addEventListener('click', () => {
@@ -1177,10 +1204,8 @@
     });
 
     document.getElementById('refresh-events-btn').addEventListener('click', async () => {
-      const { data } = await sb.from('ss_events').select('*').order('created_at', { ascending: false });
-      state.events = data || [];
-      render();
-      showToast('Events refreshed');
+      await fetchEventsList();
+      if (!state.eventsError) showToast('Events refreshed');
     });
 
     document.getElementById('login-back-btn').addEventListener('click', () => {
