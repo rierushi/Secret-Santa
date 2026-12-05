@@ -504,6 +504,7 @@
       showManagePanel: false,
       showPinSetup: false,
       sessionUser: null,
+      accessToken: null,
       currentParticipant: null,
       gifteeId: null,
       gifteeWishes: [],
@@ -539,6 +540,7 @@
         if (!state.sessionUser || !state.currentParticipant) return;
         localStorage.setItem(CACHE_KEY, JSON.stringify({
           sessionUser: { email: state.sessionUser.email },
+          accessToken: state.accessToken,
           selectedEvent: state.selectedEvent,
           participants: state.participants,
           currentParticipant: state.currentParticipant,
@@ -575,13 +577,20 @@
       ]);
     }
 
-    async function restGet(table, queryString) {
+    async function restReq(method, table, queryString, body, useAuth, prefer) {
+      const token = (useAuth && state.accessToken) ? state.accessToken : SUPABASE_KEY;
+      const headers = {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${token}`
+      };
+      if (body !== undefined) headers['Content-Type'] = 'application/json';
+      if (prefer) headers['Prefer'] = prefer;
+      const url = queryString ? `${SUPABASE_URL}/rest/v1/${table}?${queryString}` : `${SUPABASE_URL}/rest/v1/${table}`;
       const res = await withTimeout(
-        fetch(`${SUPABASE_URL}/rest/v1/${table}?${queryString}`, {
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`
-          }
+        fetch(url, {
+          method,
+          headers,
+          body: body !== undefined ? JSON.stringify(body) : undefined
         }),
         10000
       );
@@ -589,13 +598,19 @@
         const txt = await res.text();
         throw new Error(`HTTP ${res.status}: ${txt}`);
       }
-      return await res.json();
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    }
+
+    function restGet(table, queryString, useAuth) {
+      return restReq('GET', table, queryString, undefined, useAuth);
     }
 
     async function initApp() {
       const cached = loadCache();
       if (cached && cached.sessionUser && cached.currentParticipant) {
         state.sessionUser = cached.sessionUser;
+        state.accessToken = cached.accessToken || null;
         state.selectedEvent = cached.selectedEvent;
         state.participants = cached.participants || [];
         state.currentParticipant = cached.currentParticipant;
@@ -618,6 +633,7 @@
         ]);
         state.events = eventsData || [];
         state.sessionUser = sessRes.data && sessRes.data.session ? sessRes.data.session.user : null;
+        state.accessToken = sessRes.data && sessRes.data.session ? sessRes.data.session.access_token : null;
 
         const urlEventId = getQueryEventId();
 
@@ -652,23 +668,18 @@
 
     async function loadLoggedInUserContext(email, preferredEventId) {
       const normalized = email.trim().toLowerCase();
-      let query = sb.from('ss_participants').select('*').ilike('email', normalized);
+      let q = `select=*&email=ilike.${encodeURIComponent(normalized)}&limit=1`;
       if (preferredEventId) {
-        query = query.eq('event_id', preferredEventId);
+        q += `&event_id=eq.${encodeURIComponent(preferredEventId)}`;
       }
-      const { data: matchedRows } = await query.limit(1);
+      const matchedRows = await restGet('ss_participants', q);
 
       if (matchedRows && matchedRows.length > 0) {
         state.currentParticipant = matchedRows[0];
         state.selectedEvent = state.events.find(e => e.id === state.currentParticipant.event_id) || null;
 
         if (state.selectedEvent) {
-          const { data: people } = await sb
-            .from('ss_participants')
-            .select('*')
-            .eq('event_id', state.selectedEvent.id)
-            .order('name', { ascending: true });
-          state.participants = people || [];
+          state.participants = await restGet('ss_participants', `select=*&event_id=eq.${encodeURIComponent(state.selectedEvent.id)}&order=name.asc`) || [];
         }
 
         await loadUserPortalData();
@@ -681,12 +692,12 @@
       if (!state.currentParticipant) return;
       const normalized = state.currentParticipant.email.trim().toLowerCase();
 
-      const [myWishesRes, matchRes] = await Promise.all([
-        sb.from('ss_wishlists').select('*').eq('participant_id', state.currentParticipant.id).order('created_at', { ascending: true }),
-        sb.from('ss_matches').select('*').eq('giver_email', normalized).limit(1)
+      const [myWishes, matchRows] = await Promise.all([
+        restGet('ss_wishlists', `select=*&participant_id=eq.${encodeURIComponent(state.currentParticipant.id)}&order=created_at.asc`),
+        restGet('ss_matches', `select=*&giver_email=eq.${encodeURIComponent(normalized)}&limit=1`, true)
       ]);
-      state.myWishes = myWishesRes.data || [];
-      state.gifteeId = matchRes.data && matchRes.data.length > 0 ? matchRes.data[0].giftee_id : null;
+      state.myWishes = myWishes || [];
+      state.gifteeId = matchRows && matchRows.length > 0 ? matchRows[0].giftee_id : null;
 
       await Promise.all([
         state.gifteeId ? loadGifteeWishlist() : Promise.resolve((state.gifteeWishes = [])),
@@ -697,18 +708,11 @@
 
     async function loadGifteeWishlist() {
       if (!state.gifteeId) return;
-      const { data: wishes } = await sb
-        .from('ss_wishlists')
-        .select('*')
-        .eq('participant_id', state.gifteeId)
-        .order('created_at', { ascending: true });
+      const [wishes, gifteeRows] = await Promise.all([
+        restGet('ss_wishlists', `select=*&participant_id=eq.${encodeURIComponent(state.gifteeId)}&order=created_at.asc`),
+        restGet('ss_participants', `select=needs_reminder&id=eq.${encodeURIComponent(state.gifteeId)}&limit=1`)
+      ]);
       state.gifteeWishes = wishes || [];
-
-      const { data: gifteeRows } = await sb
-        .from('ss_participants')
-        .select('needs_reminder')
-        .eq('id', state.gifteeId)
-        .limit(1);
       state.gifteeNeedsReminder = gifteeRows && gifteeRows.length > 0 ? Boolean(gifteeRows[0].needs_reminder) : false;
     }
 
@@ -718,12 +722,8 @@
         state.allWishlists = [];
         return;
       }
-      const { data } = await sb
-        .from('ss_wishlists')
-        .select('*')
-        .in('participant_id', ids)
-        .order('created_at', { ascending: true });
-      state.allWishlists = data || [];
+      const inList = ids.map(id => encodeURIComponent(id)).join(',');
+      state.allWishlists = await restGet('ss_wishlists', `select=*&participant_id=in.(${inList})&order=created_at.asc`) || [];
     }
 
     // =========================================================
@@ -1396,12 +1396,16 @@
       btn.textContent = '...';
 
       try {
-        const { data, error } = await sb.auth.signInWithPassword({
-          email: person.email,
-          password: 'SS_PIN_' + pin
-        });
+        const { data, error } = await withTimeout(
+          sb.auth.signInWithPassword({
+            email: person.email,
+            password: 'SS_PIN_' + pin
+          }),
+          10000
+        );
         if (error) throw error;
         state.sessionUser = data.user;
+        state.accessToken = data.session ? data.session.access_token : null;
         await loadLoggedInUserContext(data.user.email, state.selectedEvent ? state.selectedEvent.id : null);
         render();
         showToast('Logged in with PIN!');
@@ -1786,6 +1790,7 @@
       if (event === 'SIGNED_IN' && session && session.user) {
         const prevEmail = state.sessionUser ? state.sessionUser.email : null;
         state.sessionUser = session.user;
+        state.accessToken = session.access_token || state.accessToken;
         if (prevEmail !== session.user.email) {
           await loadLoggedInUserContext(session.user.email, getQueryEventId());
           render();
