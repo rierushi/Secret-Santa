@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -956,22 +957,30 @@
       const gifteeId = document.getElementById('giftee-select').value;
       if (!gifteeId || !state.currentParticipant) return;
 
-      const { error } = await sb
-        .from('ss_matches')
-        .upsert({
-          giver_email: state.currentParticipant.email.toLowerCase(),
-          giftee_id: gifteeId
-        }, { onConflict: 'giver_email' });
+      const btn = document.getElementById('save-giftee-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
 
-      if (error) {
-        showToast('Could not save match: ' + error.message);
-        return;
+      try {
+        const { error } = await sb
+          .from('ss_matches')
+          .upsert({
+            giver_email: state.currentParticipant.email.toLowerCase(),
+            giftee_id: gifteeId
+          }, { onConflict: 'giver_email' });
+
+        if (error) throw error;
+        state.gifteeId = gifteeId;
+        render();
+        showToast('Match saved privately!');
+        await loadGifteeWishlist();
+        render();
+      } catch (err) {
+        showToast('Could not save match: ' + (err.message || 'Try again'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save My Match Privately';
       }
-
-      state.gifteeId = gifteeId;
-      await loadGifteeWishlist();
-      render();
-      showToast('Match saved privately!');
     });
 
     document.getElementById('change-giftee-btn').addEventListener('click', async () => {
@@ -998,8 +1007,11 @@
 
     document.getElementById('tab-giftee-btn').addEventListener('click', async () => {
       state.activePortalTab = 'giftee';
-      await loadGifteeWishlist();
       render();
+      try {
+        await loadGifteeWishlist();
+        render();
+      } catch (e) {}
     });
 
     document.getElementById('tab-my-wishlist-btn').addEventListener('click', () => {
@@ -1009,18 +1021,25 @@
 
     document.getElementById('send-reminder-btn').addEventListener('click', async () => {
       if (!state.gifteeId) return;
-      const { error } = await sb
-        .from('ss_participants')
-        .update({ needs_reminder: true })
-        .eq('id', state.gifteeId);
-
-      if (error) {
+      const btn = document.getElementById('send-reminder-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        const { error } = await sb
+          .from('ss_participants')
+          .update({ needs_reminder: true })
+          .eq('id', state.gifteeId);
+        if (error) throw error;
+        state.gifteeNeedsReminder = true;
+        render();
+        showToast('Anonymous reminder sent!');
+      } catch (e) {
         showToast('Could not send reminder');
-        return;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="bell" class="w-3.5 h-3.5"></i><span>Notify Anonymously to Fill Wishlist</span>';
+        if (window.lucide) window.lucide.createIcons();
       }
-      state.gifteeNeedsReminder = true;
-      render();
-      showToast('Anonymous reminder sent!');
     });
 
     document.getElementById('save-wish-btn').addEventListener('click', async () => {
@@ -1036,7 +1055,14 @@
         return;
       }
 
-      if (state.editingWishId) {
+      const btn = document.getElementById('save-wish-btn');
+      const labelEl = document.getElementById('save-wish-label');
+      const prevLabel = labelEl.textContent;
+      btn.disabled = true;
+      labelEl.textContent = 'Saving...';
+
+      try {
+        if (state.editingWishId) {
         const { error } = await sb
           .from('ss_wishlists')
           .update({ title, note })
@@ -1078,20 +1104,37 @@
         state.currentParticipant.needs_reminder = false;
       }
 
-      resetWishForm();
-      render();
+        resetWishForm();
+        render();
+      } catch (err) {
+        showToast('Network error: ' + (err.message || 'Try again'));
+      } finally {
+        btn.disabled = false;
+        if (document.getElementById('save-wish-label').textContent === 'Saving...') {
+          document.getElementById('save-wish-label').textContent = prevLabel;
+        }
+      }
     });
 
     document.getElementById('cancel-edit-wish-btn').addEventListener('click', () => {
       resetWishForm();
     });
 
-    // Listen for auth changes (e.g., returning from Magic Link)
-    sb.auth.onAuthStateChange(async (_event, session) => {
-      state.sessionUser = session ? session.user : null;
-      if (state.sessionUser && state.sessionUser.email && state.participants.length > 0) {
-        await loadLoggedInUserData(state.sessionUser.email);
+    // Listen for auth changes (only react to real sign-in/sign-out, not tab-switch token refreshes)
+    sb.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_OUT') {
+        state.sessionUser = null;
+        state.currentParticipant = null;
         render();
+        return;
+      }
+      if (event === 'SIGNED_IN' && session && session.user) {
+        const prevEmail = state.sessionUser ? state.sessionUser.email : null;
+        state.sessionUser = session.user;
+        if (prevEmail !== session.user.email && state.participants.length > 0) {
+          await loadLoggedInUserData(session.user.email);
+          render();
+        }
       }
     });
 
@@ -1100,3 +1143,4 @@
   </script>
 </body>
 </html>
+```
