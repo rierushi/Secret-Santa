@@ -18,17 +18,25 @@
       background-size: 320px auto;
       background-attachment: fixed;
     }
-    header,
-    .bg-white.rounded-2xl {
-      background: rgba(255, 255, 255, 0.62) !important;
-      backdrop-filter: blur(18px) saturate(180%);
-      -webkit-backdrop-filter: blur(18px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.8) !important;
-      box-shadow:
-        0 10px 30px rgba(15, 23, 42, 0.08),
-        inset 0 1px 1px rgba(255, 255, 255, 0.95) !important;
-      border-radius: 1rem;
-    }
+    header {
+  padding: 1.5rem 1.25rem !important;
+}
+header,
+.bg-white.rounded-2xl {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.90) 0%,
+    rgba(255, 255, 255, 0.76) 100%
+  ) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow:
+    0 20px 45px rgba(0, 0, 0, 0.28),
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.35) !important;
+  border-radius: 1.25rem !important;
+}
   </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-rose-50 via-white to-emerald-50 text-slate-800 antialiased">
