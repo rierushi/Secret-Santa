@@ -19,24 +19,20 @@
       background-attachment: fixed;
     }
     header {
-  padding: 1.5rem 1.25rem !important;
-}
-header,
-.bg-white.rounded-2xl {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.90) 0%,
-    rgba(255, 255, 255, 0.76) 100%
-  ) !important;
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.85) !important;
-  box-shadow:
-    0 20px 45px rgba(0, 0, 0, 0.28),
-    inset 0 1.5px 1px rgba(255, 255, 255, 1),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.35) !important;
-  border-radius: 1.25rem !important;
-}
+      padding: 1.5rem 1.25rem !important;
+    }
+    header,
+    .bg-white.rounded-2xl {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.36)) !important;
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.22),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.35) !important;
+      border-radius: 1.25rem !important;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-rose-50 via-white to-emerald-50 text-slate-800 antialiased">
@@ -537,6 +533,38 @@ header,
       }
     }
 
+    const CACHE_KEY = 'ss_portal_cache_v1';
+    function saveCache() {
+      try {
+        if (!state.sessionUser || !state.currentParticipant) return;
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          sessionUser: { email: state.sessionUser.email },
+          selectedEvent: state.selectedEvent,
+          participants: state.participants,
+          currentParticipant: state.currentParticipant,
+          gifteeId: state.gifteeId,
+          gifteeWishes: state.gifteeWishes,
+          myWishes: state.myWishes,
+          allWishlists: state.allWishlists
+        }));
+      } catch (e) {}
+    }
+
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearCache() {
+      try {
+        localStorage.removeItem(CACHE_KEY);
+      } catch (e) {}
+    }
+
     // =========================================================
     // DATA LOADING
     // =========================================================
@@ -548,9 +576,23 @@ header,
     }
 
     async function initApp() {
-      state.loading = true;
+      const cached = loadCache();
+      if (cached && cached.sessionUser && cached.currentParticipant) {
+        state.sessionUser = cached.sessionUser;
+        state.selectedEvent = cached.selectedEvent;
+        state.participants = cached.participants || [];
+        state.currentParticipant = cached.currentParticipant;
+        state.gifteeId = cached.gifteeId || null;
+        state.gifteeWishes = cached.gifteeWishes || [];
+        state.myWishes = cached.myWishes || [];
+        state.allWishlists = cached.allWishlists || [];
+        state.loading = false;
+        render();
+      } else {
+        state.loading = true;
+        render();
+      }
       state.loadFailed = false;
-      render();
 
       try {
         const sessRes = await withTimeout(sb.auth.getSession(), 6000).catch(() => ({ data: { session: null } }));
@@ -641,6 +683,7 @@ header,
         state.gifteeId ? loadGifteeWishlist() : Promise.resolve((state.gifteeWishes = [])),
         loadAllWishlists()
       ]);
+      saveCache();
     }
 
     async function loadGifteeWishlist() {
@@ -1541,6 +1584,7 @@ header,
     });
 
     document.getElementById('logout-btn').addEventListener('click', () => {
+      clearCache();
       try {
         sb.auth.signOut({ scope: 'local' });
         Object.keys(localStorage).forEach(k => {
