@@ -575,6 +575,23 @@
       ]);
     }
 
+    async function restGet(table, queryString) {
+      const res = await withTimeout(
+        fetch(`${SUPABASE_URL}/rest/v1/${table}?${queryString}`, {
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`
+          }
+        }),
+        10000
+      );
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(`HTTP ${res.status}: ${txt}`);
+      }
+      return await res.json();
+    }
+
     async function initApp() {
       const cached = loadCache();
       if (cached && cached.sessionUser && cached.currentParticipant) {
@@ -595,15 +612,12 @@
       state.loadFailed = false;
 
       try {
-        const sessRes = await withTimeout(sb.auth.getSession(), 6000).catch(() => ({ data: { session: null } }));
+        const [eventsData, sessRes] = await Promise.all([
+          restGet('ss_events', 'select=*&order=created_at.desc'),
+          withTimeout(sb.auth.getSession(), 4000).catch(() => ({ data: { session: null } }))
+        ]);
+        state.events = eventsData || [];
         state.sessionUser = sessRes.data && sessRes.data.session ? sessRes.data.session.user : null;
-
-        const evRes = await withTimeout(
-          sb.from('ss_events').select('*').order('created_at', { ascending: false }),
-          12000
-        );
-        if (evRes.error) throw evRes.error;
-        state.events = evRes.data || [];
 
         const urlEventId = getQueryEventId();
 
@@ -631,12 +645,7 @@
 
     async function selectEventForLogin(eventObj) {
       state.selectedEvent = eventObj;
-      const { data: people, error } = await sb
-        .from('ss_participants')
-        .select('*')
-        .eq('event_id', eventObj.id)
-        .order('name', { ascending: true });
-      if (error) throw error;
+      const people = await restGet('ss_participants', `select=*&event_id=eq.${encodeURIComponent(eventObj.id)}&order=name.asc`);
       state.participants = people || [];
       state.view = 'login';
     }
@@ -1225,11 +1234,7 @@
       state.eventsError = '';
       render();
       try {
-        const { data, error } = await withTimeout(
-          sb.from('ss_events').select('*').order('created_at', { ascending: false }),
-          12000
-        );
-        if (error) throw error;
+        const data = await restGet('ss_events', 'select=*&order=created_at.desc');
         state.events = data || [];
       } catch (err) {
         state.eventsError = 'Could not load events: ' + (err.message || 'Check connection and tap Refresh');
