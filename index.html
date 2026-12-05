@@ -18,7 +18,7 @@
   background-size: 320px auto;
   background-attachment: fixed;
 }
-    header,
+header,
 .bg-white.rounded-2xl {
   background: rgba(255, 255, 255, 0.58) !important;
   backdrop-filter: blur(18px) saturate(180%);
@@ -34,7 +34,7 @@
 <body class="min-h-screen bg-gradient-to-br from-rose-50 via-white to-emerald-50 text-slate-800 antialiased">
   <div class="max-w-xl mx-auto px-4 py-8 sm:py-10">
     <!-- Header -->
-    <header class="text-center mb-6 bg-white/95 backdrop-blur-sm rounded-2xl shadow-sm border border-slate-200/80 px-5 py-5">
+    <header class="text-center mb-6">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-semibold mb-2.5">
         <i data-lucide="gift" class="w-3.5 h-3.5"></i>
         <span>Secret Santa Portal</span>
@@ -204,10 +204,26 @@
           <strong id="login-email-text" class="text-slate-800 font-medium truncate"></strong>
         </div>
 
+        <!-- 4-Digit PIN Login (shown if user has set a PIN) -->
+        <div id="pin-login-wrap" class="hidden space-y-2.5 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <label for="login-pin-input" class="block text-xs font-semibold text-slate-700">Quick 4-Digit PIN</label>
+          <div class="flex gap-2">
+            <input id="login-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
+            <button id="pin-login-btn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">
+              Log In
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 text-center">or verify with your email below</p>
+        </div>
+
         <button id="send-link-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
           <i data-lucide="mail" class="w-4 h-4"></i>
           <span>Send Sign-In Link to Email</span>
         </button>
+
+        <p class="text-[11px] text-slate-500 text-center leading-relaxed">
+          Tip: Open the email link in <strong>Chrome</strong> and don't tap Log Out—you'll stay logged in automatically on this device!
+        </p>
 
         <p id="login-error" class="hidden text-xs text-rose-600 font-medium bg-rose-50 border border-rose-200 rounded-xl p-3"></p>
 
@@ -237,6 +253,10 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
+          <button id="open-pin-setup-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 flex items-center gap-1">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+            <span id="pin-btn-label">Set PIN</span>
+          </button>
           <button id="open-manage-event-btn" type="button" class="hidden px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700 hover:bg-rose-100 flex items-center gap-1">
             <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
             <span>Manage</span>
@@ -246,6 +266,24 @@
             <span>Log Out</span>
           </button>
         </div>
+      </div>
+
+      <!-- QUICK 4-DIGIT PIN SETUP PANEL -->
+      <div id="pin-setup-panel" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Quick 4-Digit PIN</h3>
+            <p class="text-xs text-slate-500">Set a 4-digit PIN so you can log back in without waiting for an email.</p>
+          </div>
+          <button id="close-pin-setup-btn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-900">Close</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="new-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="Enter 4 digits" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <button id="save-pin-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+            Save PIN
+          </button>
+        </div>
+        <p id="pin-setup-error" class="hidden text-xs text-rose-600 font-medium"></p>
       </div>
 
       <!-- ORGANIZER-ONLY IN-PORTAL EDIT PANEL -->
@@ -451,6 +489,7 @@
       newDraftParticipants: [], // blank draft list for creating a new event
       editDraftParticipants: [], // draft list when organizer edits inside portal
       showManagePanel: false,
+      showPinSetup: false,
       sessionUser: null,
       currentParticipant: null,
       gifteeId: null,
@@ -803,6 +842,15 @@
 
       const selected = state.participants.find(p => p.id === select.value) || state.participants[0];
       document.getElementById('login-email-text').textContent = selected.email;
+
+      const hasPin = Boolean(selected.has_pin);
+      document.getElementById('pin-login-wrap').classList.toggle('hidden', !hasPin);
+      const sendBtn = document.getElementById('send-link-btn');
+      if (hasPin) {
+        sendBtn.className = 'w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition flex items-center justify-center gap-2';
+      } else {
+        sendBtn.className = 'w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2';
+      }
     }
 
     function renderPortal() {
@@ -834,6 +882,8 @@
       const isOrganizer = state.selectedEvent &&
         state.selectedEvent.organizer_name &&
         user.name.trim().toLowerCase() === state.selectedEvent.organizer_name.trim().toLowerCase();
+      document.getElementById('pin-btn-label').textContent = user.has_pin ? 'Change PIN' : 'Set PIN';
+      document.getElementById('pin-setup-panel').classList.toggle('hidden', !state.showPinSetup);
       manageBtn.classList.toggle('hidden', !isOrganizer);
       managePanel.classList.toggle('hidden', !isOrganizer || !state.showManagePanel);
 
@@ -1222,13 +1272,48 @@
     // =========================================================
     // LOGIN FLOW
     // =========================================================
-    document.getElementById('login-person-select').addEventListener('change', (e) => {
-      const person = state.participants.find(p => p.id === e.target.value);
-      if (person) {
-        document.getElementById('login-email-text').textContent = person.email;
-      }
+    document.getElementById('login-person-select').addEventListener('change', () => {
       document.getElementById('link-sent-box').classList.add('hidden');
       document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('login-pin-input').value = '';
+      renderLogin();
+    });
+
+    document.getElementById('pin-login-btn').addEventListener('click', async () => {
+      const userId = document.getElementById('login-person-select').value;
+      const person = state.participants.find(p => p.id === userId);
+      const pin = document.getElementById('login-pin-input').value.trim();
+      const errEl = document.getElementById('login-error');
+      errEl.classList.add('hidden');
+
+      if (!person) return;
+      if (!/^\d{4}$/.test(pin)) {
+        errEl.textContent = 'Enter your 4-digit PIN.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('pin-login-btn');
+      btn.disabled = true;
+      btn.textContent = '...';
+
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({
+          email: person.email,
+          password: 'SS_PIN_' + pin
+        });
+        if (error) throw error;
+        state.sessionUser = data.user;
+        await loadLoggedInUserContext(data.user.email, state.selectedEvent ? state.selectedEvent.id : null);
+        render();
+        showToast('Logged in with PIN!');
+      } catch (err) {
+        errEl.textContent = 'Incorrect PIN. Try again or use the email sign-in link below.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Log In';
+      }
     });
 
     document.getElementById('send-link-btn').addEventListener('click', async () => {
@@ -1270,6 +1355,57 @@
     // =========================================================
     // PORTAL & ORGANIZER MANAGE ACTIONS
     // =========================================================
+    document.getElementById('open-pin-setup-btn').addEventListener('click', () => {
+      state.showPinSetup = !state.showPinSetup;
+      document.getElementById('pin-setup-error').classList.add('hidden');
+      document.getElementById('new-pin-input').value = '';
+      render();
+    });
+
+    document.getElementById('close-pin-setup-btn').addEventListener('click', () => {
+      state.showPinSetup = false;
+      render();
+    });
+
+    document.getElementById('save-pin-btn').addEventListener('click', async () => {
+      if (!state.currentParticipant) return;
+      const pin = document.getElementById('new-pin-input').value.trim();
+      const errEl = document.getElementById('pin-setup-error');
+      errEl.classList.add('hidden');
+
+      if (!/^\d{4}$/.test(pin)) {
+        errEl.textContent = 'Please enter exactly 4 numbers (e.g., 4829).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('save-pin-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        const { error: authErr } = await sb.auth.updateUser({ password: 'SS_PIN_' + pin });
+        if (authErr) throw authErr;
+
+        const { error: dbErr } = await sb
+          .from('ss_participants')
+          .update({ has_pin: true })
+          .eq('id', state.currentParticipant.id);
+        if (dbErr) throw dbErr;
+
+        state.currentParticipant.has_pin = true;
+        state.showPinSetup = false;
+        render();
+        showToast('4-digit PIN saved! You can use it next time you log in.');
+      } catch (err) {
+        errEl.textContent = err.message || 'Could not save PIN.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save PIN';
+      }
+    });
+
     document.getElementById('open-manage-event-btn').addEventListener('click', () => {
       if (!state.selectedEvent) return;
       state.showManagePanel = !state.showManagePanel;
