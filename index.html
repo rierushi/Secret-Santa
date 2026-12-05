@@ -322,11 +322,15 @@
         </button>
       </div>
 
-      <!-- Unmatched email warning -->
+      <!-- Unmatched email / slow connection warning -->
       <div id="not-in-roster-box" class="hidden bg-white rounded-2xl shadow-sm border border-amber-200 p-6 text-center space-y-3">
-        <p class="text-sm font-semibold text-slate-900">Your email isn't on this event's participant list</p>
+        <p id="not-in-roster-title" class="text-sm font-semibold text-slate-900">Your email isn't on this event's participant list</p>
         <p id="not-in-roster-email" class="text-xs text-slate-500"></p>
-        <p class="text-xs text-slate-500">Ask the organizer to add this exact email, then refresh.</p>
+        <p id="not-in-roster-sub" class="text-xs text-slate-500">Ask the organizer to add this exact email, then refresh.</p>
+        <button id="retry-load-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Retry Loading</span>
+        </button>
       </div>
 
       <!-- Anonymous Reminder Alert -->
@@ -486,6 +490,7 @@
     // =========================================================
     const state = {
       loading: true,
+      loadFailed: false,
       view: 'home', // 'home' | 'create' | 'events' | 'login'
       events: [], // all events from ss_events
       selectedEvent: null,
@@ -527,37 +532,39 @@
     // =========================================================
     // DATA LOADING
     // =========================================================
+    function withTimeout(promise, ms) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Request timed out')), ms))
+      ]);
+    }
+
     async function initApp() {
       state.loading = true;
+      state.loadFailed = false;
       render();
 
-      const safetyTimer = setTimeout(() => {
-        if (state.loading) {
-          state.loading = false;
-          render();
-        }
-      }, 7000);
-
       try {
-        const { data: events, error: evErr } = await sb
-          .from('ss_events')
-          .select('*')
-          .order('created_at', { ascending: false });
-        if (evErr) throw evErr;
-        state.events = events || [];
+        const [evRes, sessRes] = await withTimeout(
+          Promise.all([
+            sb.from('ss_events').select('*').order('created_at', { ascending: false }),
+            sb.auth.getSession()
+          ]),
+          8000
+        );
 
-        const { data: sessionData } = await sb.auth.getSession();
-        state.sessionUser = sessionData && sessionData.session ? sessionData.session.user : null;
+        if (evRes.error) throw evRes.error;
+        state.events = evRes.data || [];
+        state.sessionUser = sessRes.data && sessRes.data.session ? sessRes.data.session.user : null;
 
         const urlEventId = getQueryEventId();
 
         if (state.sessionUser && state.sessionUser.email) {
-          // Find which event this logged-in user belongs to (prefer URL param if present)
-          await loadLoggedInUserContext(state.sessionUser.email, urlEventId);
+          await withTimeout(loadLoggedInUserContext(state.sessionUser.email, urlEventId), 8000);
         } else if (urlEventId) {
           const found = state.events.find(e => e.id === urlEventId);
           if (found) {
-            await selectEventForLogin(found);
+            await withTimeout(selectEventForLogin(found), 6000);
           } else {
             state.view = 'home';
           }
@@ -566,9 +573,9 @@
         }
       } catch (err) {
         console.error(err);
-        showToast('Connection error: ' + (err.message || 'Check network'));
+        state.loadFailed = true;
+        showToast('Slow connection — tap Retry Loading');
       } finally {
-        clearTimeout(safetyTimer);
         state.loading = false;
         render();
       }
@@ -868,7 +875,15 @@
         document.getElementById('portal-avatar').textContent = '?';
         document.getElementById('portal-user-name').textContent = state.sessionUser.email;
         notInRosterBox.classList.remove('hidden');
-        document.getElementById('not-in-roster-email').textContent = `Signed in as ${state.sessionUser.email}`;
+        if (state.loadFailed) {
+          document.getElementById('not-in-roster-title').textContent = 'Slow connection to database';
+          document.getElementById('not-in-roster-email').textContent = `Signed in as ${state.sessionUser.email}`;
+          document.getElementById('not-in-roster-sub').textContent = 'Your data is safe! Tap Retry Loading below.';
+        } else {
+          document.getElementById('not-in-roster-title').textContent = "Your email isn't on this event's participant list";
+          document.getElementById('not-in-roster-email').textContent = `Signed in as ${state.sessionUser.email}`;
+          document.getElementById('not-in-roster-sub').textContent = 'Ask the organizer to add this exact email, then refresh.';
+        }
         pickCard.classList.add('hidden');
         menuWrap.classList.add('hidden');
         reminderBanner.classList.add('hidden');
@@ -1488,8 +1503,17 @@
       }
     });
 
-    document.getElementById('logout-btn').addEventListener('click', async () => {
-      await sb.auth.signOut();
+    document.getElementById('retry-load-btn').addEventListener('click', () => {
+      initApp();
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      try {
+        sb.auth.signOut({ scope: 'local' });
+        Object.keys(localStorage).forEach(k => {
+          if (k.startsWith('sb-')) localStorage.removeItem(k);
+        });
+      } catch (e) {}
       state.sessionUser = null;
       state.currentParticipant = null;
       state.gifteeId = null;
@@ -1497,6 +1521,8 @@
       state.gifteeWishes = [];
       state.allWishlists = [];
       state.showManagePanel = false;
+      state.showPinSetup = false;
+      state.loadFailed = false;
       state.view = 'home';
       resetWishForm();
       render();
