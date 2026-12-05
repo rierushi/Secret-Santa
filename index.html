@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Santa — Live Wishlist &amp; Match Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-rose-50 via-white to-emerald-50 text-slate-800 antialiased">
+  <div class="max-w-xl mx-auto px-4 py-8 sm:py-10">
+    <!-- Header -->
+    <header class="text-center mb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-semibold mb-2.5">
+        <i data-lucide="gift" class="w-3.5 h-3.5"></i>
+        <span id="connection-badge">Connected to Live Database</span>
+      </div>
+      <h1 id="app-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Secret Santa</h1>
+      <p id="app-subtitle" class="text-sm text-slate-600 mt-1">Private logins, secret matches, and wishlists — zero spoilers.</p>
+    </header>
+
+    <!-- Loading Spinner -->
+    <div id="loading-view" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-10 text-center space-y-3">
+      <div class="w-8 h-8 border-2 border-rose-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+      <p class="text-sm text-slate-500">Connecting to your Secret Santa database...</p>
+    </div>
+
+    <!-- Top Mode Switcher (Hidden when logged in) -->
+    <nav id="top-nav" class="hidden grid grid-cols-2 gap-1.5 p-1 bg-slate-200/70 rounded-xl mb-6">
+      <button id="nav-setup-btn" type="button" class="py-2 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm">
+        <i data-lucide="settings-2" class="w-4 h-4"></i>
+        <span>Organizer Setup</span>
+      </button>
+      <button id="nav-login-btn" type="button" class="py-2 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+        <i data-lucide="log-in" class="w-4 h-4"></i>
+        <span>Participant Login</span>
+      </button>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg flex items-center gap-2 max-w-[90vw]">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="toast-message"></span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: ORGANIZER SETUP                                   -->
+    <!-- ========================================================= -->
+    <main id="setup-view" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7 space-y-6">
+      <section class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-semibold text-slate-900">1. Event Details</h2>
+          <span id="event-saved-pill" class="hidden text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Saved in Supabase</span>
+        </div>
+
+        <div>
+          <label for="event-name" class="block text-sm font-medium text-slate-700 mb-1.5">Event Name</label>
+          <input id="event-name" type="text" placeholder="e.g., Barkada Holiday Exchange" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="organizer-name" class="block text-sm font-medium text-slate-700 mb-1.5">Organizer Name</label>
+            <input id="organizer-name" type="text" placeholder="e.g., Alex" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
+          </div>
+          <div>
+            <label for="gift-budget" class="block text-sm font-medium text-slate-700 mb-1.5">Gift Budget <span class="text-slate-400 font-normal">(optional)</span></label>
+            <input id="gift-budget" type="text" placeholder="e.g., ₱500 or $25" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Add Participants (Name + Email) -->
+      <section class="space-y-3 pt-4 border-t border-slate-100">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-semibold text-slate-900">2. Participants &amp; Emails</h2>
+          <span id="participant-count" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">0 people</span>
+        </div>
+        <p class="text-xs text-slate-500">Include yourself here too if you're joining the gift exchange!</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="participant-name-input" type="text" placeholder="Name (e.g., Maya)" class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
+          <input id="participant-email-input" type="email" placeholder="Email (maya@gmail.com)" class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
+          <button id="add-participant-btn" type="button" class="sm:col-span-2 py-2.5 px-3 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition flex items-center justify-center gap-1">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add</span>
+          </button>
+        </div>
+
+        <p id="setup-error" class="hidden text-xs text-rose-600 font-medium"></p>
+
+        <ul id="participant-list" class="space-y-2 pt-1"></ul>
+        <p id="empty-hint" class="text-xs text-slate-400 text-center py-4 border border-dashed border-slate-200 rounded-xl">
+          Add everyone's name and real email so they can log in with their own inbox.
+        </p>
+      </section>
+
+      <button id="save-event-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+        <i data-lucide="save" class="w-4 h-4"></i>
+        <span>Save Event &amp; Go to Login</span>
+      </button>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: PARTICIPANT EMAIL MAGIC LINK LOGIN                -->
+    <!-- ========================================================= -->
+    <section id="login-view" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7 space-y-5">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Log In to Your Name</h2>
+        <p class="text-sm text-slate-500 mt-0.5">Select your name and we'll email you a private sign-in link.</p>
+      </div>
+
+      <div id="login-empty-warning" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-800">
+        No participants saved yet. Switch to <strong>Organizer Setup</strong>, add your group, and click <strong>Save Event</strong> first!
+      </div>
+
+      <div id="login-form-wrap" class="space-y-4">
+        <div>
+          <label for="login-person-select" class="block text-sm font-medium text-slate-700 mb-1.5">Who are you?</label>
+          <select id="login-person-select" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"></select>
+        </div>
+
+        <div class="text-xs text-slate-500 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/70 flex items-center justify-between gap-2">
+          <span>Sign-in link will be sent to:</span>
+          <strong id="login-email-text" class="text-slate-800 font-medium truncate"></strong>
+        </div>
+
+        <button id="send-link-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="mail" class="w-4 h-4"></i>
+          <span>Send Sign-In Link to Email</span>
+        </button>
+
+        <p id="login-error" class="hidden text-xs text-rose-600 font-medium bg-rose-50 border border-rose-200 rounded-xl p-3"></p>
+
+        <div id="link-sent-box" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+          <div class="flex items-center gap-2 text-sm font-semibold text-emerald-800">
+            <i data-lucide="mail-check" class="w-4 h-4"></i>
+            <span>Check your email!</span>
+          </div>
+          <p class="text-xs text-emerald-900">
+            We sent a sign-in link to <strong id="sent-email-display"></strong>. Open your inbox and tap <strong>Sign in</strong> to enter your private portal.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: LOGGED-IN PARTICIPANT PORTAL (PRIVATE)            -->
+    <!-- ========================================================= -->
+    <section id="portal-view" class="hidden space-y-5">
+      <!-- User Bar -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 px-5 py-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="portal-avatar" class="w-10 h-10 rounded-full bg-rose-100 text-rose-700 font-bold text-sm flex items-center justify-center shrink-0"></div>
+          <div class="min-w-0">
+            <p class="text-xs text-slate-500">Logged in privately as</p>
+            <p id="portal-user-name" class="text-sm font-bold text-slate-900 truncate"></p>
+          </div>
+        </div>
+        <button id="logout-btn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 flex items-center gap-1.5 shrink-0">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Log Out</span>
+        </button>
+      </div>
+
+      <!-- Unmatched email warning -->
+      <div id="not-in-roster-box" class="hidden bg-white rounded-2xl shadow-sm border border-amber-200 p-6 text-center space-y-3">
+        <p class="text-sm font-semibold text-slate-900">Your email isn't on the participant list yet</p>
+        <p id="not-in-roster-email" class="text-xs text-slate-500"></p>
+        <p class="text-xs text-slate-500">Ask the organizer to add this exact email in Organizer Setup, then refresh.</p>
+      </div>
+
+      <!-- Anonymous Reminder Alert -->
+      <div id="reminder-banner" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+        <i data-lucide="bell-ring" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+        <div class="text-sm text-amber-900 flex-1">
+          <p class="font-semibold">Anonymous Reminder from your Secret Santa!</p>
+          <p class="text-xs text-amber-800 mt-0.5">Whoever drew your name is waiting to see your gift ideas. Add a few items to your wishlist!</p>
+        </div>
+      </div>
+
+      <!-- STEP A: Choose Who You Drew -->
+      <div id="pick-giftee-card" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 rounded-xl bg-rose-100 text-rose-600">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Who did you draw?</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Select the person you're gifting. Protected by database security so only you can ever see it.</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="giftee-select" class="block text-sm font-medium text-slate-700 mb-1.5">Select your giftee</label>
+          <select id="giftee-select" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"></select>
+        </div>
+
+        <button id="save-giftee-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition">
+          Save My Match Privately
+        </button>
+      </div>
+
+      <!-- STEP B: Main Menu -->
+      <div id="portal-menu-wrap" class="hidden space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-200/70 rounded-xl">
+          <button id="tab-giftee-btn" type="button" class="py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm">
+            <i data-lucide="gift" class="w-4 h-4 text-rose-600"></i>
+            <span>Who I Drew</span>
+          </button>
+          <button id="tab-my-wishlist-btn" type="button" class="py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>
+            <span>My Wishlist</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: GIFTEE'S WISHLIST -->
+        <div id="giftee-panel" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">You are gifting</p>
+              <div class="flex items-center gap-2 mt-1">
+                <h3 id="giftee-name-display" class="text-xl font-bold text-slate-900"></h3>
+                <button id="toggle-privacy-btn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium flex items-center gap-1">
+                  <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                  <span>Hide</span>
+                </button>
+              </div>
+            </div>
+            <button id="change-giftee-btn" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800 underline">
+              Change name
+            </button>
+          </div>
+
+          <!-- Giftee Wishlist Items -->
+          <div id="giftee-wishlist-filled" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-semibold text-slate-900">Their Wishlist</h4>
+              <button id="refresh-giftee-btn" type="button" class="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                <span>Refresh</span>
+              </button>
+            </div>
+            <ul id="giftee-wishlist-items" class="space-y-2.5"></ul>
+          </div>
+
+          <!-- Empty State + Anonymous Reminder -->
+          <div id="giftee-wishlist-empty" class="hidden text-center py-6 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 space-y-3">
+            <div class="w-10 h-10 rounded-full bg-slate-200/70 text-slate-500 flex items-center justify-center mx-auto">
+              <i data-lucide="hourglass" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-slate-800">No wishlist yet</p>
+              <p class="text-xs text-slate-500 mt-1">They haven't added any gift ideas yet. Hang tight and check back later—or send a gentle anonymous nudge!</p>
+            </div>
+            <button id="send-reminder-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition">
+              <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+              <span>Notify Anonymously to Fill Wishlist</span>
+            </button>
+            <p id="reminder-sent-note" class="hidden text-xs text-emerald-700 font-medium">
+              Anonymous reminder sent! They'll see it next time they log in.
+            </p>
+          </div>
+        </div>
+
+        <!-- TAB 2: MY WISHLIST -->
+        <div id="my-wishlist-panel" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-5">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">My Wishlist</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Only the person who drew your name can see these items.</p>
+          </div>
+
+          <div class="space-y-2.5 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+            <input id="wish-title-input" type="text" placeholder="Gift idea (e.g., Ceramic coffee mug)" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+            <input id="wish-note-input" type="text" placeholder="Optional note, size, color, or link..." class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+            <div class="flex gap-2">
+              <button id="save-wish-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span id="save-wish-label">Add to Wishlist</span>
+              </button>
+              <button id="cancel-edit-wish-btn" type="button" class="hidden py-2.5 px-3.5 rounded-xl border border-slate-300 bg-white text-slate-600 text-sm font-medium hover:bg-slate-100">
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <ul id="my-wishlist-items" class="space-y-2.5"></ul>
+          <p id="my-wishlist-empty" class="text-xs text-slate-400 text-center py-4 border border-dashed border-slate-200 rounded-xl">
+            Your wishlist is empty. Add a few ideas so your Secret Santa knows what you'd love!
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // SUPABASE CONFIGURATION
+    // =========================================================
+    const SUPABASE_URL = 'https://knsgrojuaywcovaqksey.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_oB4w7r3gTshBfHGSNgW00Q_0YSqraI1';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // =========================================================
+    // APP STATE
+    // =========================================================
+    const state = {
+      loading: true,
+      activeMode: 'setup', // 'setup' | 'login'
+      event: null, // { id, name, budget, organizer_name }
+      participants: [], // [{ id, event_id, name, email, needs_reminder }]
+      draftParticipants: [], // local list before saving to Supabase
+      sessionUser: null, // auth user { email }
+      currentParticipant: null, // matched row from ss_participants
+      gifteeId: null,
+      gifteeWishes: [],
+      gifteeNeedsReminder: false,
+      myWishes: [],
+      activePortalTab: 'giftee',
+      hideGifteeName: false,
+      editingWishId: null
+    };
+
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    // =========================================================
+    // DATA LOADING FROM SUPABASE
+    // =========================================================
+    async function loadDatabaseData() {
+      state.loading = true;
+      render();
+
+      try {
+        // 1. Load latest event
+        const { data: events, error: evErr } = await sb
+          .from('ss_events')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(1);
+
+        if (evErr) throw evErr;
+
+        state.event = events && events.length > 0 ? events[0] : null;
+
+        if (state.event) {
+          const { data: people, error: pErr } = await sb
+            .from('ss_participants')
+            .select('*')
+            .eq('event_id', state.event.id)
+            .order('name', { ascending: true });
+          if (pErr) throw pErr;
+          state.participants = people || [];
+          state.draftParticipants = [...state.participants];
+        } else {
+          state.participants = [];
+          state.draftParticipants = [];
+        }
+
+        // 2. Check active auth session
+        const { data: sessionData } = await sb.auth.getSession();
+        state.sessionUser = sessionData && sessionData.session ? sessionData.session.user : null;
+
+        if (state.sessionUser && state.sessionUser.email) {
+          await loadLoggedInUserData(state.sessionUser.email);
+        } else {
+          state.currentParticipant = null;
+          state.gifteeId = null;
+          state.myWishes = [];
+          state.gifteeWishes = [];
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Database error: ' + (err.message || 'Check connection'));
+      } finally {
+        state.loading = false;
+        render();
+      }
+    }
+
+    async function loadLoggedInUserData(email) {
+      const normalized = email.trim().toLowerCase();
+      state.currentParticipant = state.participants.find(
+        p => p.email.trim().toLowerCase() === normalized
+      ) || null;
+
+      if (!state.currentParticipant) return;
+
+      // Load my wishlist
+      const { data: myWishes } = await sb
+        .from('ss_wishlists')
+        .select('*')
+        .eq('participant_id', state.currentParticipant.id)
+        .order('created_at', { ascending: true });
+      state.myWishes = myWishes || [];
+
+      // Load my private match (RLS allows only my row)
+      const { data: matchRows } = await sb
+        .from('ss_matches')
+        .select('*')
+        .eq('giver_email', normalized)
+        .limit(1);
+
+      state.gifteeId = matchRows && matchRows.length > 0 ? matchRows[0].giftee_id : null;
+
+      if (state.gifteeId) {
+        await loadGifteeWishlist();
+      } else {
+        state.gifteeWishes = [];
+      }
+    }
+
+    async function loadGifteeWishlist() {
+      if (!state.gifteeId) return;
+      const { data: wishes } = await sb
+        .from('ss_wishlists')
+        .select('*')
+        .eq('participant_id', state.gifteeId)
+        .order('created_at', { ascending: true });
+      state.gifteeWishes = wishes || [];
+
+      const { data: gifteeRows } = await sb
+        .from('ss_participants')
+        .select('needs_reminder')
+        .eq('id', state.gifteeId)
+        .limit(1);
+      state.gifteeNeedsReminder = gifteeRows && gifteeRows.length > 0 ? Boolean(gifteeRows[0].needs_reminder) : false;
+    }
+
+    // =========================================================
+    // RENDERING
+    // =========================================================
+    function render() {
+      const loadingView = document.getElementById('loading-view');
+      const topNav = document.getElementById('top-nav');
+      const setupView = document.getElementById('setup-view');
+      const loginView = document.getElementById('login-view');
+      const portalView = document.getElementById('portal-view');
+
+      if (state.loading) {
+        loadingView.classList.remove('hidden');
+        topNav.classList.add('hidden');
+        setupView.classList.add('hidden');
+        loginView.classList.add('hidden');
+        portalView.classList.add('hidden');
+        return;
+      }
+
+      loadingView.classList.add('hidden');
+
+      if (state.event) {
+        document.getElementById('app-title').textContent = state.event.name;
+        document.getElementById('app-subtitle').textContent = state.event.budget
+          ? `Budget: ${state.event.budget} · Private wishlists & zero spoilers`
+          : 'Private logins, secret matches, and wishlists — zero spoilers.';
+      } else {
+        document.getElementById('app-title').textContent = 'Secret Santa';
+        document.getElementById('app-subtitle').textContent = 'Private logins, secret matches, and wishlists — zero spoilers.';
+      }
+
+      if (state.sessionUser) {
+        topNav.classList.add('hidden');
+        setupView.classList.add('hidden');
+        loginView.classList.add('hidden');
+        portalView.classList.remove('hidden');
+        renderPortal();
+      } else {
+        topNav.classList.remove('hidden');
+        portalView.classList.add('hidden');
+
+        const navSetupBtn = document.getElementById('nav-setup-btn');
+        const navLoginBtn = document.getElementById('nav-login-btn');
+
+        if (state.activeMode === 'setup') {
+          setupView.classList.remove('hidden');
+          loginView.classList.add('hidden');
+          navSetupBtn.className = 'py-2 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm';
+          navLoginBtn.className = 'py-2 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+          renderSetup();
+        } else {
+          setupView.classList.add('hidden');
+          loginView.classList.remove('hidden');
+          navLoginBtn.className = 'py-2 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm';
+          navSetupBtn.className = 'py-2 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+          renderLogin();
+        }
+      }
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderSetup() {
+      if (state.event) {
+        if (!document.getElementById('event-name').value) {
+          document.getElementById('event-name').value = state.event.name || '';
+        }
+        if (!document.getElementById('organizer-name').value) {
+          document.getElementById('organizer-name').value = state.event.organizer_name || '';
+        }
+        if (!document.getElementById('gift-budget').value) {
+          document.getElementById('gift-budget').value = state.event.budget || '';
+        }
+        document.getElementById('event-saved-pill').classList.remove('hidden');
+      } else {
+        document.getElementById('event-saved-pill').classList.add('hidden');
+      }
+
+      const list = state.draftParticipants;
+      document.getElementById('participant-count').textContent = `${list.length} ${list.length === 1 ? 'person' : 'people'}`;
+      document.getElementById('empty-hint').classList.toggle('hidden', list.length > 0);
+
+      const ul = document.getElementById('participant-list');
+      ul.innerHTML = '';
+
+      list.forEach((person, index) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-sm gap-2';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2.5 min-w-0';
+
+        const avatar = document.createElement('span');
+        avatar.className = 'w-7 h-7 rounded-full bg-rose-100 text-rose-700 font-semibold text-xs flex items-center justify-center shrink-0';
+        avatar.textContent = person.name.charAt(0).toUpperCase();
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0';
+        const nameP = document.createElement('p');
+        nameP.className = 'font-medium text-slate-800 truncate';
+        nameP.textContent = person.name;
+        const emailP = document.createElement('p');
+        emailP.className = 'text-xs text-slate-500 truncate';
+        emailP.textContent = person.email;
+
+        info.appendChild(nameP);
+        info.appendChild(emailP);
+        left.appendChild(avatar);
+        left.appendChild(info);
+        li.appendChild(left);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'text-slate-400 hover:text-rose-600 p-1 rounded-lg transition shrink-0';
+        removeBtn.setAttribute('aria-label', `Remove ${person.name}`);
+        removeBtn.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i>';
+        removeBtn.addEventListener('click', () => {
+          state.draftParticipants.splice(index, 1);
+          renderSetup();
+          if (window.lucide) window.lucide.createIcons();
+        });
+        li.appendChild(removeBtn);
+
+        ul.appendChild(li);
+      });
+    }
+
+    function renderLogin() {
+      const emptyWarn = document.getElementById('login-empty-warning');
+      const formWrap = document.getElementById('login-form-wrap');
+      const select = document.getElementById('login-person-select');
+
+      if (state.participants.length === 0) {
+        emptyWarn.classList.remove('hidden');
+        formWrap.classList.add('hidden');
+        return;
+      }
+
+      emptyWarn.classList.add('hidden');
+      formWrap.classList.remove('hidden');
+
+      const prev = select.value;
+      select.innerHTML = '';
+      state.participants.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        select.appendChild(opt);
+      });
+
+      if (prev && state.participants.some(p => p.id === prev)) {
+        select.value = prev;
+      }
+
+      const selected = state.participants.find(p => p.id === select.value) || state.participants[0];
+      document.getElementById('login-email-text').textContent = selected.email;
+    }
+
+    function renderPortal() {
+      const user = state.currentParticipant;
+      const notInRosterBox = document.getElementById('not-in-roster-box');
+      const pickCard = document.getElementById('pick-giftee-card');
+      const menuWrap = document.getElementById('portal-menu-wrap');
+      const reminderBanner = document.getElementById('reminder-banner');
+
+      if (!user) {
+        document.getElementById('portal-avatar').textContent = '?';
+        document.getElementById('portal-user-name').textContent = state.sessionUser.email;
+        notInRosterBox.classList.remove('hidden');
+        document.getElementById('not-in-roster-email').textContent = `Signed in as ${state.sessionUser.email}`;
+        pickCard.classList.add('hidden');
+        menuWrap.classList.add('hidden');
+        reminderBanner.classList.add('hidden');
+        return;
+      }
+
+      notInRosterBox.classList.add('hidden');
+      document.getElementById('portal-avatar').textContent = user.name.charAt(0).toUpperCase();
+      document.getElementById('portal-user-name').textContent = `${user.name} (${user.email})`;
+
+      const hasReminder = Boolean(user.needs_reminder) && state.myWishes.length === 0;
+      reminderBanner.classList.toggle('hidden', !hasReminder);
+
+      if (!state.gifteeId) {
+        pickCard.classList.remove('hidden');
+        menuWrap.classList.add('hidden');
+
+        const gifteeSelect = document.getElementById('giftee-select');
+        gifteeSelect.innerHTML = '';
+        state.participants
+          .filter(p => p.id !== user.id)
+          .forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.name;
+            gifteeSelect.appendChild(opt);
+          });
+      } else {
+        pickCard.classList.add('hidden');
+        menuWrap.classList.remove('hidden');
+
+        const tabGifteeBtn = document.getElementById('tab-giftee-btn');
+        const tabMyBtn = document.getElementById('tab-my-wishlist-btn');
+        const gifteePanel = document.getElementById('giftee-panel');
+        const myPanel = document.getElementById('my-wishlist-panel');
+
+        if (state.activePortalTab === 'giftee') {
+          gifteePanel.classList.remove('hidden');
+          myPanel.classList.add('hidden');
+          tabGifteeBtn.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm';
+          tabMyBtn.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+
+          const giftee = state.participants.find(p => p.id === state.gifteeId);
+          const gifteeNameEl = document.getElementById('giftee-name-display');
+          const toggleBtn = document.getElementById('toggle-privacy-btn');
+
+          if (state.hideGifteeName) {
+            gifteeNameEl.textContent = '••••••';
+            toggleBtn.innerHTML = '<i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Show</span>';
+          } else {
+            gifteeNameEl.textContent = giftee ? giftee.name : 'Unknown';
+            toggleBtn.innerHTML = '<i data-lucide="eye-off" class="w-3.5 h-3.5"></i><span>Hide</span>';
+          }
+
+          const filledEl = document.getElementById('giftee-wishlist-filled');
+          const emptyEl = document.getElementById('giftee-wishlist-empty');
+
+          if (state.gifteeWishes.length > 0) {
+            filledEl.classList.remove('hidden');
+            emptyEl.classList.add('hidden');
+            const ul = document.getElementById('giftee-wishlist-items');
+            ul.innerHTML = '';
+            state.gifteeWishes.forEach(item => {
+              const li = document.createElement('li');
+              li.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200/70';
+              const title = document.createElement('p');
+              title.className = 'text-sm font-semibold text-slate-900';
+              title.textContent = item.title;
+              li.appendChild(title);
+              if (item.note) {
+                const note = document.createElement('p');
+                note.className = 'text-xs text-slate-500 mt-1 break-words';
+                note.textContent = item.note;
+                li.appendChild(note);
+              }
+              ul.appendChild(li);
+            });
+          } else {
+            filledEl.classList.add('hidden');
+            emptyEl.classList.remove('hidden');
+            document.getElementById('send-reminder-btn').classList.toggle('hidden', state.gifteeNeedsReminder);
+            document.getElementById('reminder-sent-note').classList.toggle('hidden', !state.gifteeNeedsReminder);
+          }
+        } else {
+          gifteePanel.classList.add('hidden');
+          myPanel.classList.remove('hidden');
+          tabMyBtn.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm';
+          tabGifteeBtn.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+
+          const ul = document.getElementById('my-wishlist-items');
+          ul.innerHTML = '';
+          document.getElementById('my-wishlist-empty').classList.toggle('hidden', state.myWishes.length > 0);
+
+          state.myWishes.forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start justify-between gap-3';
+
+            const left = document.createElement('div');
+            left.className = 'min-w-0';
+            const title = document.createElement('p');
+            title.className = 'text-sm font-semibold text-slate-900';
+            title.textContent = item.title;
+            left.appendChild(title);
+            if (item.note) {
+              const note = document.createElement('p');
+              note.className = 'text-xs text-slate-500 mt-0.5 break-words';
+              note.textContent = item.note;
+              left.appendChild(note);
+            }
+
+            const actions = document.createElement('div');
+            actions.className = 'flex items-center gap-1 shrink-0';
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-200/60';
+            editBtn.setAttribute('aria-label', 'Edit item');
+            editBtn.innerHTML = '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>';
+            editBtn.addEventListener('click', () => {
+              state.editingWishId = item.id;
+              document.getElementById('wish-title-input').value = item.title;
+              document.getElementById('wish-note-input').value = item.note || '';
+              document.getElementById('save-wish-label').textContent = 'Save Changes';
+              document.getElementById('cancel-edit-wish-btn').classList.remove('hidden');
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50';
+            delBtn.setAttribute('aria-label', 'Delete item');
+            delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
+            delBtn.addEventListener('click', async () => {
+              const { error } = await sb.from('ss_wishlists').delete().eq('id', item.id);
+              if (error) {
+                showToast('Could not delete item');
+                return;
+              }
+              state.myWishes = state.myWishes.filter(w => w.id !== item.id);
+              if (state.editingWishId === item.id) resetWishForm();
+              render();
+              showToast('Wishlist item removed');
+            });
+
+            actions.appendChild(editBtn);
+            actions.appendChild(delBtn);
+            li.appendChild(left);
+            li.appendChild(actions);
+            ul.appendChild(li);
+          });
+        }
+      }
+    }
+
+    function resetWishForm() {
+      state.editingWishId = null;
+      document.getElementById('wish-title-input').value = '';
+      document.getElementById('wish-note-input').value = '';
+      document.getElementById('save-wish-label').textContent = 'Add to Wishlist';
+      document.getElementById('cancel-edit-wish-btn').classList.add('hidden');
+    }
+
+    // =========================================================
+    // EVENT LISTENERS
+    // =========================================================
+    document.getElementById('nav-setup-btn').addEventListener('click', () => {
+      state.activeMode = 'setup';
+      render();
+    });
+
+    document.getElementById('nav-login-btn').addEventListener('click', () => {
+      state.activeMode = 'login';
+      render();
+    });
+
+    function addDraftParticipant() {
+      const errEl = document.getElementById('setup-error');
+      errEl.classList.add('hidden');
+      const nameInput = document.getElementById('participant-name-input');
+      const emailInput = document.getElementById('participant-email-input');
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim().toLowerCase();
+
+      if (!name || !email || !email.includes('@')) {
+        errEl.textContent = 'Please enter both a name and a valid email address.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (state.draftParticipants.some(p => p.email.toLowerCase() === email)) {
+        errEl.textContent = 'That email is already in the list.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      state.draftParticipants.push({ name, email });
+      nameInput.value = '';
+      emailInput.value = '';
+      nameInput.focus();
+      renderSetup();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    document.getElementById('add-participant-btn').addEventListener('click', addDraftParticipant);
+    document.getElementById('participant-email-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addDraftParticipant();
+      }
+    });
+
+    document.getElementById('save-event-btn').addEventListener('click', async () => {
+      const errEl = document.getElementById('setup-error');
+      errEl.classList.add('hidden');
+
+      const eventName = document.getElementById('event-name').value.trim();
+      const orgName = document.getElementById('organizer-name').value.trim();
+      const budget = document.getElementById('gift-budget').value.trim();
+
+      if (!eventName) {
+        errEl.textContent = 'Please enter an event name.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (state.draftParticipants.length < 2) {
+        errEl.textContent = 'Add at least 2 participants with emails.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('save-event-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving to Supabase...';
+
+      try {
+        let eventId = state.event ? state.event.id : null;
+        if (eventId) {
+          const { error } = await sb
+            .from('ss_events')
+            .update({ name: eventName, organizer_name: orgName, budget })
+            .eq('id', eventId);
+          if (error) throw error;
+        } else {
+          const { data, error } = await sb
+            .from('ss_events')
+            .insert({ name: eventName, organizer_name: orgName, budget })
+            .select()
+            .single();
+          if (error) throw error;
+          eventId = data.id;
+        }
+
+        // Sync participants: upsert current draft, remove deleted ones
+        const draftEmails = state.draftParticipants.map(p => p.email.toLowerCase());
+        const toDelete = state.participants.filter(p => !draftEmails.includes(p.email.toLowerCase()));
+        for (const oldP of toDelete) {
+          await sb.from('ss_participants').delete().eq('id', oldP.id);
+        }
+
+        const rowsToUpsert = state.draftParticipants.map(p => ({
+          event_id: eventId,
+          name: p.name,
+          email: p.email.toLowerCase()
+        }));
+
+        const { error: upErr } = await sb
+          .from('ss_participants')
+          .upsert(rowsToUpsert, { onConflict: 'email' });
+        if (upErr) throw upErr;
+
+        state.activeMode = 'login';
+        await loadDatabaseData();
+        showToast('Event saved to Supabase!');
+      } catch (err) {
+        errEl.textContent = err.message || 'Could not save event.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>Save Event &amp; Go to Login</span>';
+        if (window.lucide) window.lucide.createIcons();
+      }
+    });
+
+    // Login Flow
+    document.getElementById('login-person-select').addEventListener('change', (e) => {
+      const person = state.participants.find(p => p.id === e.target.value);
+      if (person) {
+        document.getElementById('login-email-text').textContent = person.email;
+      }
+      document.getElementById('link-sent-box').classList.add('hidden');
+      document.getElementById('login-error').classList.add('hidden');
+    });
+
+    document.getElementById('send-link-btn').addEventListener('click', async () => {
+      const userId = document.getElementById('login-person-select').value;
+      const person = state.participants.find(p => p.id === userId);
+      if (!person) return;
+
+      const errEl = document.getElementById('login-error');
+      const sentBox = document.getElementById('link-sent-box');
+      errEl.classList.add('hidden');
+      sentBox.classList.add('hidden');
+
+      const btn = document.getElementById('send-link-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending email...';
+
+      try {
+        const redirectUrl = window.location.href.split('#')[0];
+        const { error } = await sb.auth.signInWithOtp({
+          email: person.email,
+          options: { emailRedirectTo: redirectUrl }
+        });
+        if (error) throw error;
+
+        document.getElementById('sent-email-display').textContent = person.email;
+        sentBox.classList.remove('hidden');
+        showToast('Sign-in link sent!');
+      } catch (err) {
+        errEl.textContent = err.message || 'Could not send email. Please try again.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="mail" class="w-4 h-4"></i><span>Send Sign-In Link to Email</span>';
+        if (window.lucide) window.lucide.createIcons();
+      }
+    });
+
+    // Portal Actions
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      state.sessionUser = null;
+      state.currentParticipant = null;
+      state.gifteeId = null;
+      state.myWishes = [];
+      state.gifteeWishes = [];
+      resetWishForm();
+      render();
+      showToast('Logged out safely');
+    });
+
+    document.getElementById('save-giftee-btn').addEventListener('click', async () => {
+      const gifteeId = document.getElementById('giftee-select').value;
+      if (!gifteeId || !state.currentParticipant) return;
+
+      const { error } = await sb
+        .from('ss_matches')
+        .upsert({
+          giver_email: state.currentParticipant.email.toLowerCase(),
+          giftee_id: gifteeId
+        }, { onConflict: 'giver_email' });
+
+      if (error) {
+        showToast('Could not save match: ' + error.message);
+        return;
+      }
+
+      state.gifteeId = gifteeId;
+      await loadGifteeWishlist();
+      render();
+      showToast('Match saved privately!');
+    });
+
+    document.getElementById('change-giftee-btn').addEventListener('click', async () => {
+      if (!state.currentParticipant) return;
+      await sb
+        .from('ss_matches')
+        .delete()
+        .eq('giver_email', state.currentParticipant.email.toLowerCase());
+      state.gifteeId = null;
+      state.gifteeWishes = [];
+      render();
+    });
+
+    document.getElementById('toggle-privacy-btn').addEventListener('click', () => {
+      state.hideGifteeName = !state.hideGifteeName;
+      render();
+    });
+
+    document.getElementById('refresh-giftee-btn').addEventListener('click', async () => {
+      await loadGifteeWishlist();
+      render();
+      showToast('Wishlist refreshed');
+    });
+
+    document.getElementById('tab-giftee-btn').addEventListener('click', async () => {
+      state.activePortalTab = 'giftee';
+      await loadGifteeWishlist();
+      render();
+    });
+
+    document.getElementById('tab-my-wishlist-btn').addEventListener('click', () => {
+      state.activePortalTab = 'my-wishlist';
+      render();
+    });
+
+    document.getElementById('send-reminder-btn').addEventListener('click', async () => {
+      if (!state.gifteeId) return;
+      const { error } = await sb
+        .from('ss_participants')
+        .update({ needs_reminder: true })
+        .eq('id', state.gifteeId);
+
+      if (error) {
+        showToast('Could not send reminder');
+        return;
+      }
+      state.gifteeNeedsReminder = true;
+      render();
+      showToast('Anonymous reminder sent!');
+    });
+
+    document.getElementById('save-wish-btn').addEventListener('click', async () => {
+      if (!state.currentParticipant) return;
+      const titleInput = document.getElementById('wish-title-input');
+      const noteInput = document.getElementById('wish-note-input');
+      const title = titleInput.value.trim();
+      const note = noteInput.value.trim();
+
+      if (!title) {
+        showToast('Enter a gift idea first');
+        titleInput.focus();
+        return;
+      }
+
+      if (state.editingWishId) {
+        const { error } = await sb
+          .from('ss_wishlists')
+          .update({ title, note })
+          .eq('id', state.editingWishId);
+        if (error) {
+          showToast('Could not update item');
+          return;
+        }
+        const item = state.myWishes.find(w => w.id === state.editingWishId);
+        if (item) {
+          item.title = title;
+          item.note = note;
+        }
+        showToast('Wishlist item updated!');
+      } else {
+        const { data, error } = await sb
+          .from('ss_wishlists')
+          .insert({
+            participant_id: state.currentParticipant.id,
+            title,
+            note
+          })
+          .select()
+          .single();
+        if (error) {
+          showToast('Could not add item: ' + error.message);
+          return;
+        }
+        state.myWishes.push(data);
+        showToast('Added to your wishlist!');
+      }
+
+      // Clear pending reminder once they add an item
+      if (state.currentParticipant.needs_reminder) {
+        await sb
+          .from('ss_participants')
+          .update({ needs_reminder: false })
+          .eq('id', state.currentParticipant.id);
+        state.currentParticipant.needs_reminder = false;
+      }
+
+      resetWishForm();
+      render();
+    });
+
+    document.getElementById('cancel-edit-wish-btn').addEventListener('click', () => {
+      resetWishForm();
+    });
+
+    // Listen for auth changes (e.g., returning from Magic Link)
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      state.sessionUser = session ? session.user : null;
+      if (state.sessionUser && state.sessionUser.email && state.participants.length > 0) {
+        await loadLoggedInUserData(state.sessionUser.email);
+        render();
+      }
+    });
+
+    // Init
+    loadDatabaseData();
+  </script>
+</body>
+</html>
