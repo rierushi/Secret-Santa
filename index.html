@@ -123,15 +123,13 @@
       border: 1px solid transparent;
       border-radius: 9999px;
     }
+    body.has-bg #top-profile-bar,
     #top-profile-bar.is-scrolled {
-      background-color: rgba(242, 248, 244, 0.95);
+      background-color: rgba(248, 252, 249, 0.96);
       border-color: var(--m3-outline);
-      box-shadow: 0 8px 24px rgba(6, 78, 59, 0.12);
+      box-shadow: 0 8px 24px rgba(6, 78, 59, 0.14);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-    }
-    body.has-bg #top-profile-bar:not(.is-scrolled) #top-brand-chip {
-      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.95), 0 0 4px rgba(255, 255, 255, 0.9);
     }
     #top-profile-bar.is-hidden-bar {
       transform: translateY(-130%);
@@ -924,6 +922,20 @@
     };
 
     let toastTimer = null;
+    function navigateTo(view, replace) {
+      state.view = view;
+      try {
+        const histState = { view, eventId: state.selectedEvent ? state.selectedEvent.id : null };
+        if (replace) {
+          window.history.replaceState(histState, '');
+        } else {
+          window.history.pushState(histState, '');
+        }
+      } catch (e) {}
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
     function showToast(msg) {
       const toast = document.getElementById('toast');
       document.getElementById('toast-message').textContent = msg;
@@ -1068,6 +1080,9 @@
         console.error(err);
       } finally {
         state.loading = false;
+        try {
+          window.history.replaceState({ view: state.view, eventId: state.selectedEvent ? state.selectedEvent.id : null }, '');
+        } catch (e) {}
         render();
       }
     }
@@ -1167,7 +1182,8 @@
           if (state.gifteeId) await loadGifteeWishlist();
           else state.gifteeWishes = [];
         }
-        state.view = 'portal';
+        navigateTo('portal');
+        return;
       } catch (err) {
         showToast('Could not open event: ' + (err.message || 'Try again'));
       } finally {
@@ -1711,13 +1727,16 @@
         document.getElementById(id).classList.add('hidden');
       });
       document.getElementById('delete-account-modal').classList.add('hidden');
-      state.view = 'profile';
-      render();
+      navigateTo('profile');
     });
 
     document.getElementById('profile-back-btn').addEventListener('click', () => {
-      state.view = state.prevViewBeforeProfile || 'my-events';
-      render();
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        state.view = state.prevViewBeforeProfile || 'my-events';
+        render();
+      }
     });
 
     document.getElementById('profile-avatar-file').addEventListener('change', (e) => {
@@ -2141,13 +2160,16 @@
       updateBgPreviewSelection('none');
       document.getElementById('create-error').classList.add('hidden');
       state.newDraftParticipants = [];
-      state.view = 'create';
-      render();
+      navigateTo('create');
     });
 
     document.getElementById('create-back-btn').addEventListener('click', () => {
-      state.view = 'my-events';
-      render();
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        state.view = 'my-events';
+        render();
+      }
     });
 
     document.getElementById('new-add-p-btn').addEventListener('click', () => {
@@ -2228,8 +2250,7 @@
         state.createdOrganizerJoined = organizerJoins;
         state.selectedEvent = newEvent;
         await loadMyEvents();
-        state.view = 'draw-mode';
-        render();
+        navigateTo('draw-mode');
       } catch (err) {
         errEl.textContent = err.message || 'Could not create event.';
         errEl.classList.remove('hidden');
@@ -2289,8 +2310,12 @@
     // =========================================================
     document.getElementById('portal-back-btn').addEventListener('click', () => {
       state.showManagePanel = false;
-      state.view = 'my-events';
-      render();
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        state.view = 'my-events';
+        render();
+      }
     });
 
     document.getElementById('portal-share-btn').addEventListener('click', async () => {
@@ -2625,6 +2650,28 @@
       }
       lastScrollY = curY;
     }, { passive: true });
+
+    // Handle phone / browser Back button inside the site
+    window.addEventListener('popstate', (e) => {
+      if (!state.sessionUser) return;
+      const target = e.state && e.state.view ? e.state.view : 'my-events';
+      state.showManagePanel = false;
+      if (target === 'portal' && e.state && e.state.eventId) {
+        const ev = state.myEvents.find(x => x.id === e.state.eventId);
+        if (ev) {
+          state.selectedEvent = ev;
+          state.view = 'portal';
+          render();
+          return;
+        }
+      }
+      if (target === 'profile' || target === 'create' || target === 'draw-mode' || target === 'my-events') {
+        state.view = target;
+      } else {
+        state.view = 'my-events';
+      }
+      render();
+    });
 
     initApp();
   </script>
