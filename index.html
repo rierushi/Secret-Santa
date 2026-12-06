@@ -97,8 +97,8 @@
     <main id="auth-view" class="hidden space-y-5 max-w-md mx-auto">
       <div class="space-y-4">
         <div>
-          <label for="auth-email-input" class="block text-sm font-medium text-slate-700 mb-1.5">Your Email</label>
-          <input id="auth-email-input" type="email" placeholder="you@gmail.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
+          <label for="auth-email-input" class="block text-sm font-medium text-slate-700 mb-1.5">Email or Username</label>
+          <input id="auth-email-input" type="text" placeholder="you@gmail.com or your name/username" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
         </div>
 
         <!-- Optional PIN Login Toggle -->
@@ -148,6 +148,10 @@
           <p id="home-user-email" class="text-sm font-bold text-slate-900 truncate"></p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          <button id="home-username-btn" type="button" class="px-3 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1">
+            <i data-lucide="at-sign" class="w-3.5 h-3.5"></i>
+            <span id="home-username-label">Set Username</span>
+          </button>
           <button id="home-pin-btn" type="button" class="px-3 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1">
             <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
             <span>Set / Change PIN</span>
@@ -156,6 +160,32 @@
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
             <span>Log Out</span>
           </button>
+        </div>
+      </div>
+
+      <!-- Set Username Inline Panel -->
+      <div id="home-username-panel" class="hidden p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-slate-800">Choose a Username (for faster login)</p>
+          <button id="close-home-username-btn" type="button" class="text-xs text-slate-500 hover:text-slate-900">Close</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="home-new-username-input" type="text" placeholder="e.g. riel" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+          <button id="home-save-username-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Save</button>
+        </div>
+        <p id="home-username-error" class="hidden text-xs text-rose-600"></p>
+      </div>
+
+      <!-- Claim Name Box (when joining an event that only listed names) -->
+      <div id="claim-name-panel" class="hidden p-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 space-y-3">
+        <div>
+          <p class="text-sm font-bold text-slate-900">Which name is yours in <span id="claim-event-name"></span>?</p>
+          <p class="text-xs text-slate-600 mt-0.5">Select your name from the organizer's list, or join as someone new.</p>
+        </div>
+        <select id="claim-name-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select>
+        <div class="flex gap-2">
+          <button id="confirm-claim-btn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Join Event</button>
+          <button id="cancel-claim-btn" type="button" class="py-2 px-3 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-semibold">Cancel</button>
         </div>
       </div>
 
@@ -295,14 +325,14 @@
 
       <div class="space-y-3 pt-4 border-t border-slate-100">
         <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold text-slate-900">2. Participants &amp; Emails</h2>
+          <h2 class="text-base font-bold text-slate-900">2. Participants</h2>
           <span id="new-participant-count" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">0 people</span>
         </div>
-        <p class="text-xs text-slate-500">Include yourself if you're joining the gift exchange!</p>
+        <p class="text-xs text-slate-500">List names (emails are optional—friends can join with the Event Code later!).</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input id="new-p-name" type="text" placeholder="Name" class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-          <input id="new-p-email" type="email" placeholder="Email" class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+          <input id="new-p-name" type="text" placeholder="Name (required)" class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+          <input id="new-p-email" type="email" placeholder="Email (optional)" class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
           <button id="new-add-p-btn" type="button" class="sm:col-span-2 py-2.5 px-3 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800">Add</button>
         </div>
 
@@ -602,6 +632,9 @@
       view: 'auth', // 'auth' | 'my-events' | 'create' | 'draw-mode' | 'portal'
       sessionUser: null,
       accessToken: null,
+      myUsername: null,
+      pendingClaimEvent: null,
+      pendingClaimUnclaimed: [],
       myEvents: [],
       selectedEvent: null,
       participants: [],
@@ -658,6 +691,22 @@
 
     function restGet(table, queryString, useAuth) {
       return restReq('GET', table, queryString, undefined, useAuth);
+    }
+
+    async function resolveLoginEmail(identifier) {
+      const raw = identifier.trim();
+      if (!raw) throw new Error('Enter your email or username.');
+      if (raw.includes('@')) return raw.toLowerCase();
+
+      const profiles = await restGet('ss_profiles', `select=email&username=ilike.${encodeURIComponent(raw)}&limit=1`).catch(() => []);
+      if (profiles && profiles.length > 0 && profiles[0].email) {
+        return profiles[0].email.toLowerCase();
+      }
+      const parts = await restGet('ss_participants', `select=email&name=ilike.${encodeURIComponent(raw)}&email=not.is.null&limit=1`).catch(() => []);
+      if (parts && parts.length > 0 && parts[0].email) {
+        return parts[0].email.toLowerCase();
+      }
+      throw new Error(`No account found for username "${raw}". Try your email address!`);
     }
 
     function getQueryEventCode() {
@@ -743,10 +792,12 @@
         return;
       }
       const email = state.sessionUser.email.trim().toLowerCase();
-      const [participantRows, organizedEvents] = await Promise.all([
+      const [participantRows, organizedEvents, profileRows] = await Promise.all([
         restGet('ss_participants', `select=event_id&email=ilike.${encodeURIComponent(email)}`),
-        restGet('ss_events', `select=*&organizer_email=ilike.${encodeURIComponent(email)}&order=created_at.desc`)
+        restGet('ss_events', `select=*&organizer_email=ilike.${encodeURIComponent(email)}&order=created_at.desc`),
+        restGet('ss_profiles', `select=username&email=ilike.${encodeURIComponent(email)}&limit=1`).catch(() => [])
       ]);
+      state.myUsername = profileRows && profileRows.length > 0 ? profileRows[0].username : null;
 
       const eventIds = new Set((participantRows || []).map(r => r.event_id).filter(Boolean));
       (organizedEvents || []).forEach(e => eventIds.add(e.id));
@@ -774,7 +825,15 @@
       const existing = await restGet('ss_participants', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&email=ilike.${encodeURIComponent(email)}&limit=1`);
 
       if (!existing || existing.length === 0) {
-        const displayName = state.sessionUser.email.split('@')[0];
+        const unclaimed = await restGet('ss_participants', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&email=is.null&order=name.asc`).catch(() => []);
+        if (unclaimed && unclaimed.length > 0) {
+          state.pendingClaimEvent = ev;
+          state.pendingClaimUnclaimed = unclaimed;
+          state.view = 'my-events';
+          render();
+          return;
+        }
+        const displayName = state.myUsername || state.sessionUser.email.split('@')[0];
         await restReq('POST', 'ss_participants', '', {
           event_id: ev.id,
           name: displayName,
@@ -801,7 +860,7 @@
         if (state.currentParticipant) {
           const [myWishes, matchRows, allWishes] = await Promise.all([
             restGet('ss_wishlists', `select=*&participant_id=eq.${encodeURIComponent(state.currentParticipant.id)}&order=created_at.asc`),
-            restGet('ss_matches', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&giver_email=eq.${encodeURIComponent(email)}&limit=1`, true),
+            restGet('ss_matches', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&or=(giver_email.eq.${encodeURIComponent(email)},giver_id.eq.${encodeURIComponent(state.currentParticipant.id)})&limit=1`, true),
             loadAllWishlists(state.participants)
           ]);
 
@@ -896,6 +955,27 @@
 
     function renderMyEvents() {
       document.getElementById('home-user-email').textContent = state.sessionUser ? state.sessionUser.email : '';
+      document.getElementById('home-username-label').textContent = state.myUsername ? `@${state.myUsername}` : 'Set Username';
+
+      const claimPanel = document.getElementById('claim-name-panel');
+      if (state.pendingClaimEvent) {
+        claimPanel.classList.remove('hidden');
+        document.getElementById('claim-event-name').textContent = state.pendingClaimEvent.name;
+        const sel = document.getElementById('claim-name-select');
+        sel.innerHTML = '';
+        state.pendingClaimUnclaimed.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = p.name;
+          sel.appendChild(opt);
+        });
+        const newOpt = document.createElement('option');
+        newOpt.value = '__new__';
+        newOpt.textContent = `Join as new (${state.myUsername || state.sessionUser.email.split('@')[0]})`;
+        sel.appendChild(newOpt);
+      } else {
+        claimPanel.classList.add('hidden');
+      }
       const ul = document.getElementById('my-events-list');
       const emptyEl = document.getElementById('my-events-empty');
       ul.innerHTML = '';
@@ -947,7 +1027,7 @@
         li.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm';
         li.innerHTML = `<div class="min-w-0"><p class="font-medium text-slate-800 truncate"></p><p class="text-xs text-slate-500 truncate"></p></div>`;
         li.querySelectorAll('p')[0].textContent = p.name;
-        li.querySelectorAll('p')[1].textContent = p.email;
+        li.querySelectorAll('p')[1].textContent = p.email || 'Will join via Event Code';
         const rm = document.createElement('button');
         rm.type = 'button';
         rm.className = 'text-slate-400 hover:text-rose-600 p-1';
@@ -983,7 +1063,7 @@
           li.className = 'flex items-center justify-between px-3 py-2 rounded-lg bg-white/70 border border-slate-200 text-xs';
           const span = document.createElement('span');
           span.className = 'truncate text-slate-700';
-          span.textContent = `${p.name} (${p.email})`;
+          span.textContent = p.email ? `${p.name} (${p.email})` : `${p.name} (pending invite)`;
           li.appendChild(span);
           if (!user || p.id !== user.id) {
             const rm = document.createElement('button');
@@ -1233,14 +1313,14 @@
     });
 
     document.getElementById('auth-send-link-btn').addEventListener('click', async () => {
-      const email = document.getElementById('auth-email-input').value.trim().toLowerCase();
+      const rawId = document.getElementById('auth-email-input').value.trim();
       const errEl = document.getElementById('auth-error');
       const sentBox = document.getElementById('auth-sent-box');
       errEl.classList.add('hidden');
       sentBox.classList.add('hidden');
 
-      if (!email || !email.includes('@')) {
-        errEl.textContent = 'Please enter a valid email address.';
+      if (!rawId) {
+        errEl.textContent = 'Please enter your email or username.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1249,6 +1329,7 @@
       btn.disabled = true;
       btn.textContent = 'Sending...';
       try {
+        const email = await resolveLoginEmail(rawId);
         const redirectUrl = window.location.href.split('#')[0];
         const { error } = await withTimeout(sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectUrl } }), 10000);
         if (error) throw error;
@@ -1266,13 +1347,13 @@
     });
 
     document.getElementById('auth-pin-login-btn').addEventListener('click', async () => {
-      const email = document.getElementById('auth-email-input').value.trim().toLowerCase();
+      const rawId = document.getElementById('auth-email-input').value.trim();
       const pin = document.getElementById('auth-pin-input').value.trim();
       const errEl = document.getElementById('auth-error');
       errEl.classList.add('hidden');
 
-      if (!email || !email.includes('@')) {
-        errEl.textContent = 'Enter your email above first.';
+      if (!rawId) {
+        errEl.textContent = 'Enter your email or username above first.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1286,6 +1367,7 @@
       btn.disabled = true;
       btn.textContent = '...';
       try {
+        const email = await resolveLoginEmail(rawId);
         const { data, error } = await withTimeout(sb.auth.signInWithPassword({ email, password: 'SS_PIN_' + pin }), 10000);
         if (error) throw error;
         state.sessionUser = data.user;
@@ -1322,6 +1404,65 @@
       state.view = 'auth';
       render();
       showToast('Logged out');
+    });
+
+    document.getElementById('home-username-btn').addEventListener('click', () => {
+      document.getElementById('home-username-panel').classList.toggle('hidden');
+      document.getElementById('home-username-error').classList.add('hidden');
+      document.getElementById('home-new-username-input').value = state.myUsername || '';
+    });
+
+    document.getElementById('close-home-username-btn').addEventListener('click', () => {
+      document.getElementById('home-username-panel').classList.add('hidden');
+    });
+
+    document.getElementById('home-save-username-btn').addEventListener('click', async () => {
+      const username = document.getElementById('home-new-username-input').value.trim().toLowerCase();
+      const errEl = document.getElementById('home-username-error');
+      errEl.classList.add('hidden');
+      if (!username || username.includes('@') || username.length < 2) {
+        errEl.textContent = 'Enter at least 2 characters (no @ symbol).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        await restReq('POST', 'ss_profiles', 'on_conflict=email', {
+          email: state.sessionUser.email.toLowerCase(),
+          username
+        }, false, 'resolution=merge-duplicates');
+        state.myUsername = username;
+        document.getElementById('home-username-panel').classList.add('hidden');
+        render();
+        showToast(`Username @${username} saved!`);
+      } catch (err) {
+        errEl.textContent = 'That username is already taken or invalid.';
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('confirm-claim-btn').addEventListener('click', async () => {
+      const ev = state.pendingClaimEvent;
+      if (!ev || !state.sessionUser) return;
+      const choice = document.getElementById('claim-name-select').value;
+      const email = state.sessionUser.email.trim().toLowerCase();
+
+      if (choice === '__new__') {
+        const displayName = state.myUsername || email.split('@')[0];
+        await restReq('POST', 'ss_participants', '', { event_id: ev.id, name: displayName, email });
+      } else {
+        await restReq('PATCH', 'ss_participants', `id=eq.${encodeURIComponent(choice)}`, { email });
+      }
+      state.pendingClaimEvent = null;
+      state.pendingClaimUnclaimed = [];
+      await loadMyEvents();
+      await openEventPortal(ev);
+      showToast('Joined event!');
+    });
+
+    document.getElementById('cancel-claim-btn').addEventListener('click', () => {
+      state.pendingClaimEvent = null;
+      state.pendingClaimUnclaimed = [];
+      render();
     });
 
     document.getElementById('home-pin-btn').addEventListener('click', () => {
@@ -1466,17 +1607,22 @@
       const eEl = document.getElementById('new-p-email');
       const name = nEl.value.trim();
       const email = eEl.value.trim().toLowerCase();
-      if (!name || !email || !email.includes('@')) {
-        errEl.textContent = 'Enter both a name and valid email.';
+      if (!name) {
+        errEl.textContent = 'Enter a participant name.';
         errEl.classList.remove('hidden');
         return;
       }
-      if (state.newDraftParticipants.some(p => p.email === email)) {
-        errEl.textContent = 'Email already added.';
+      if (email && !email.includes('@')) {
+        errEl.textContent = 'Enter a valid email or leave it blank.';
         errEl.classList.remove('hidden');
         return;
       }
-      state.newDraftParticipants.push({ name, email });
+      if (state.newDraftParticipants.some(p => p.name.toLowerCase() === name.toLowerCase() || (email && p.email === email))) {
+        errEl.textContent = 'That name or email is already added.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      state.newDraftParticipants.push({ name, email: email || null });
       nEl.value = '';
       eEl.value = '';
       nEl.focus();
@@ -1502,7 +1648,7 @@
         return;
       }
       if (state.newDraftParticipants.length < 2) {
-        errEl.textContent = 'Add at least 2 participants with emails.';
+        errEl.textContent = 'Add at least 2 participants.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1717,7 +1863,7 @@
           contBtn.classList.remove('hidden');
           if (window.confetti) window.confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
           try {
-            await restReq('PATCH', 'ss_matches', `event_id=eq.${encodeURIComponent(state.selectedEvent.id)}&giver_email=eq.${encodeURIComponent(state.currentParticipant.email.toLowerCase())}`, { revealed: true }, true);
+            await restReq('PATCH', 'ss_matches', `event_id=eq.${encodeURIComponent(state.selectedEvent.id)}&or=(giver_email.eq.${encodeURIComponent(state.currentParticipant.email.toLowerCase())},giver_id.eq.${encodeURIComponent(state.currentParticipant.id)})`, { revealed: true }, true);
           } catch (e) {}
         }
       }, 95);
