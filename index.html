@@ -17,20 +17,19 @@
       background-color: #ffffff;
     }
 
-    /* Background image mode (only when an event uses a background) */
     body.has-bg {
       background-repeat: repeat;
       background-size: 320px auto;
       background-attachment: fixed;
     }
 
-    /* Liquid Glass Option Pills (visible on both white and patterned backgrounds) */
+    /* Liquid Glass Option Pills (Christmassy neutral/green sheen) */
     .glass-pill {
       background: linear-gradient(
         135deg,
-        rgba(255, 255, 255, 0.86) 0%,
-        rgba(241, 245, 249, 0.58) 50%,
-        rgba(255, 255, 255, 0.80) 100%
+        rgba(255, 255, 255, 0.88) 0%,
+        rgba(241, 245, 249, 0.62) 50%,
+        rgba(255, 255, 255, 0.82) 100%
       );
       backdrop-filter: blur(10px) saturate(180%);
       -webkit-backdrop-filter: blur(10px) saturate(180%);
@@ -40,36 +39,37 @@
         inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
     }
 
+    /* Active Tab Pill: Christmassy Evergreen Liquid Glass */
     .glass-pill-active {
       background: linear-gradient(
         135deg,
-        rgba(225, 29, 72, 0.92) 0%,
-        rgba(244, 63, 94, 0.82) 55%,
-        rgba(225, 29, 72, 0.94) 100%
+        rgba(5, 150, 105, 0.92) 0%,
+        rgba(16, 185, 129, 0.82) 55%,
+        rgba(4, 120, 87, 0.94) 100%
       ) !important;
       color: #ffffff !important;
       backdrop-filter: blur(10px) saturate(180%);
       -webkit-backdrop-filter: blur(10px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.45) !important;
       box-shadow:
-        0 8px 20px rgba(225, 29, 72, 0.28),
+        0 8px 20px rgba(5, 150, 105, 0.28),
         inset 0 1.5px 1px rgba(255, 255, 255, 0.45) !important;
     }
 
     /* Tinted Liquid Glass for ALL action buttons */
+    button.bg-emerald-600 {
+      background: linear-gradient(135deg, rgba(5, 150, 105, 0.92) 0%, rgba(16, 185, 129, 0.80) 50%, rgba(4, 120, 87, 0.94) 100%) !important;
+      backdrop-filter: blur(10px) saturate(180%);
+      -webkit-backdrop-filter: blur(10px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.45) !important;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.24), inset 0 1.5px 1px rgba(255, 255, 255, 0.45) !important;
+    }
     button.bg-rose-600 {
       background: linear-gradient(135deg, rgba(225, 29, 72, 0.90) 0%, rgba(244, 63, 94, 0.78) 50%, rgba(225, 29, 72, 0.92) 100%) !important;
       backdrop-filter: blur(10px) saturate(180%);
       -webkit-backdrop-filter: blur(10px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.45) !important;
-      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.25), inset 0 1.5px 1px rgba(255, 255, 255, 0.45) !important;
-    }
-    button.bg-emerald-600 {
-      background: linear-gradient(135deg, rgba(5, 150, 105, 0.90) 0%, rgba(16, 185, 129, 0.78) 50%, rgba(5, 150, 105, 0.92) 100%) !important;
-      backdrop-filter: blur(10px) saturate(180%);
-      -webkit-backdrop-filter: blur(10px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.45) !important;
-      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.24), inset 0 1.5px 1px rgba(255, 255, 255, 0.45) !important;
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.24), inset 0 1.5px 1px rgba(255, 255, 255, 0.45) !important;
     }
     button.bg-slate-900 {
       background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(51, 65, 85, 0.78) 50%, rgba(15, 23, 42, 0.90) 100%) !important;
@@ -114,11 +114,19 @@
   </style>
 </head>
 <body class="min-h-screen text-slate-800 antialiased">
-  <div class="max-w-xl mx-auto px-4 py-8 sm:py-10">
+  <div class="max-w-xl mx-auto px-4 py-6 sm:py-10">
+    <!-- Top Right Profile Button (only when logged in) -->
+    <div id="top-profile-bar" class="hidden flex justify-end mb-2">
+      <button id="top-profile-btn" type="button" class="inline-flex items-center gap-2 p-1.5 pr-3 rounded-full glass-pill hover:scale-[1.02] transition" aria-label="Open Profile Settings">
+        <div id="top-profile-avatar" class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center bg-cover bg-center border border-emerald-200"></div>
+        <span id="top-profile-name" class="text-xs font-semibold text-slate-800 max-w-[120px] truncate"></span>
+      </button>
+    </div>
+
     <!-- Header -->
     <header id="app-header" class="text-center mb-6 px-4 py-4">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full glass-pill text-rose-700 text-xs font-semibold mb-2.5">
-        <i data-lucide="gift" class="w-3.5 h-3.5"></i>
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full glass-pill text-emerald-800 text-xs font-semibold mb-2.5">
+        <i data-lucide="gift" class="w-3.5 h-3.5 text-rose-600"></i>
         <span>Secret Santa</span>
       </div>
       <h1 id="app-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Secret Santa</h1>
@@ -127,7 +135,7 @@
 
     <!-- Loading Spinner -->
     <div id="loading-view" class="py-12 text-center space-y-3">
-      <div class="w-8 h-8 border-2 border-rose-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+      <div class="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
       <p class="text-sm text-slate-500">Loading...</p>
     </div>
 
@@ -144,21 +152,20 @@
       <div class="space-y-4">
         <div>
           <label for="auth-email-input" class="block text-sm font-medium text-slate-700 mb-1.5">Email or Username</label>
-          <input id="auth-email-input" type="text" placeholder="you@gmail.com or your name/username" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
+          <input id="auth-email-input" type="text" placeholder="you@gmail.com or your username" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
         </div>
 
-        <!-- Optional PIN Login Toggle -->
         <div id="auth-pin-box" class="hidden space-y-2 pt-1">
           <label for="auth-pin-input" class="block text-sm font-medium text-slate-700">4-Digit PIN</label>
           <div class="flex gap-2">
-            <input id="auth-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-rose-500" />
-            <button id="auth-pin-login-btn" type="button" class="px-5 py-2.5 rounded-xl glass-pill text-rose-700 font-semibold text-sm hover:scale-[1.01] transition">
+            <input id="auth-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <button id="auth-pin-login-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm transition">
               Log In
             </button>
           </div>
         </div>
 
-        <button id="auth-send-link-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+        <button id="auth-send-link-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
           <i data-lucide="mail" class="w-4 h-4"></i>
           <span>Continue with Email Link</span>
         </button>
@@ -187,39 +194,11 @@
     <!-- VIEW 2: LOGGED-IN HOME ("MY EVENTS" + CREATE / JOIN)      -->
     <!-- ========================================================= -->
     <section id="my-events-view" class="hidden space-y-6">
-      <!-- Account Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
-        <div class="min-w-0">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
           <p class="text-xs text-slate-400">Signed in as</p>
-          <p id="home-user-email" class="text-sm font-bold text-slate-900 truncate"></p>
+          <p id="home-user-display" class="text-sm font-bold text-slate-900"></p>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button id="home-username-btn" type="button" class="px-3 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1">
-            <i data-lucide="at-sign" class="w-3.5 h-3.5"></i>
-            <span id="home-username-label">Set Username</span>
-          </button>
-          <button id="home-pin-btn" type="button" class="px-3 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1">
-            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-            <span>Set / Change PIN</span>
-          </button>
-          <button id="home-logout-btn" type="button" class="px-3 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-600 flex items-center gap-1">
-            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-            <span>Log Out</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Set Username Inline Panel -->
-      <div id="home-username-panel" class="hidden p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
-        <div class="flex items-center justify-between">
-          <p class="text-xs font-bold text-slate-800">Choose a Username (for faster login)</p>
-          <button id="close-home-username-btn" type="button" class="text-xs text-slate-500 hover:text-slate-900">Close</button>
-        </div>
-        <div class="flex gap-2">
-          <input id="home-new-username-input" type="text" placeholder="e.g. riel" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
-          <button id="home-save-username-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Save</button>
-        </div>
-        <p id="home-username-error" class="hidden text-xs text-rose-600"></p>
       </div>
 
       <!-- Claim Name Box (when joining an event that only listed names) -->
@@ -231,27 +210,14 @@
         <select id="claim-name-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select>
         <div class="flex gap-2">
           <button id="confirm-claim-btn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Join Event</button>
-          <button id="cancel-claim-btn" type="button" class="py-2 px-3 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-semibold">Cancel</button>
+          <button id="cancel-claim-btn" type="button" class="py-2 px-3 rounded-xl glass-pill text-slate-600 text-xs font-semibold">Cancel</button>
         </div>
-      </div>
-
-      <!-- Set PIN Inline Panel -->
-      <div id="home-pin-panel" class="hidden p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
-        <div class="flex items-center justify-between">
-          <p class="text-xs font-bold text-slate-800">Quick 4-Digit PIN</p>
-          <button id="close-home-pin-btn" type="button" class="text-xs text-slate-500 hover:text-slate-900">Close</button>
-        </div>
-        <div class="flex gap-2">
-          <input id="home-new-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="4 digits" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono tracking-widest text-center" />
-          <button id="home-save-pin-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Save PIN</button>
-        </div>
-        <p id="home-pin-error" class="hidden text-xs text-rose-600"></p>
       </div>
 
       <!-- Actions: Create or Join by Code -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button id="go-create-btn" type="button" class="p-4 rounded-2xl glass-pill text-left transition hover:scale-[1.01] flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
             <i data-lucide="plus-circle" class="w-5 h-5"></i>
           </div>
           <div>
@@ -263,7 +229,7 @@
         <div class="p-4 rounded-2xl glass-pill space-y-2">
           <p class="text-xs font-bold text-slate-800">Join by Event Code</p>
           <div class="flex gap-1.5">
-            <input id="join-code-input" type="text" placeholder="e.g. SANTA26" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white/90 px-3 py-1.5 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input id="join-code-input" type="text" placeholder="e.g. SANTA26" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white/90 px-3 py-1.5 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-emerald-600" />
             <button id="join-code-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0">Join</button>
           </div>
           <p id="join-code-error" class="hidden text-[11px] text-rose-600 font-medium"></p>
@@ -274,7 +240,7 @@
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">My Events</h2>
-          <button id="refresh-my-events-btn" type="button" class="text-xs text-slate-500 hover:text-slate-900 flex items-center gap-1">
+          <button id="refresh-my-events-btn" type="button" class="px-3 py-1 rounded-full glass-pill text-xs text-slate-600 flex items-center gap-1">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
             <span>Refresh</span>
           </button>
@@ -288,6 +254,112 @@
     </section>
 
     <!-- ========================================================= -->
+    <!-- VIEW 2B: PROFILE & ACCOUNT SETTINGS PAGE                  -->
+    <!-- ========================================================= -->
+    <section id="profile-view" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <button id="profile-back-btn" type="button" class="px-3 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Back</span>
+        </button>
+        <span class="text-xs font-semibold text-emerald-700">Profile &amp; Settings</span>
+      </div>
+
+      <!-- Account Settings: Avatar & Username -->
+      <div class="glass-box p-5 rounded-2xl border border-slate-200/80 space-y-4">
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Account Settings</h2>
+
+        <div class="flex items-center gap-4">
+          <div id="profile-big-avatar" class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-800 font-bold text-2xl flex items-center justify-center bg-cover bg-center border-2 border-emerald-200 shrink-0"></div>
+          <div class="space-y-2">
+            <label for="profile-avatar-file" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full glass-pill text-xs font-semibold text-slate-700 cursor-pointer">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span>Change Profile Picture</span>
+            </label>
+            <input id="profile-avatar-file" type="file" accept="image/*" class="hidden" />
+            <button id="profile-reset-avatar-btn" type="button" class="block text-[11px] text-slate-500 hover:text-slate-800 underline">
+              Use default letter
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2">
+          <label for="profile-username-input" class="block text-xs font-medium text-slate-700">Username (for quick login)</label>
+          <div class="flex gap-2">
+            <input id="profile-username-input" type="text" placeholder="e.g. riel" class="flex-1 rounded-xl border border-slate-300 bg-white/95 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <button id="profile-save-username-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Save</button>
+          </div>
+          <p id="profile-username-msg" class="hidden text-xs font-medium"></p>
+        </div>
+      </div>
+
+      <!-- Privacy: PIN & Email Address -->
+      <div class="glass-box p-5 rounded-2xl border border-slate-200/80 space-y-5">
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Privacy &amp; Security</h2>
+
+        <div class="space-y-1.5">
+          <label for="profile-new-pin-input" class="block text-xs font-medium text-slate-700">4-Digit Login PIN</label>
+          <div class="flex gap-2">
+            <input id="profile-new-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="Enter 4 digits" class="flex-1 rounded-xl border border-slate-300 bg-white/95 px-3.5 py-2 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <button id="profile-save-pin-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Update PIN</button>
+          </div>
+          <p id="profile-pin-msg" class="hidden text-xs font-medium"></p>
+        </div>
+
+        <div class="space-y-1.5 pt-3 border-t border-slate-200/60">
+          <label for="profile-email-input" class="block text-xs font-medium text-slate-700">Email Address <span class="text-slate-400 font-normal">(requires verification)</span></label>
+          <div class="flex gap-2">
+            <input id="profile-email-input" type="email" class="flex-1 rounded-xl border border-slate-300 bg-white/95 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <button id="profile-save-email-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Verify</button>
+          </div>
+          <p id="profile-email-msg" class="hidden text-xs font-medium"></p>
+        </div>
+      </div>
+
+      <!-- Sign Out & Delete Account -->
+      <div class="space-y-3">
+        <button id="profile-signout-btn" type="button" class="w-full py-3 px-4 rounded-2xl glass-pill text-sm font-semibold text-slate-800 flex items-center justify-center gap-2">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Sign Out</span>
+        </button>
+
+        <button id="open-delete-account-btn" type="button" class="w-full py-3 px-4 rounded-2xl border border-rose-200 bg-rose-50/80 text-rose-700 text-sm font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Delete Account</span>
+        </button>
+      </div>
+
+      <!-- Delete Account Verification Modal (Checkbox + PIN) -->
+      <div id="delete-account-modal" class="hidden p-5 rounded-2xl border border-rose-300 bg-rose-50 space-y-4">
+        <div>
+          <h3 class="text-sm font-bold text-rose-900">Permanently Delete Account?</h3>
+          <p class="text-xs text-rose-800 mt-1">This will remove your profile, login, wishlists, and Secret Santa match data.</p>
+        </div>
+
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input id="delete-account-checkbox" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-rose-300 text-rose-600 focus:ring-rose-500" />
+          <span class="text-xs font-medium text-rose-900">I am sure I want to permanently delete my account and all my data.</span>
+        </label>
+
+        <div>
+          <label for="delete-account-pin" class="block text-xs font-medium text-rose-900 mb-1">Enter your 4-Digit PIN to confirm <span class="font-normal">(or type DELETE if no PIN set)</span></label>
+          <input id="delete-account-pin" type="password" placeholder="4-digit PIN or DELETE" class="w-full rounded-xl border border-rose-300 bg-white px-3.5 py-2 text-sm text-center" />
+        </div>
+
+        <p id="delete-account-error" class="hidden text-xs text-rose-700 font-semibold"></p>
+
+        <div class="flex gap-2">
+          <button id="confirm-delete-account-btn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-rose-600 text-white text-xs font-semibold">
+            Delete Forever
+          </button>
+          <button id="cancel-delete-account-btn" type="button" class="py-2.5 px-4 rounded-xl glass-pill text-slate-700 text-xs font-semibold">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
     <!-- VIEW 3: CREATE EVENT (CLEAN WHITE)                        -->
     <!-- ========================================================= -->
     <section id="create-view" class="hidden space-y-6">
@@ -296,29 +368,29 @@
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
           <span>My Events</span>
         </button>
-        <span class="text-xs font-semibold text-rose-600">New Event Setup</span>
+        <span class="text-xs font-semibold text-emerald-700">New Event Setup</span>
       </div>
 
       <div class="space-y-4">
         <h2 class="text-base font-bold text-slate-900">1. Event Details</h2>
         <div>
           <label for="new-event-name" class="block text-sm font-medium text-slate-700 mb-1">Event Name</label>
-          <input id="new-event-name" type="text" placeholder="e.g., Barkada Holiday Exchange" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+          <input id="new-event-name" type="text" placeholder="e.g., Barkada Holiday Exchange" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="new-organizer-name" class="block text-sm font-medium text-slate-700 mb-1">Your Name (Organizer)</label>
-            <input id="new-organizer-name" type="text" placeholder="e.g., Alex" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            <input id="new-organizer-name" type="text" placeholder="e.g., Alex" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
           </div>
           <div>
             <label for="new-gift-budget" class="block text-sm font-medium text-slate-700 mb-1">Gift Budget <span class="text-slate-400 font-normal">(optional)</span></label>
-            <input id="new-gift-budget" type="text" placeholder="e.g., ₱500" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            <input id="new-gift-budget" type="text" placeholder="e.g., ₱500" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
           </div>
         </div>
 
         <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
-          <input id="new-organizer-joins" type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+          <input id="new-organizer-joins" type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600" />
           <div class="text-sm">
             <span class="font-medium text-slate-900 block">I'm joining this gift exchange too</span>
             <span class="text-xs text-slate-500">Uncheck if you're only organizing and won't draw or receive a gift.</span>
@@ -334,9 +406,6 @@
             <label for="new-event-time" class="block text-sm font-medium text-slate-700 mb-1">Time <span class="text-slate-400 font-normal">(optional)</span></label>
             <input id="new-event-time" type="time" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm" />
           </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="new-event-venue" class="block text-sm font-medium text-slate-700 mb-1">Venue <span class="text-slate-400 font-normal">(optional)</span></label>
             <input id="new-event-venue" type="text" placeholder="e.g., SM City Cebu" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
@@ -350,38 +419,32 @@
         <div class="space-y-2">
           <span class="block text-sm font-medium text-slate-700">Event Background Theme <span class="text-slate-400 font-normal">(optional)</span></span>
           <div class="grid grid-cols-4 gap-2.5">
-            <button id="bg-opt-none" type="button" class="group flex flex-col items-center gap-1.5 p-1.5 rounded-xl border-2 border-rose-500 ring-2 ring-rose-200 bg-white transition">
+            <button id="bg-opt-none" type="button" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl border-2 border-emerald-600 ring-2 ring-emerald-200 bg-white transition">
               <div class="w-full h-14 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-400 text-[10px] font-medium">White</div>
               <span class="text-[11px] font-semibold text-slate-700">None</span>
             </button>
-
-            <button id="bg-opt-bg2" type="button" class="group flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-slate-200 bg-white transition hover:border-slate-300">
+            <button id="bg-opt-bg2" type="button" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-slate-200 bg-white transition">
               <div class="w-full h-14 rounded-lg border border-slate-200 bg-cover bg-center" style="background-image: url('./bg2.jpg');"></div>
               <span class="text-[11px] font-medium text-slate-600">Cream</span>
             </button>
-
-            <button id="bg-opt-bg1" type="button" class="group flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-slate-200 bg-white transition hover:border-slate-300">
+            <button id="bg-opt-bg1" type="button" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-slate-200 bg-white transition">
               <div class="w-full h-14 rounded-lg border border-slate-200 bg-cover bg-center" style="background-image: url('./bg.jpg');"></div>
               <span class="text-[11px] font-medium text-slate-600">Berry</span>
             </button>
-
-            <button id="bg-opt-custom" type="button" class="group flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-slate-200 bg-white transition hover:border-slate-300">
+            <button id="bg-opt-custom" type="button" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-slate-200 bg-white transition">
               <div id="bg-custom-thumb" class="w-full h-14 rounded-lg bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-slate-500 bg-cover bg-center">
                 <i data-lucide="image-plus" class="w-5 h-5"></i>
               </div>
               <span class="text-[11px] font-medium text-slate-600">Custom</span>
             </button>
           </div>
-
-          <div id="new-event-bg-custom-wrap" class="hidden space-y-2 pt-1">
-            <div class="flex gap-2">
-              <input id="new-event-bg-custom" type="text" placeholder="Paste image URL or upload below..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
-              <label for="new-event-bg-file" class="px-3 py-2 rounded-xl glass-pill text-xs font-semibold text-slate-700 cursor-pointer flex items-center gap-1 shrink-0">
-                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                <span>Upload</span>
-              </label>
-              <input id="new-event-bg-file" type="file" accept="image/*" class="hidden" />
-            </div>
+          <div id="new-event-bg-custom-wrap" class="hidden flex gap-2 pt-1">
+            <input id="new-event-bg-custom" type="text" placeholder="Paste image URL or upload..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            <label for="new-event-bg-file" class="px-3 py-2 rounded-xl glass-pill text-xs font-semibold text-slate-700 cursor-pointer flex items-center gap-1 shrink-0">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Upload</span>
+            </label>
+            <input id="new-event-bg-file" type="file" accept="image/*" class="hidden" />
           </div>
         </div>
       </div>
@@ -396,14 +459,14 @@
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
           <input id="new-p-name" type="text" placeholder="Name (required)" class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
           <input id="new-p-email" type="email" placeholder="Email (optional)" class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-          <button id="new-add-p-btn" type="button" class="sm:col-span-2 py-2.5 px-3 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800">Add</button>
+          <button id="new-add-p-btn" type="button" class="sm:col-span-2 py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-sm font-medium">Add</button>
         </div>
 
         <p id="create-error" class="hidden text-xs text-rose-600 font-medium"></p>
         <ul id="new-participant-list" class="space-y-2"></ul>
       </div>
 
-      <button id="create-submit-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+      <button id="create-submit-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
         <span>Next: Choose Draw Mode</span>
         <i data-lucide="arrow-right" class="w-4 h-4"></i>
       </button>
@@ -432,7 +495,7 @@
         </button>
 
         <button id="mode-auto-btn" type="button" class="w-full text-left p-4 rounded-2xl glass-pill flex items-start gap-3.5">
-          <div class="p-2.5 rounded-xl bg-rose-100 text-rose-600 shrink-0">
+          <div class="p-2.5 rounded-xl bg-emerald-100 text-emerald-700 shrink-0">
             <i data-lucide="sparkles" class="w-5 h-5"></i>
           </div>
           <div>
@@ -446,10 +509,9 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- VIEW 4: EVENT PORTAL (USES EVENT BACKGROUND & GLASS BOXES)-->
+    <!-- VIEW 4: EVENT PORTAL                                      -->
     <!-- ========================================================= -->
     <section id="portal-view" class="hidden space-y-5">
-      <!-- Top Event Bar -->
       <div class="glass-box bg-white rounded-2xl border border-slate-200/80 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <button id="portal-back-btn" type="button" class="px-2.5 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1 shrink-0">
@@ -466,7 +528,7 @@
             <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
             <span id="portal-code-label">Invite</span>
           </button>
-          <button id="open-manage-event-btn" type="button" class="hidden px-3 py-1.5 rounded-full glass-pill text-xs font-semibold text-rose-700 flex items-center gap-1">
+          <button id="open-manage-event-btn" type="button" class="hidden px-3 py-1.5 rounded-full glass-pill text-xs font-semibold text-emerald-700 flex items-center gap-1">
             <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
             <span>Manage</span>
           </button>
@@ -474,7 +536,7 @@
       </div>
 
       <!-- ORGANIZER-ONLY MANAGE PANEL -->
-      <div id="manage-event-panel" class="hidden glass-box bg-white rounded-2xl border border-rose-200 p-5 sm:p-6 space-y-4">
+      <div id="manage-event-panel" class="hidden glass-box bg-white rounded-2xl border border-emerald-200 p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-bold text-slate-900">Manage Event</h3>
           <button id="close-manage-event-btn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-900">Close</button>
@@ -539,24 +601,31 @@
           <p class="text-xs font-semibold text-slate-700">Participants</p>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <input id="edit-p-name" type="text" placeholder="Name" class="sm:col-span-5 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
-            <input id="edit-p-email" type="email" placeholder="Email" class="sm:col-span-5 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
-            <button id="edit-add-p-btn" type="button" class="sm:col-span-2 py-2 px-3 rounded-xl bg-slate-900 text-white text-xs font-semibold">Add</button>
+            <input id="edit-p-email" type="email" placeholder="Email (optional)" class="sm:col-span-5 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+            <button id="edit-add-p-btn" type="button" class="sm:col-span-2 py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Add</button>
           </div>
           <ul id="edit-participant-list" class="space-y-1.5"></ul>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
-          <button id="save-managed-event-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Save Changes</button>
-          <button id="delete-event-prompt-btn" type="button" class="py-2.5 px-4 rounded-xl border border-rose-200 bg-white/80 text-rose-600 text-sm font-semibold">Delete Event</button>
+          <button id="save-managed-event-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Save Changes</button>
+          <button id="delete-event-prompt-btn" type="button" class="py-2.5 px-4 rounded-xl border border-rose-200 bg-rose-50/90 text-rose-600 text-sm font-semibold">Delete Event</button>
         </div>
 
         <div id="delete-event-confirm-box" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2.5">
           <p class="text-xs font-semibold text-rose-900">Delete this event and all its participants &amp; wishlists permanently?</p>
           <div class="flex gap-2">
             <button id="confirm-delete-event-btn" type="button" class="flex-1 py-2 px-3 rounded-lg bg-rose-600 text-white text-xs font-semibold">Yes, Delete Event</button>
-            <button id="cancel-delete-event-btn" type="button" class="py-2 px-3 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs font-semibold">Cancel</button>
+            <button id="cancel-delete-event-btn" type="button" class="py-2 px-3 rounded-lg glass-pill text-slate-600 text-xs font-semibold">Cancel</button>
           </div>
         </div>
+      </div>
+
+      <!-- HOST-ONLY INFO CARD -->
+      <div id="host-only-card" class="hidden glass-box bg-white rounded-2xl border border-slate-200/80 p-6 text-center space-y-3">
+        <p class="text-sm font-bold text-slate-900">You're viewing as the Organizer</p>
+        <p class="text-xs text-slate-500">Share this Event Code with your friends so they can join and claim their name:</p>
+        <p id="host-only-code" class="inline-block px-4 py-2 rounded-xl glass-subbox bg-slate-50 font-mono text-lg font-bold tracking-widest text-emerald-700"></p>
       </div>
 
       <!-- Anonymous Reminder Alert -->
@@ -568,17 +637,9 @@
         </div>
       </div>
 
-      <!-- HOST-ONLY INFO CARD (if organizer isn't in participant list yet) -->
-      <div id="host-only-card" class="hidden glass-box bg-white rounded-2xl border border-slate-200/80 p-6 text-center space-y-3">
-        <p class="text-sm font-bold text-slate-900">You're viewing as the Organizer</p>
-        <p class="text-xs text-slate-500">Share this Event Code with your friends so they can join and claim their name:</p>
-        <p id="host-only-code" class="inline-block px-4 py-2 rounded-xl glass-subbox bg-slate-50 font-mono text-lg font-bold tracking-widest text-rose-600"></p>
-        <p class="text-[11px] text-slate-400">Want to join the exchange yourself? Tap <strong>Manage</strong> above and add your name &amp; email.</p>
-      </div>
-
       <!-- STEP A-AUTO: Spin to Reveal -->
       <div id="spin-reveal-card" class="hidden glass-box bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 text-center space-y-5">
-        <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
           <i data-lucide="sparkles" class="w-6 h-6"></i>
         </div>
         <div>
@@ -588,7 +649,7 @@
         <div class="glass-subbox py-5 px-4 rounded-2xl bg-slate-50 border border-slate-200/80">
           <p id="spin-roulette-name" class="text-2xl font-bold tracking-tight text-slate-800">? ? ?</p>
         </div>
-        <button id="spin-reveal-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+        <button id="spin-reveal-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
           <i data-lucide="dices" class="w-4 h-4"></i>
           <span>Spin to Reveal My Match!</span>
         </button>
@@ -604,7 +665,7 @@
           <p class="text-xs text-slate-500 mt-0.5">Select the person you're gifting. Protected so only you can ever see it.</p>
         </div>
         <select id="giftee-select" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"></select>
-        <button id="save-giftee-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm">
+        <button id="save-giftee-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm">
           Save My Match Privately
         </button>
       </div>
@@ -613,7 +674,7 @@
       <div id="portal-menu-wrap" class="hidden space-y-4">
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl glass-pill">
           <button id="tab-giftee-btn" type="button" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 glass-pill-active">
-            <i data-lucide="gift" class="w-4 h-4 shrink-0"></i>
+            <i data-lucide="gift" class="w-4 h-4 text-rose-200 shrink-0"></i>
             <span>Who I Drew</span>
           </button>
           <button id="tab-my-wishlist-btn" type="button" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900">
@@ -647,7 +708,7 @@
           <div id="giftee-wishlist-filled" class="hidden space-y-3">
             <div class="flex items-center justify-between">
               <h4 class="text-sm font-semibold text-slate-900">Their Wishlist</h4>
-              <button id="refresh-giftee-btn" type="button" class="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1">
+              <button id="refresh-giftee-btn" type="button" class="text-xs text-slate-600 px-2.5 py-1 rounded-full glass-pill flex items-center gap-1">
                 <i data-lucide="refresh-cw" class="w-3 h-3"></i>
                 <span>Refresh</span>
               </button>
@@ -691,7 +752,7 @@
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 <span id="save-wish-label">Add to Wishlist</span>
               </button>
-              <button id="cancel-edit-wish-btn" type="button" class="hidden py-2.5 px-3.5 rounded-xl border border-slate-300 bg-white text-slate-600 text-sm font-medium">Cancel</button>
+              <button id="cancel-edit-wish-btn" type="button" class="hidden py-2.5 px-3.5 rounded-xl glass-pill text-slate-600 text-sm font-medium">Cancel</button>
             </div>
           </div>
 
@@ -726,10 +787,12 @@
 
     const state = {
       loading: true,
-      view: 'auth', // 'auth' | 'my-events' | 'create' | 'draw-mode' | 'portal'
+      view: 'auth', // 'auth' | 'my-events' | 'profile' | 'create' | 'draw-mode' | 'portal'
+      prevViewBeforeProfile: 'my-events',
       sessionUser: null,
       accessToken: null,
       myUsername: null,
+      myAvatarUrl: null,
       pendingClaimEvent: null,
       pendingClaimUnclaimed: [],
       myEvents: [],
@@ -757,7 +820,7 @@
     const PRIORITY_META = {
       high: { label: 'High Priority', rank: 0, badgeCls: 'bg-rose-100/90 text-rose-700 border border-rose-200/90', activeBtnCls: 'py-1.5 px-2 rounded-full text-xs font-semibold border transition bg-rose-100/90 text-rose-700 border-rose-300 shadow-sm' },
       medium: { label: 'Medium', rank: 1, badgeCls: 'bg-amber-100/90 text-amber-800 border border-amber-200/90', activeBtnCls: 'py-1.5 px-2 rounded-full text-xs font-semibold border transition bg-amber-100/90 text-amber-800 border-amber-300 shadow-sm' },
-      nice: { label: 'Nice to Have', rank: 2, badgeCls: 'bg-teal-100/90 text-teal-800 border border-teal-200/90', activeBtnCls: 'py-1.5 px-2 rounded-full text-xs font-semibold border transition bg-teal-100/90 text-teal-800 border-teal-300 shadow-sm' }
+      nice: { label: 'Nice to Have', rank: 2, badgeCls: 'bg-emerald-100/90 text-emerald-800 border border-emerald-200/90', activeBtnCls: 'py-1.5 px-2 rounded-full text-xs font-semibold border transition bg-emerald-100/90 text-emerald-800 border-emerald-300 shadow-sm' }
     };
 
     let toastTimer = null;
@@ -798,13 +861,11 @@
       if (raw.includes('@')) return raw.toLowerCase();
 
       const profiles = await restGet('ss_profiles', `select=email&username=ilike.${encodeURIComponent(raw)}&limit=1`).catch(() => []);
-      if (profiles && profiles.length > 0 && profiles[0].email) {
-        return profiles[0].email.toLowerCase();
-      }
+      if (profiles && profiles.length > 0 && profiles[0].email) return profiles[0].email.toLowerCase();
+
       const parts = await restGet('ss_participants', `select=email&name=ilike.${encodeURIComponent(raw)}&email=not.is.null&limit=1`).catch(() => []);
-      if (parts && parts.length > 0 && parts[0].email) {
-        return parts[0].email.toLowerCase();
-      }
+      if (parts && parts.length > 0 && parts[0].email) return parts[0].email.toLowerCase();
+
       throw new Error(`No account found for username "${raw}". Try your email address!`);
     }
 
@@ -854,13 +915,39 @@
       }
     }
 
+    function renderAvatar(el, avatarUrl, fallbackLabel) {
+      if (avatarUrl) {
+        el.style.backgroundImage = `url('${avatarUrl}')`;
+        el.textContent = '';
+      } else {
+        el.style.backgroundImage = '';
+        el.textContent = (fallbackLabel || '?').charAt(0).toUpperCase();
+      }
+    }
+
+    function compressImageFile(file, maxW, callback) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     // =========================================================
     // INIT & DATA LOADING
     // =========================================================
     async function initApp() {
       state.loading = true;
       render();
-
       try {
         const sessRes = await withTimeout(sb.auth.getSession(), 5000).catch(() => ({ data: { session: null } }));
         state.sessionUser = sessRes.data && sessRes.data.session ? sessRes.data.session.user : null;
@@ -892,11 +979,21 @@
       }
       const email = state.sessionUser.email.trim().toLowerCase();
       const [participantRows, organizedEvents, profileRows] = await Promise.all([
-        restGet('ss_participants', `select=event_id&email=ilike.${encodeURIComponent(email)}`),
+        restGet('ss_participants', `select=event_id,name&email=ilike.${encodeURIComponent(email)}`),
         restGet('ss_events', `select=*&organizer_email=ilike.${encodeURIComponent(email)}&order=created_at.desc`),
-        restGet('ss_profiles', `select=username&email=ilike.${encodeURIComponent(email)}&limit=1`).catch(() => [])
+        restGet('ss_profiles', `select=username,avatar_url&email=ilike.${encodeURIComponent(email)}&limit=1`).catch(() => [])
       ]);
-      state.myUsername = profileRows && profileRows.length > 0 ? profileRows[0].username : null;
+
+      if (profileRows && profileRows.length > 0) {
+        state.myUsername = profileRows[0].username || null;
+        state.myAvatarUrl = profileRows[0].avatar_url || null;
+      } else if (participantRows && participantRows.length > 0 && participantRows[0].name) {
+        state.myUsername = participantRows[0].name.toLowerCase();
+        state.myAvatarUrl = null;
+      } else {
+        state.myUsername = null;
+        state.myAvatarUrl = null;
+      }
 
       const eventIds = new Set((participantRows || []).map(r => r.event_id).filter(Boolean));
       (organizedEvents || []).forEach(e => eventIds.add(e.id));
@@ -905,7 +1002,6 @@
         state.myEvents = [];
         return;
       }
-
       const idList = Array.from(eventIds).map(id => encodeURIComponent(id)).join(',');
       state.myEvents = await restGet('ss_events', `select=*&id=in.(${idList})&order=created_at.desc`) || [];
     }
@@ -913,11 +1009,8 @@
     async function joinEventByCode(rawCode, openImmediately) {
       const code = rawCode.trim().toUpperCase();
       if (!code || !state.sessionUser) return;
-
       const foundEvents = await restGet('ss_events', `select=*&or=(event_code.eq.${encodeURIComponent(code)},id.eq.${encodeURIComponent(rawCode.trim())})&limit=1`).catch(() => []);
-      if (!foundEvents || foundEvents.length === 0) {
-        throw new Error('No event found with that code.');
-      }
+      if (!foundEvents || foundEvents.length === 0) throw new Error('No event found with that code.');
 
       const ev = foundEvents[0];
       const email = state.sessionUser.email.trim().toLowerCase();
@@ -932,25 +1025,18 @@
           render();
           return;
         }
-        const displayName = state.myUsername || state.sessionUser.email.split('@')[0];
-        await restReq('POST', 'ss_participants', '', {
-          event_id: ev.id,
-          name: displayName,
-          email
-        });
+        const displayName = state.myUsername || email.split('@')[0];
+        await restReq('POST', 'ss_participants', '', { event_id: ev.id, name: displayName, email });
       }
 
       await loadMyEvents();
-      if (openImmediately) {
-        await openEventPortal(ev);
-      }
+      if (openImmediately) await openEventPortal(ev);
     }
 
     async function openEventPortal(ev) {
       state.selectedEvent = ev;
       state.loading = true;
       render();
-
       try {
         const email = state.sessionUser.email.trim().toLowerCase();
         state.participants = await restGet('ss_participants', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&order=name.asc`) || [];
@@ -962,17 +1048,12 @@
             restGet('ss_matches', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&or=(giver_email.eq.${encodeURIComponent(email)},giver_id.eq.${encodeURIComponent(state.currentParticipant.id)})&limit=1`, true),
             loadAllWishlists(state.participants)
           ]);
-
           state.myWishes = myWishes || [];
           state.allWishlists = allWishes || [];
           state.gifteeId = matchRows && matchRows.length > 0 ? matchRows[0].giftee_id : null;
           state.matchRevealed = matchRows && matchRows.length > 0 ? (matchRows[0].revealed !== false) : true;
-
-          if (state.gifteeId) {
-            await loadGifteeWishlist();
-          } else {
-            state.gifteeWishes = [];
-          }
+          if (state.gifteeId) await loadGifteeWishlist();
+          else state.gifteeWishes = [];
         }
         state.view = 'portal';
       } catch (err) {
@@ -1006,27 +1087,35 @@
     // RENDERING
     // =========================================================
     function render() {
+      const topProfileBar = document.getElementById('top-profile-bar');
       const loadingEl = document.getElementById('loading-view');
       const authEl = document.getElementById('auth-view');
       const myEventsEl = document.getElementById('my-events-view');
+      const profileEl = document.getElementById('profile-view');
       const createEl = document.getElementById('create-view');
       const drawModeEl = document.getElementById('draw-mode-view');
       const portalEl = document.getElementById('portal-view');
 
       if (state.loading) {
+        topProfileBar.classList.add('hidden');
         applyPageBackground('');
         loadingEl.classList.remove('hidden');
-        authEl.classList.add('hidden');
-        myEventsEl.classList.add('hidden');
-        createEl.classList.add('hidden');
-        drawModeEl.classList.add('hidden');
-        portalEl.classList.add('hidden');
+        [authEl, myEventsEl, profileEl, createEl, drawModeEl, portalEl].forEach(el => el.classList.add('hidden'));
         return;
       }
 
       loadingEl.classList.add('hidden');
+      topProfileBar.classList.toggle('hidden', !state.sessionUser || state.view === 'auth');
+
+      if (state.sessionUser) {
+        const displayName = state.myUsername || state.sessionUser.email.split('@')[0];
+        document.getElementById('top-profile-name').textContent = displayName;
+        renderAvatar(document.getElementById('top-profile-avatar'), state.myAvatarUrl, displayName);
+      }
+
       authEl.classList.toggle('hidden', state.view !== 'auth');
       myEventsEl.classList.toggle('hidden', state.view !== 'my-events');
+      profileEl.classList.toggle('hidden', state.view !== 'profile');
       createEl.classList.toggle('hidden', state.view !== 'create');
       drawModeEl.classList.toggle('hidden', state.view !== 'draw-mode');
       portalEl.classList.toggle('hidden', state.view !== 'portal');
@@ -1043,6 +1132,7 @@
           ? 'Your private Secret Santa events.'
           : 'Sign in once to see your events and wishlists.';
         if (state.view === 'my-events') renderMyEvents();
+        if (state.view === 'profile') renderProfile();
         if (state.view === 'create') renderCreateForm();
         if (state.view === 'draw-mode' && state.selectedEvent) {
           document.getElementById('created-event-code').textContent = state.selectedEvent.event_code || '';
@@ -1052,9 +1142,16 @@
       if (window.lucide) window.lucide.createIcons();
     }
 
+    function renderProfile() {
+      const displayName = state.myUsername || (state.sessionUser ? state.sessionUser.email.split('@')[0] : '?');
+      renderAvatar(document.getElementById('profile-big-avatar'), state.myAvatarUrl, displayName);
+      document.getElementById('profile-username-input').value = state.myUsername || '';
+      document.getElementById('profile-email-input').value = state.sessionUser ? state.sessionUser.email : '';
+    }
+
     function renderMyEvents() {
-      document.getElementById('home-user-email').textContent = state.sessionUser ? state.sessionUser.email : '';
-      document.getElementById('home-username-label').textContent = state.myUsername ? `@${state.myUsername}` : 'Set Username';
+      const display = state.myUsername ? `@${state.myUsername}` : (state.sessionUser ? state.sessionUser.email : '');
+      document.getElementById('home-user-display').textContent = display;
 
       const claimPanel = document.getElementById('claim-name-panel');
       if (state.pendingClaimEvent) {
@@ -1075,6 +1172,7 @@
       } else {
         claimPanel.classList.add('hidden');
       }
+
       const ul = document.getElementById('my-events-list');
       const emptyEl = document.getElementById('my-events-empty');
       ul.innerHTML = '';
@@ -1090,7 +1188,6 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'w-full text-left p-4 rounded-2xl glass-pill hover:scale-[1.01] transition flex items-center justify-between gap-3';
-
         const left = document.createElement('div');
         left.className = 'min-w-0';
         const title = document.createElement('p');
@@ -1100,14 +1197,11 @@
         meta.className = 'text-xs text-slate-500 mt-0.5 truncate';
         const info = formatEventMeta(ev);
         meta.textContent = ev.event_code ? `Code: ${ev.event_code}${info ? ' · ' + info : ''}` : info;
-
         left.appendChild(title);
         left.appendChild(meta);
-
         const arrow = document.createElement('i');
         arrow.setAttribute('data-lucide', 'chevron-right');
         arrow.className = 'w-4 h-4 text-slate-400 shrink-0';
-
         btn.appendChild(left);
         btn.appendChild(arrow);
         btn.addEventListener('click', () => openEventPortal(ev));
@@ -1129,7 +1223,7 @@
         li.querySelectorAll('p')[1].textContent = p.email || 'Will join via Event Code';
         const rm = document.createElement('button');
         rm.type = 'button';
-        rm.className = 'text-slate-400 hover:text-rose-600 p-1';
+        rm.className = 'text-rose-500 hover:text-rose-700 p-1';
         rm.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i>';
         rm.addEventListener('click', () => {
           state.newDraftParticipants.splice(idx, 1);
@@ -1143,7 +1237,7 @@
     function renderPortal() {
       const user = state.currentParticipant;
       const ev = state.selectedEvent;
-      document.getElementById('portal-user-name').textContent = user ? user.name : state.sessionUser.email;
+      document.getElementById('portal-user-name').textContent = user ? user.name : (state.myUsername || state.sessionUser.email);
       document.getElementById('portal-code-label').textContent = ev && ev.event_code ? ev.event_code : 'Invite';
 
       const email = state.sessionUser.email.trim().toLowerCase();
@@ -1167,7 +1261,7 @@
           if (!user || p.id !== user.id) {
             const rm = document.createElement('button');
             rm.type = 'button';
-            rm.className = 'text-slate-400 hover:text-rose-600 ml-2';
+            rm.className = 'text-rose-500 hover:text-rose-700 ml-2';
             rm.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
             rm.addEventListener('click', () => {
               state.editDraftParticipants.splice(idx, 1);
@@ -1302,7 +1396,7 @@
             actions.className = 'flex items-center gap-1 shrink-0';
             const editBtn = document.createElement('button');
             editBtn.type = 'button';
-            editBtn.className = 'p-1.5 rounded-lg text-slate-500 hover:text-slate-900';
+            editBtn.className = 'p-1.5 rounded-lg text-slate-500 hover:text-emerald-700';
             editBtn.innerHTML = '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>';
             editBtn.addEventListener('click', () => {
               state.editingWishId = item.id;
@@ -1315,7 +1409,7 @@
             });
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
-            delBtn.className = 'p-1.5 rounded-lg text-slate-500 hover:text-rose-600';
+            delBtn.className = 'p-1.5 rounded-lg text-rose-500 hover:text-rose-700';
             delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
             delBtn.addEventListener('click', async () => {
               await restReq('DELETE', 'ss_wishlists', `id=eq.${encodeURIComponent(item.id)}`);
@@ -1343,7 +1437,7 @@
             const left = document.createElement('div');
             left.className = 'flex items-center gap-2.5';
             const av = document.createElement('span');
-            av.className = 'w-7 h-7 rounded-full bg-rose-100 text-rose-700 font-semibold text-xs flex items-center justify-center shrink-0';
+            av.className = 'w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-xs flex items-center justify-center shrink-0';
             av.textContent = person.name.charAt(0).toUpperCase();
             const nm = document.createElement('span');
             nm.className = 'text-sm font-bold text-slate-900';
@@ -1404,6 +1498,225 @@
     }
 
     // =========================================================
+    // PROFILE & SETTINGS LISTENERS
+    // =========================================================
+    document.getElementById('top-profile-btn').addEventListener('click', () => {
+      if (state.view !== 'profile') {
+        state.prevViewBeforeProfile = state.view;
+      }
+      ['profile-username-msg', 'profile-pin-msg', 'profile-email-msg', 'delete-account-error'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById('delete-account-modal').classList.add('hidden');
+      state.view = 'profile';
+      render();
+    });
+
+    document.getElementById('profile-back-btn').addEventListener('click', () => {
+      state.view = state.prevViewBeforeProfile || 'my-events';
+      render();
+    });
+
+    document.getElementById('profile-avatar-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !state.sessionUser) return;
+      compressImageFile(file, 200, async (dataUrl) => {
+        try {
+          const email = state.sessionUser.email.toLowerCase();
+          const username = state.myUsername || email.split('@')[0];
+          await restReq('POST', 'ss_profiles', 'on_conflict=email', {
+            email, username, avatar_url: dataUrl
+          }, false, 'resolution=merge-duplicates');
+          state.myUsername = username;
+          state.myAvatarUrl = dataUrl;
+          render();
+          showToast('Profile picture updated!');
+        } catch (err) {
+          showToast('Could not save photo: ' + (err.message || 'Try again'));
+        }
+      });
+    });
+
+    document.getElementById('profile-reset-avatar-btn').addEventListener('click', async () => {
+      if (!state.sessionUser) return;
+      try {
+        const email = state.sessionUser.email.toLowerCase();
+        await restReq('PATCH', 'ss_profiles', `email=eq.${encodeURIComponent(email)}`, { avatar_url: null });
+        state.myAvatarUrl = null;
+        render();
+        showToast('Reset to default letter');
+      } catch (e) {}
+    });
+
+    document.getElementById('profile-save-username-btn').addEventListener('click', async () => {
+      const username = document.getElementById('profile-username-input').value.trim().toLowerCase();
+      const msgEl = document.getElementById('profile-username-msg');
+      msgEl.classList.add('hidden');
+      if (!username || username.includes('@') || username.length < 2) {
+        msgEl.textContent = 'Enter at least 2 characters (no @ symbol).';
+        msgEl.className = 'text-xs font-medium text-rose-600';
+        return;
+      }
+      try {
+        await restReq('POST', 'ss_profiles', 'on_conflict=email', {
+          email: state.sessionUser.email.toLowerCase(),
+          username,
+          avatar_url: state.myAvatarUrl
+        }, false, 'resolution=merge-duplicates');
+        state.myUsername = username;
+        msgEl.textContent = `Saved! You can now log in as "${username}".`;
+        msgEl.className = 'text-xs font-medium text-emerald-700';
+        render();
+      } catch (err) {
+        msgEl.textContent = 'That username is already taken or invalid.';
+        msgEl.className = 'text-xs font-medium text-rose-600';
+      }
+    });
+
+    document.getElementById('profile-save-pin-btn').addEventListener('click', async () => {
+      const pin = document.getElementById('profile-new-pin-input').value.trim();
+      const msgEl = document.getElementById('profile-pin-msg');
+      msgEl.classList.add('hidden');
+      if (!/^\d{4}$/.test(pin)) {
+        msgEl.textContent = 'Enter exactly 4 numbers.';
+        msgEl.className = 'text-xs font-medium text-rose-600';
+        return;
+      }
+      const btn = document.getElementById('profile-save-pin-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      try {
+        const { error } = await withTimeout(sb.auth.updateUser({ password: 'SS_PIN_' + pin }), 8000);
+        if (error) throw error;
+        document.getElementById('profile-new-pin-input').value = '';
+        msgEl.textContent = '4-digit PIN updated!';
+        msgEl.className = 'text-xs font-medium text-emerald-700';
+      } catch (err) {
+        msgEl.textContent = err.message || 'Could not update PIN.';
+        msgEl.className = 'text-xs font-medium text-rose-600';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Update PIN';
+      }
+    });
+
+    document.getElementById('profile-save-email-btn').addEventListener('click', async () => {
+      const newEmail = document.getElementById('profile-email-input').value.trim().toLowerCase();
+      const msgEl = document.getElementById('profile-email-msg');
+      msgEl.classList.add('hidden');
+      if (!newEmail || !newEmail.includes('@') || newEmail === state.sessionUser.email.toLowerCase()) {
+        msgEl.textContent = 'Enter a new valid email address.';
+        msgEl.className = 'text-xs font-medium text-rose-600';
+        return;
+      }
+      const btn = document.getElementById('profile-save-email-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        const { error } = await withTimeout(sb.auth.updateUser({ email: newEmail }), 10000);
+        if (error) throw error;
+        msgEl.textContent = `Verification link sent to ${newEmail}! Open that email to confirm the change.`;
+        msgEl.className = 'text-xs font-medium text-emerald-700';
+      } catch (err) {
+        msgEl.textContent = err.message || 'Could not send verification email.';
+        msgEl.className = 'text-xs font-medium text-rose-600';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify';
+      }
+    });
+
+    function performLocalSignOut() {
+      try {
+        sb.auth.signOut({ scope: 'local' });
+        Object.keys(localStorage).forEach(k => {
+          if (k.startsWith('sb-')) localStorage.removeItem(k);
+        });
+      } catch (e) {}
+      state.sessionUser = null;
+      state.accessToken = null;
+      state.myUsername = null;
+      state.myAvatarUrl = null;
+      state.myEvents = [];
+      state.selectedEvent = null;
+      state.view = 'auth';
+      render();
+    }
+
+    document.getElementById('profile-signout-btn').addEventListener('click', () => {
+      performLocalSignOut();
+      showToast('Signed out');
+    });
+
+    document.getElementById('open-delete-account-btn').addEventListener('click', () => {
+      document.getElementById('delete-account-checkbox').checked = false;
+      document.getElementById('delete-account-pin').value = '';
+      document.getElementById('delete-account-error').classList.add('hidden');
+      document.getElementById('delete-account-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('cancel-delete-account-btn').addEventListener('click', () => {
+      document.getElementById('delete-account-modal').classList.add('hidden');
+    });
+
+    document.getElementById('confirm-delete-account-btn').addEventListener('click', async () => {
+      const checked = document.getElementById('delete-account-checkbox').checked;
+      const pinVal = document.getElementById('delete-account-pin').value.trim();
+      const errEl = document.getElementById('delete-account-error');
+      errEl.classList.add('hidden');
+
+      if (!checked) {
+        errEl.textContent = 'Please check the confirmation box first.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!pinVal) {
+        errEl.textContent = 'Enter your 4-digit PIN (or DELETE if you never set a PIN).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('confirm-delete-account-btn');
+      btn.disabled = true;
+      btn.textContent = 'Deleting...';
+      try {
+        if (/^\d{4}$/.test(pinVal)) {
+          const { data, error } = await withTimeout(sb.auth.signInWithPassword({
+            email: state.sessionUser.email,
+            password: 'SS_PIN_' + pinVal
+          }), 8000);
+          if (error) throw new Error('Incorrect 4-digit PIN.');
+          if (data && data.session) state.accessToken = data.session.access_token;
+        } else if (pinVal.toUpperCase() !== 'DELETE') {
+          throw new Error('Enter your 4-digit PIN or type DELETE.');
+        }
+
+        const res = await withTimeout(
+          fetch(`${SUPABASE_URL}/rest/v1/rpc/delete_my_account`, {
+            method: 'POST',
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${state.accessToken || SUPABASE_KEY}`,
+              'Content-Type': 'application/json'
+            },
+            body: '{}'
+          }),
+          10000
+        );
+        if (!res.ok) throw new Error(await res.text());
+
+        performLocalSignOut();
+        showToast('Your account and data have been deleted.');
+      } catch (err) {
+        errEl.textContent = err.message || 'Could not delete account.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Delete Forever';
+      }
+    });
+
+    // =========================================================
     // AUTH & HOME LISTENERS
     // =========================================================
     document.getElementById('toggle-auth-pin-btn').addEventListener('click', () => {
@@ -1421,13 +1734,11 @@
       const sentBox = document.getElementById('auth-sent-box');
       errEl.classList.add('hidden');
       sentBox.classList.add('hidden');
-
       if (!rawId) {
         errEl.textContent = 'Please enter your email or username.';
         errEl.classList.remove('hidden');
         return;
       }
-
       const btn = document.getElementById('auth-send-link-btn');
       btn.disabled = true;
       btn.textContent = 'Sending...';
@@ -1454,18 +1765,11 @@
       const pin = document.getElementById('auth-pin-input').value.trim();
       const errEl = document.getElementById('auth-error');
       errEl.classList.add('hidden');
-
-      if (!rawId) {
-        errEl.textContent = 'Enter your email or username above first.';
+      if (!rawId || !/^\d{4}$/.test(pin)) {
+        errEl.textContent = 'Enter your email/username and 4-digit PIN.';
         errEl.classList.remove('hidden');
         return;
       }
-      if (!/^\d{4}$/.test(pin)) {
-        errEl.textContent = 'Enter your 4-digit PIN.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
       const btn = document.getElementById('auth-pin-login-btn');
       btn.disabled = true;
       btn.textContent = '...';
@@ -1485,122 +1789,11 @@
         }
         showToast('Logged in with PIN!');
       } catch (err) {
-        errEl.textContent = 'Incorrect email or PIN. Try email link instead.';
+        errEl.textContent = 'Incorrect email/username or PIN.';
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Log In';
-      }
-    });
-
-    document.getElementById('home-logout-btn').addEventListener('click', () => {
-      try {
-        sb.auth.signOut({ scope: 'local' });
-        Object.keys(localStorage).forEach(k => {
-          if (k.startsWith('sb-')) localStorage.removeItem(k);
-        });
-      } catch (e) {}
-      state.sessionUser = null;
-      state.accessToken = null;
-      state.myEvents = [];
-      state.selectedEvent = null;
-      state.view = 'auth';
-      render();
-      showToast('Logged out');
-    });
-
-    document.getElementById('home-username-btn').addEventListener('click', () => {
-      document.getElementById('home-username-panel').classList.toggle('hidden');
-      document.getElementById('home-username-error').classList.add('hidden');
-      document.getElementById('home-new-username-input').value = state.myUsername || '';
-    });
-
-    document.getElementById('close-home-username-btn').addEventListener('click', () => {
-      document.getElementById('home-username-panel').classList.add('hidden');
-    });
-
-    document.getElementById('home-save-username-btn').addEventListener('click', async () => {
-      const username = document.getElementById('home-new-username-input').value.trim().toLowerCase();
-      const errEl = document.getElementById('home-username-error');
-      errEl.classList.add('hidden');
-      if (!username || username.includes('@') || username.length < 2) {
-        errEl.textContent = 'Enter at least 2 characters (no @ symbol).';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      try {
-        await restReq('POST', 'ss_profiles', 'on_conflict=email', {
-          email: state.sessionUser.email.toLowerCase(),
-          username
-        }, false, 'resolution=merge-duplicates');
-        state.myUsername = username;
-        document.getElementById('home-username-panel').classList.add('hidden');
-        render();
-        showToast(`Username @${username} saved!`);
-      } catch (err) {
-        errEl.textContent = 'That username is already taken or invalid.';
-        errEl.classList.remove('hidden');
-      }
-    });
-
-    document.getElementById('confirm-claim-btn').addEventListener('click', async () => {
-      const ev = state.pendingClaimEvent;
-      if (!ev || !state.sessionUser) return;
-      const choice = document.getElementById('claim-name-select').value;
-      const email = state.sessionUser.email.trim().toLowerCase();
-
-      if (choice === '__new__') {
-        const displayName = state.myUsername || email.split('@')[0];
-        await restReq('POST', 'ss_participants', '', { event_id: ev.id, name: displayName, email });
-      } else {
-        await restReq('PATCH', 'ss_participants', `id=eq.${encodeURIComponent(choice)}`, { email });
-      }
-      state.pendingClaimEvent = null;
-      state.pendingClaimUnclaimed = [];
-      await loadMyEvents();
-      await openEventPortal(ev);
-      showToast('Joined event!');
-    });
-
-    document.getElementById('cancel-claim-btn').addEventListener('click', () => {
-      state.pendingClaimEvent = null;
-      state.pendingClaimUnclaimed = [];
-      render();
-    });
-
-    document.getElementById('home-pin-btn').addEventListener('click', () => {
-      document.getElementById('home-pin-panel').classList.toggle('hidden');
-      document.getElementById('home-pin-error').classList.add('hidden');
-      document.getElementById('home-new-pin-input').value = '';
-    });
-
-    document.getElementById('close-home-pin-btn').addEventListener('click', () => {
-      document.getElementById('home-pin-panel').classList.add('hidden');
-    });
-
-    document.getElementById('home-save-pin-btn').addEventListener('click', async () => {
-      const pin = document.getElementById('home-new-pin-input').value.trim();
-      const errEl = document.getElementById('home-pin-error');
-      errEl.classList.add('hidden');
-      if (!/^\d{4}$/.test(pin)) {
-        errEl.textContent = 'Enter exactly 4 numbers.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      const btn = document.getElementById('home-save-pin-btn');
-      btn.disabled = true;
-      btn.textContent = 'Saving...';
-      try {
-        const { error } = await withTimeout(sb.auth.updateUser({ password: 'SS_PIN_' + pin }), 8000);
-        if (error) throw error;
-        document.getElementById('home-pin-panel').classList.add('hidden');
-        showToast('4-digit PIN saved!');
-      } catch (err) {
-        errEl.textContent = err.message || 'Could not save PIN.';
-        errEl.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Save PIN';
       }
     });
 
@@ -1629,9 +1822,59 @@
       }
     });
 
+    document.getElementById('confirm-claim-btn').addEventListener('click', async () => {
+      const ev = state.pendingClaimEvent;
+      if (!ev || !state.sessionUser) return;
+      const choice = document.getElementById('claim-name-select').value;
+      const email = state.sessionUser.email.trim().toLowerCase();
+      if (choice === '__new__') {
+        const displayName = state.myUsername || email.split('@')[0];
+        await restReq('POST', 'ss_participants', '', { event_id: ev.id, name: displayName, email });
+      } else {
+        await restReq('PATCH', 'ss_participants', `id=eq.${encodeURIComponent(choice)}`, { email });
+      }
+      state.pendingClaimEvent = null;
+      state.pendingClaimUnclaimed = [];
+      await loadMyEvents();
+      await openEventPortal(ev);
+      showToast('Joined event!');
+    });
+
+    document.getElementById('cancel-claim-btn').addEventListener('click', () => {
+      state.pendingClaimEvent = null;
+      state.pendingClaimUnclaimed = [];
+      render();
+    });
+
     // =========================================================
     // CREATE EVENT LISTENERS
     // =========================================================
+    function updateBgPreviewSelection(choice) {
+      const activeCls = 'flex flex-col items-center gap-1.5 p-1.5 rounded-xl border-2 border-emerald-600 ring-2 ring-emerald-200 bg-white transition';
+      const idleCls = 'flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-slate-200 bg-white transition';
+      document.getElementById('bg-opt-none').className = choice === 'none' ? activeCls : idleCls;
+      document.getElementById('bg-opt-bg2').className = choice === 'bg2' ? activeCls : idleCls;
+      document.getElementById('bg-opt-bg1').className = choice === 'bg1' ? activeCls : idleCls;
+      document.getElementById('bg-opt-custom').className = choice === 'custom' ? activeCls : idleCls;
+      document.getElementById('new-event-bg-custom-wrap').classList.toggle('hidden', choice !== 'custom');
+    }
+
+    document.getElementById('bg-opt-none').addEventListener('click', () => { state.selectedNewBg = ''; updateBgPreviewSelection('none'); });
+    document.getElementById('bg-opt-bg2').addEventListener('click', () => { state.selectedNewBg = './bg2.jpg'; updateBgPreviewSelection('bg2'); });
+    document.getElementById('bg-opt-bg1').addEventListener('click', () => { state.selectedNewBg = './bg.jpg'; updateBgPreviewSelection('bg1'); });
+    document.getElementById('bg-opt-custom').addEventListener('click', () => { state.selectedNewBg = 'custom'; updateBgPreviewSelection('custom'); });
+    document.getElementById('new-event-bg-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 540, (dataUrl) => {
+        document.getElementById('new-event-bg-custom').value = dataUrl;
+        const thumb = document.getElementById('bg-custom-thumb');
+        thumb.style.backgroundImage = `url('${dataUrl}')`;
+        thumb.innerHTML = '';
+        showToast('Custom background ready!');
+      });
+    });
+
     document.getElementById('go-create-btn').addEventListener('click', () => {
       ['new-event-name', 'new-organizer-name', 'new-gift-budget', 'new-event-date', 'new-event-time', 'new-event-venue', 'new-event-code', 'new-event-bg-custom', 'new-p-name', 'new-p-email'].forEach(id => {
         document.getElementById(id).value = '';
@@ -1650,58 +1893,6 @@
     document.getElementById('create-back-btn').addEventListener('click', () => {
       state.view = 'my-events';
       render();
-    });
-
-    function updateBgPreviewSelection(choice) {
-      const activeCls = 'group flex flex-col items-center gap-1.5 p-1.5 rounded-xl border-2 border-rose-500 ring-2 ring-rose-200 bg-white transition';
-      const idleCls = 'group flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-slate-200 bg-white transition hover:border-slate-300';
-      document.getElementById('bg-opt-none').className = choice === 'none' ? activeCls : idleCls;
-      document.getElementById('bg-opt-bg2').className = choice === 'bg2' ? activeCls : idleCls;
-      document.getElementById('bg-opt-bg1').className = choice === 'bg1' ? activeCls : idleCls;
-      document.getElementById('bg-opt-custom').className = choice === 'custom' ? activeCls : idleCls;
-      document.getElementById('new-event-bg-custom-wrap').classList.toggle('hidden', choice !== 'custom');
-    }
-
-    document.getElementById('bg-opt-none').addEventListener('click', () => {
-      state.selectedNewBg = '';
-      updateBgPreviewSelection('none');
-    });
-    document.getElementById('bg-opt-bg2').addEventListener('click', () => {
-      state.selectedNewBg = './bg2.jpg';
-      updateBgPreviewSelection('bg2');
-    });
-    document.getElementById('bg-opt-bg1').addEventListener('click', () => {
-      state.selectedNewBg = './bg.jpg';
-      updateBgPreviewSelection('bg1');
-    });
-    document.getElementById('bg-opt-custom').addEventListener('click', () => {
-      state.selectedNewBg = 'custom';
-      updateBgPreviewSelection('custom');
-    });
-
-    document.getElementById('new-event-bg-file').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 540;
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
-          document.getElementById('new-event-bg-custom').value = dataUrl;
-          const thumb = document.getElementById('bg-custom-thumb');
-          thumb.style.backgroundImage = `url('${dataUrl}')`;
-          thumb.innerHTML = '';
-          showToast('Custom background ready!');
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
     });
 
     document.getElementById('new-add-p-btn').addEventListener('click', () => {
@@ -1742,27 +1933,20 @@
       const event_date = document.getElementById('new-event-date').value.trim();
       const event_time = document.getElementById('new-event-time').value.trim();
       const venue = document.getElementById('new-event-venue').value.trim();
-      const bg_image = state.selectedNewBg === 'custom'
-        ? document.getElementById('new-event-bg-custom').value.trim()
-        : state.selectedNewBg;
+      const bg_image = state.selectedNewBg === 'custom' ? document.getElementById('new-event-bg-custom').value.trim() : state.selectedNewBg;
 
       if (!name) {
         errEl.textContent = 'Please enter an event name.';
         errEl.classList.remove('hidden');
         return;
       }
+
       const organizerJoins = document.getElementById('new-organizer-joins').checked;
       const organizer_email = state.sessionUser ? state.sessionUser.email.toLowerCase() : '';
       const rows = state.newDraftParticipants.map(p => ({ name: p.name, email: p.email }));
-
-      if (organizerJoins && organizer_email) {
-        const alreadyIn = rows.some(p => (p.email || '').toLowerCase() === organizer_email);
-        if (!alreadyIn) {
-          const orgDisplay = organizer_name || state.myUsername || organizer_email.split('@')[0];
-          rows.unshift({ name: orgDisplay, email: organizer_email });
-        }
+      if (organizerJoins && organizer_email && !rows.some(p => (p.email || '').toLowerCase() === organizer_email)) {
+        rows.unshift({ name: organizer_name || state.myUsername || organizer_email.split('@')[0], email: organizer_email });
       }
-
       if (rows.length < 2) {
         errEl.textContent = 'Add at least 2 participants total.';
         errEl.classList.remove('hidden');
@@ -1775,20 +1959,15 @@
       try {
         const customCodeRaw = document.getElementById('new-event-code').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
         if (customCodeRaw) {
-          if (customCodeRaw.length < 3) {
-            throw new Error('Custom Event Code must be at least 3 letters/numbers.');
-          }
+          if (customCodeRaw.length < 3) throw new Error('Custom Event Code must be at least 3 letters/numbers.');
           const existingCode = await restGet('ss_events', `select=id&event_code=eq.${encodeURIComponent(customCodeRaw)}&limit=1`).catch(() => []);
-          if (existingCode && existingCode.length > 0) {
-            throw new Error(`Event Code "${customCodeRaw}" is already taken. Try another or leave it blank.`);
-          }
+          if (existingCode && existingCode.length > 0) throw new Error(`Event Code "${customCodeRaw}" is already taken.`);
         }
         const event_code = customCodeRaw || generateEventCode();
         const inserted = await restReq('POST', 'ss_events', '', {
           name, organizer_name, organizer_email, budget, event_date, event_time, venue, bg_image, event_code
         }, false, 'return=representation');
         const newEvent = inserted[0];
-
         await restReq('POST', 'ss_participants', '', rows.map(p => ({ event_id: newEvent.id, name: p.name, email: p.email })));
 
         state.createdOrganizerJoined = organizerJoins;
@@ -1808,9 +1987,8 @@
 
     document.getElementById('mode-manual-btn').addEventListener('click', () => {
       if (!state.selectedEvent) return;
-      if (state.createdOrganizerJoined) {
-        openEventPortal(state.selectedEvent);
-      } else {
+      if (state.createdOrganizerJoined) openEventPortal(state.selectedEvent);
+      else {
         state.view = 'my-events';
         render();
         showToast(`Event saved! Share code: ${state.selectedEvent.event_code}`);
@@ -1828,11 +2006,7 @@
         const rpcRes = await withTimeout(
           fetch(`${SUPABASE_URL}/rest/v1/rpc/draw_secret_santa`, {
             method: 'POST',
-            headers: {
-              apikey: SUPABASE_KEY,
-              Authorization: `Bearer ${state.accessToken || SUPABASE_KEY}`,
-              'Content-Type': 'application/json'
-            },
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${state.accessToken || SUPABASE_KEY}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({ p_event_id: state.selectedEvent.id })
           }),
           10000
@@ -1856,9 +2030,9 @@
     });
 
     // =========================================================
-    // EVENT PORTAL LISTENERS
+    // EVENT PORTAL & MANAGE LISTENERS
     // =========================================================
-    document.getElementById('portal-back-btn').addEventListener('click', async () => {
+    document.getElementById('portal-back-btn').addEventListener('click', () => {
       state.showManagePanel = false;
       state.view = 'my-events';
       render();
@@ -1875,6 +2049,32 @@
       } catch (e) {
         showToast(`Event Code: ${code}`);
       }
+    });
+
+    function updateEditBgPreviewSelection(choice) {
+      const activeCls = 'flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 border-emerald-600 ring-2 ring-emerald-200 bg-white transition';
+      const idleCls = 'flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white/90 transition';
+      document.getElementById('edit-bg-opt-none').className = choice === 'none' ? activeCls : idleCls;
+      document.getElementById('edit-bg-opt-bg2').className = choice === 'bg2' ? activeCls : idleCls;
+      document.getElementById('edit-bg-opt-bg1').className = choice === 'bg1' ? activeCls : idleCls;
+      document.getElementById('edit-bg-opt-custom').className = choice === 'custom' ? activeCls : idleCls;
+      document.getElementById('edit-event-bg-custom-wrap').classList.toggle('hidden', choice !== 'custom');
+    }
+
+    document.getElementById('edit-bg-opt-none').addEventListener('click', () => { state.selectedEditBg = ''; updateEditBgPreviewSelection('none'); });
+    document.getElementById('edit-bg-opt-bg2').addEventListener('click', () => { state.selectedEditBg = './bg2.jpg'; updateEditBgPreviewSelection('bg2'); });
+    document.getElementById('edit-bg-opt-bg1').addEventListener('click', () => { state.selectedEditBg = './bg.jpg'; updateEditBgPreviewSelection('bg1'); });
+    document.getElementById('edit-bg-opt-custom').addEventListener('click', () => { state.selectedEditBg = 'custom'; updateEditBgPreviewSelection('custom'); });
+    document.getElementById('edit-event-bg-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 540, (dataUrl) => {
+        document.getElementById('edit-event-bg').value = dataUrl;
+        const thumb = document.getElementById('edit-bg-custom-thumb');
+        thumb.style.backgroundImage = `url('${dataUrl}')`;
+        thumb.innerHTML = '';
+        showToast('Background ready — tap Save Changes!');
+      });
     });
 
     document.getElementById('open-manage-event-btn').addEventListener('click', () => {
@@ -1909,46 +2109,6 @@
       render();
     });
 
-    function updateEditBgPreviewSelection(choice) {
-      const activeCls = 'flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 border-rose-500 ring-2 ring-rose-200 bg-white transition';
-      const idleCls = 'flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white/90 transition';
-      document.getElementById('edit-bg-opt-none').className = choice === 'none' ? activeCls : idleCls;
-      document.getElementById('edit-bg-opt-bg2').className = choice === 'bg2' ? activeCls : idleCls;
-      document.getElementById('edit-bg-opt-bg1').className = choice === 'bg1' ? activeCls : idleCls;
-      document.getElementById('edit-bg-opt-custom').className = choice === 'custom' ? activeCls : idleCls;
-      document.getElementById('edit-event-bg-custom-wrap').classList.toggle('hidden', choice !== 'custom');
-    }
-
-    document.getElementById('edit-bg-opt-none').addEventListener('click', () => { state.selectedEditBg = ''; updateEditBgPreviewSelection('none'); });
-    document.getElementById('edit-bg-opt-bg2').addEventListener('click', () => { state.selectedEditBg = './bg2.jpg'; updateEditBgPreviewSelection('bg2'); });
-    document.getElementById('edit-bg-opt-bg1').addEventListener('click', () => { state.selectedEditBg = './bg.jpg'; updateEditBgPreviewSelection('bg1'); });
-    document.getElementById('edit-bg-opt-custom').addEventListener('click', () => { state.selectedEditBg = 'custom'; updateEditBgPreviewSelection('custom'); });
-
-    document.getElementById('edit-event-bg-file').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 540;
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
-          document.getElementById('edit-event-bg').value = dataUrl;
-          const thumb = document.getElementById('edit-bg-custom-thumb');
-          thumb.style.backgroundImage = `url('${dataUrl}')`;
-          thumb.innerHTML = '';
-          showToast('Background ready — tap Save Changes!');
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
     document.getElementById('close-manage-event-btn').addEventListener('click', () => {
       state.showManagePanel = false;
       document.getElementById('delete-event-confirm-box').classList.add('hidden');
@@ -1960,9 +2120,10 @@
       const eEl = document.getElementById('edit-p-email');
       const name = nEl.value.trim();
       const email = eEl.value.trim().toLowerCase();
-      if (!name || !email || !email.includes('@')) return;
-      if (state.editDraftParticipants.some(p => (p.email || '').toLowerCase() === email)) return;
-      state.editDraftParticipants.push({ name, email, event_id: state.selectedEvent.id });
+      if (!name) return;
+      if (email && !email.includes('@')) return;
+      if (state.editDraftParticipants.some(p => p.name.toLowerCase() === name.toLowerCase() || (email && (p.email || '').toLowerCase() === email))) return;
+      state.editDraftParticipants.push({ name, email: email || null, event_id: state.selectedEvent.id });
       nEl.value = '';
       eEl.value = '';
       render();
@@ -1991,9 +2152,8 @@
           await restReq('DELETE', 'ss_participants', `id=eq.${encodeURIComponent(oldP.id)}`);
         }
         const toAdd = state.editDraftParticipants.filter(p => !p.id);
-        if (toAdd.length > 0) {
-          await restReq('POST', 'ss_participants', '', toAdd);
-        }
+        if (toAdd.length > 0) await restReq('POST', 'ss_participants', '', toAdd);
+
         state.participants = await restGet('ss_participants', `select=*&event_id=eq.${encodeURIComponent(state.selectedEvent.id)}&order=name.asc`) || [];
         state.showManagePanel = false;
         render();
@@ -2006,12 +2166,8 @@
       }
     });
 
-    document.getElementById('delete-event-prompt-btn').addEventListener('click', () => {
-      document.getElementById('delete-event-confirm-box').classList.remove('hidden');
-    });
-    document.getElementById('cancel-delete-event-btn').addEventListener('click', () => {
-      document.getElementById('delete-event-confirm-box').classList.add('hidden');
-    });
+    document.getElementById('delete-event-prompt-btn').addEventListener('click', () => document.getElementById('delete-event-confirm-box').classList.remove('hidden'));
+    document.getElementById('cancel-delete-event-btn').addEventListener('click', () => document.getElementById('delete-event-confirm-box').classList.add('hidden'));
     document.getElementById('confirm-delete-event-btn').addEventListener('click', async () => {
       if (!state.selectedEvent) return;
       const btn = document.getElementById('confirm-delete-event-btn');
@@ -2033,7 +2189,6 @@
       }
     });
 
-    // Spin & Match Actions
     let spinTimer = null;
     document.getElementById('spin-reveal-btn').addEventListener('click', () => {
       if (!state.gifteeId || !state.currentParticipant) return;
@@ -2064,10 +2219,7 @@
       }, 95);
     });
 
-    document.getElementById('spin-continue-btn').addEventListener('click', () => {
-      state.matchRevealed = true;
-      render();
-    });
+    document.getElementById('spin-continue-btn').addEventListener('click', () => { state.matchRevealed = true; render(); });
 
     document.getElementById('save-giftee-btn').addEventListener('click', async () => {
       const gifteeId = document.getElementById('giftee-select').value;
@@ -2103,45 +2255,12 @@
       render();
     });
 
-    document.getElementById('toggle-privacy-btn').addEventListener('click', () => {
-      state.hideGifteeName = !state.hideGifteeName;
-      render();
-    });
-
-    document.getElementById('refresh-giftee-btn').addEventListener('click', async () => {
-      await loadGifteeWishlist();
-      render();
-      showToast('Wishlist refreshed');
-    });
-
-    document.getElementById('tab-giftee-btn').addEventListener('click', async () => {
-      state.activePortalTab = 'giftee';
-      render();
-      try {
-        await loadGifteeWishlist();
-        render();
-      } catch (e) {}
-    });
-
-    document.getElementById('tab-my-wishlist-btn').addEventListener('click', () => {
-      state.activePortalTab = 'my-wishlist';
-      render();
-    });
-
-    document.getElementById('tab-all-wishlists-btn').addEventListener('click', async () => {
-      state.activePortalTab = 'all-wishlists';
-      render();
-      try {
-        await loadAllWishlists();
-        render();
-      } catch (e) {}
-    });
-
-    document.getElementById('refresh-all-wishlists-btn').addEventListener('click', async () => {
-      await loadAllWishlists();
-      render();
-      showToast('Wishlists refreshed');
-    });
+    document.getElementById('toggle-privacy-btn').addEventListener('click', () => { state.hideGifteeName = !state.hideGifteeName; render(); });
+    document.getElementById('refresh-giftee-btn').addEventListener('click', async () => { await loadGifteeWishlist(); render(); showToast('Wishlist refreshed'); });
+    document.getElementById('tab-giftee-btn').addEventListener('click', async () => { state.activePortalTab = 'giftee'; render(); try { await loadGifteeWishlist(); render(); } catch (e) {} });
+    document.getElementById('tab-my-wishlist-btn').addEventListener('click', () => { state.activePortalTab = 'my-wishlist'; render(); });
+    document.getElementById('tab-all-wishlists-btn').addEventListener('click', async () => { state.activePortalTab = 'all-wishlists'; render(); try { await loadAllWishlists(); render(); } catch (e) {} });
+    document.getElementById('refresh-all-wishlists-btn').addEventListener('click', async () => { await loadAllWishlists(); render(); showToast('Wishlists refreshed'); });
 
     document.getElementById('send-reminder-btn').addEventListener('click', async () => {
       if (!state.gifteeId) return;
@@ -2167,10 +2286,7 @@
       if (!state.currentParticipant) return;
       const title = document.getElementById('wish-title-input').value.trim();
       const note = document.getElementById('wish-note-input').value.trim();
-      if (!title) {
-        showToast('Enter a gift idea first');
-        return;
-      }
+      if (!title) { showToast('Enter a gift idea first'); return; }
       const btn = document.getElementById('save-wish-btn');
       const labelEl = document.getElementById('save-wish-label');
       const prev = labelEl.textContent;
@@ -2186,9 +2302,7 @@
           if (allItem) Object.assign(allItem, { title, note, priority });
           showToast('Wishlist updated!');
         } else {
-          const inserted = await restReq('POST', 'ss_wishlists', '', {
-            participant_id: state.currentParticipant.id, title, note, priority
-          }, false, 'return=representation');
+          const inserted = await restReq('POST', 'ss_wishlists', '', { participant_id: state.currentParticipant.id, title, note, priority }, false, 'return=representation');
           state.myWishes.push(inserted[0]);
           state.allWishlists.push(inserted[0]);
           showToast('Added to wishlist!');
