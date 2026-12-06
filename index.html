@@ -24,20 +24,36 @@
       background-attachment: fixed;
     }
 
-    /* Liquid Glass Option Pills (used everywhere, even on clean white front page) */
+    /* Liquid Glass Option Pills (visible on both white and patterned backgrounds) */
     .glass-pill {
       background: linear-gradient(
         135deg,
-        rgba(255, 255, 255, 0.78) 0%,
-        rgba(248, 250, 252, 0.48) 50%,
-        rgba(255, 255, 255, 0.72) 100%
+        rgba(255, 255, 255, 0.86) 0%,
+        rgba(241, 245, 249, 0.58) 50%,
+        rgba(255, 255, 255, 0.80) 100%
       );
       backdrop-filter: blur(10px) saturate(180%);
       -webkit-backdrop-filter: blur(10px) saturate(180%);
-      border: 1px solid rgba(226, 232, 240, 0.9);
+      border: 1px solid rgba(203, 213, 225, 0.85);
       box-shadow:
-        0 4px 14px rgba(15, 23, 42, 0.06),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+        0 6px 18px rgba(15, 23, 42, 0.08),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
+    }
+
+    .glass-pill-active {
+      background: linear-gradient(
+        135deg,
+        rgba(225, 29, 72, 0.92) 0%,
+        rgba(244, 63, 94, 0.82) 55%,
+        rgba(225, 29, 72, 0.94) 100%
+      ) !important;
+      color: #ffffff !important;
+      backdrop-filter: blur(10px) saturate(180%);
+      -webkit-backdrop-filter: blur(10px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.45) !important;
+      box-shadow:
+        0 8px 20px rgba(225, 29, 72, 0.28),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.45) !important;
     }
 
     /* Boxes ONLY become liquid glass cards when a background image is active */
@@ -452,14 +468,40 @@
             <input id="edit-event-time" type="time" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="edit-event-venue" class="block text-xs font-medium text-slate-700 mb-1">Venue</label>
-            <input id="edit-event-venue" type="text" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+        <div>
+          <label for="edit-event-venue" class="block text-xs font-medium text-slate-700 mb-1">Venue</label>
+          <input id="edit-event-venue" type="text" placeholder="Optional venue" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+        </div>
+
+        <div class="space-y-2">
+          <span class="block text-xs font-medium text-slate-700">Background Theme</span>
+          <div class="grid grid-cols-4 gap-2">
+            <button id="edit-bg-opt-none" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white/90 transition">
+              <div class="w-full h-11 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-400 text-[10px] font-medium">White</div>
+              <span class="text-[10px] font-medium text-slate-600">None</span>
+            </button>
+            <button id="edit-bg-opt-bg2" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white/90 transition">
+              <div class="w-full h-11 rounded-lg border border-slate-200 bg-cover bg-center" style="background-image: url('./bg2.jpg');"></div>
+              <span class="text-[10px] font-medium text-slate-600">Cream</span>
+            </button>
+            <button id="edit-bg-opt-bg1" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white/90 transition">
+              <div class="w-full h-11 rounded-lg border border-slate-200 bg-cover bg-center" style="background-image: url('./bg.jpg');"></div>
+              <span class="text-[10px] font-medium text-slate-600">Berry</span>
+            </button>
+            <button id="edit-bg-opt-custom" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white/90 transition">
+              <div id="edit-bg-custom-thumb" class="w-full h-11 rounded-lg bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-slate-500 bg-cover bg-center">
+                <i data-lucide="image-plus" class="w-4 h-4"></i>
+              </div>
+              <span class="text-[10px] font-medium text-slate-600">Custom</span>
+            </button>
           </div>
-          <div>
-            <label for="edit-event-bg" class="block text-xs font-medium text-slate-700 mb-1">Background Image</label>
-            <input id="edit-event-bg" type="text" placeholder="e.g. ./bg2.jpg or leave blank" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          <div id="edit-event-bg-custom-wrap" class="hidden flex gap-2 pt-1">
+            <input id="edit-event-bg" type="text" placeholder="Paste image URL or upload..." class="flex-1 rounded-xl border border-slate-300 bg-white/95 px-3 py-1.5 text-xs" />
+            <label for="edit-event-bg-file" class="px-3 py-1.5 rounded-xl glass-pill text-xs font-semibold text-slate-700 cursor-pointer flex items-center gap-1 shrink-0">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Upload</span>
+            </label>
+            <input id="edit-event-bg-file" type="file" accept="image/*" class="hidden" />
           </div>
         </div>
 
@@ -540,16 +582,16 @@
       <!-- STEP B: 3-Tab Menu -->
       <div id="portal-menu-wrap" class="hidden space-y-4">
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl glass-pill">
-          <button id="tab-giftee-btn" type="button" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm">
-            <i data-lucide="gift" class="w-4 h-4 text-rose-600 shrink-0"></i>
+          <button id="tab-giftee-btn" type="button" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 glass-pill-active">
+            <i data-lucide="gift" class="w-4 h-4 shrink-0"></i>
             <span>Who I Drew</span>
           </button>
-          <button id="tab-my-wishlist-btn" type="button" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
-            <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+          <button id="tab-my-wishlist-btn" type="button" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900">
+            <i data-lucide="list-checks" class="w-4 h-4 shrink-0"></i>
             <span>My Wishlist</span>
           </button>
-          <button id="tab-all-wishlists-btn" type="button" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
-            <i data-lucide="layout-grid" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+          <button id="tab-all-wishlists-btn" type="button" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900">
+            <i data-lucide="layout-grid" class="w-4 h-4 shrink-0"></i>
             <span>All Wishlists</span>
           </button>
         </div>
@@ -678,6 +720,7 @@
       selectedPriority: 'medium',
       showManagePanel: false,
       selectedNewBg: '',
+      selectedEditBg: '',
       createdOrganizerJoined: true
     };
 
@@ -1146,8 +1189,8 @@
         pickCard.classList.add('hidden');
         menuWrap.classList.remove('hidden');
 
-        const activeCls = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm';
-        const idleCls = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+        const activeCls = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 glass-pill-active';
+        const idleCls = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-700 hover:text-slate-900';
 
         document.getElementById('giftee-panel').classList.toggle('hidden', state.activePortalTab !== 'giftee');
         document.getElementById('my-wishlist-panel').classList.toggle('hidden', state.activePortalTab !== 'my-wishlist');
@@ -1813,10 +1856,67 @@
         document.getElementById('edit-event-date').value = state.selectedEvent.event_date || '';
         document.getElementById('edit-event-time').value = state.selectedEvent.event_time || '';
         document.getElementById('edit-event-venue').value = state.selectedEvent.venue || '';
-        document.getElementById('edit-event-bg').value = state.selectedEvent.bg_image || '';
+        const curBg = (state.selectedEvent.bg_image || '').trim();
+        document.getElementById('edit-event-bg').value = curBg;
+        if (!curBg) {
+          state.selectedEditBg = '';
+          updateEditBgPreviewSelection('none');
+        } else if (curBg === './bg2.jpg') {
+          state.selectedEditBg = './bg2.jpg';
+          updateEditBgPreviewSelection('bg2');
+        } else if (curBg === './bg.jpg') {
+          state.selectedEditBg = './bg.jpg';
+          updateEditBgPreviewSelection('bg1');
+        } else {
+          state.selectedEditBg = 'custom';
+          updateEditBgPreviewSelection('custom');
+          const thumb = document.getElementById('edit-bg-custom-thumb');
+          thumb.style.backgroundImage = `url('${curBg}')`;
+          thumb.innerHTML = '';
+        }
         state.editDraftParticipants = [...state.participants];
       }
       render();
+    });
+
+    function updateEditBgPreviewSelection(choice) {
+      const activeCls = 'flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 border-rose-500 ring-2 ring-rose-200 bg-white transition';
+      const idleCls = 'flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white/90 transition';
+      document.getElementById('edit-bg-opt-none').className = choice === 'none' ? activeCls : idleCls;
+      document.getElementById('edit-bg-opt-bg2').className = choice === 'bg2' ? activeCls : idleCls;
+      document.getElementById('edit-bg-opt-bg1').className = choice === 'bg1' ? activeCls : idleCls;
+      document.getElementById('edit-bg-opt-custom').className = choice === 'custom' ? activeCls : idleCls;
+      document.getElementById('edit-event-bg-custom-wrap').classList.toggle('hidden', choice !== 'custom');
+    }
+
+    document.getElementById('edit-bg-opt-none').addEventListener('click', () => { state.selectedEditBg = ''; updateEditBgPreviewSelection('none'); });
+    document.getElementById('edit-bg-opt-bg2').addEventListener('click', () => { state.selectedEditBg = './bg2.jpg'; updateEditBgPreviewSelection('bg2'); });
+    document.getElementById('edit-bg-opt-bg1').addEventListener('click', () => { state.selectedEditBg = './bg.jpg'; updateEditBgPreviewSelection('bg1'); });
+    document.getElementById('edit-bg-opt-custom').addEventListener('click', () => { state.selectedEditBg = 'custom'; updateEditBgPreviewSelection('custom'); });
+
+    document.getElementById('edit-event-bg-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 540;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+          document.getElementById('edit-event-bg').value = dataUrl;
+          const thumb = document.getElementById('edit-bg-custom-thumb');
+          thumb.style.backgroundImage = `url('${dataUrl}')`;
+          thumb.innerHTML = '';
+          showToast('Background ready — tap Save Changes!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     });
 
     document.getElementById('close-manage-event-btn').addEventListener('click', () => {
@@ -1850,7 +1950,7 @@
           event_date: document.getElementById('edit-event-date').value.trim(),
           event_time: document.getElementById('edit-event-time').value.trim(),
           venue: document.getElementById('edit-event-venue').value.trim(),
-          bg_image: document.getElementById('edit-event-bg').value.trim()
+          bg_image: state.selectedEditBg === 'custom' ? document.getElementById('edit-event-bg').value.trim() : state.selectedEditBg
         };
         await restReq('PATCH', 'ss_events', `id=eq.${encodeURIComponent(state.selectedEvent.id)}`, patch);
         Object.assign(state.selectedEvent, patch);
