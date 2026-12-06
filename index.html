@@ -269,6 +269,17 @@
             <label for="new-gift-budget" class="block text-sm font-medium text-slate-700 mb-1">Gift Budget <span class="text-slate-400 font-normal">(optional)</span></label>
             <input id="new-gift-budget" type="text" placeholder="e.g., ₱500" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
           </div>
+        </div>
+
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
+          <input id="new-organizer-joins" type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+          <div class="text-sm">
+            <span class="font-medium text-slate-900 block">I'm joining this gift exchange too</span>
+            <span class="text-xs text-slate-500">Uncheck if you're only organizing and won't draw or receive a gift.</span>
+          </div>
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="new-event-date" class="block text-sm font-medium text-slate-700 mb-1">Date <span class="text-slate-400 font-normal">(optional)</span></label>
             <input id="new-event-date" type="date" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm" />
@@ -666,7 +677,8 @@
       editingWishId: null,
       selectedPriority: 'medium',
       showManagePanel: false,
-      selectedNewBg: ''
+      selectedNewBg: '',
+      createdOrganizerJoined: true
     };
 
     const PRIORITY_META = {
@@ -1551,6 +1563,7 @@
       ['new-event-name', 'new-organizer-name', 'new-gift-budget', 'new-event-date', 'new-event-time', 'new-event-venue', 'new-event-code', 'new-event-bg-custom', 'new-p-name', 'new-p-email'].forEach(id => {
         document.getElementById(id).value = '';
       });
+      document.getElementById('new-organizer-joins').checked = true;
       state.selectedNewBg = '';
       document.getElementById('bg-custom-thumb').style.backgroundImage = '';
       document.getElementById('bg-custom-thumb').innerHTML = '<i data-lucide="image-plus" class="w-5 h-5"></i>';
@@ -1665,8 +1678,20 @@
         errEl.classList.remove('hidden');
         return;
       }
-      if (state.newDraftParticipants.length < 2) {
-        errEl.textContent = 'Add at least 2 participants.';
+      const organizerJoins = document.getElementById('new-organizer-joins').checked;
+      const organizer_email = state.sessionUser ? state.sessionUser.email.toLowerCase() : '';
+      const rows = state.newDraftParticipants.map(p => ({ name: p.name, email: p.email }));
+
+      if (organizerJoins && organizer_email) {
+        const alreadyIn = rows.some(p => (p.email || '').toLowerCase() === organizer_email);
+        if (!alreadyIn) {
+          const orgDisplay = organizer_name || state.myUsername || organizer_email.split('@')[0];
+          rows.unshift({ name: orgDisplay, email: organizer_email });
+        }
+      }
+
+      if (rows.length < 2) {
+        errEl.textContent = 'Add at least 2 participants total.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1686,15 +1711,14 @@
           }
         }
         const event_code = customCodeRaw || generateEventCode();
-        const organizer_email = state.sessionUser ? state.sessionUser.email.toLowerCase() : '';
         const inserted = await restReq('POST', 'ss_events', '', {
           name, organizer_name, organizer_email, budget, event_date, event_time, venue, bg_image, event_code
         }, false, 'return=representation');
         const newEvent = inserted[0];
 
-        const rows = state.newDraftParticipants.map(p => ({ event_id: newEvent.id, name: p.name, email: p.email }));
-        await restReq('POST', 'ss_participants', '', rows);
+        await restReq('POST', 'ss_participants', '', rows.map(p => ({ event_id: newEvent.id, name: p.name, email: p.email })));
 
+        state.createdOrganizerJoined = organizerJoins;
         state.selectedEvent = newEvent;
         await loadMyEvents();
         state.view = 'draw-mode';
@@ -1710,7 +1734,14 @@
     });
 
     document.getElementById('mode-manual-btn').addEventListener('click', () => {
-      if (state.selectedEvent) openEventPortal(state.selectedEvent);
+      if (!state.selectedEvent) return;
+      if (state.createdOrganizerJoined) {
+        openEventPortal(state.selectedEvent);
+      } else {
+        state.view = 'my-events';
+        render();
+        showToast(`Event saved! Share code: ${state.selectedEvent.event_code}`);
+      }
     });
 
     document.getElementById('mode-auto-btn').addEventListener('click', async () => {
@@ -1735,8 +1766,14 @@
         );
         if (!rpcRes.ok) throw new Error(await rpcRes.text());
         state.selectedEvent.draw_mode = 'auto';
-        await openEventPortal(state.selectedEvent);
-        showToast('Secret pairings shuffled!');
+        if (state.createdOrganizerJoined) {
+          await openEventPortal(state.selectedEvent);
+          showToast('Secret pairings shuffled!');
+        } else {
+          state.view = 'my-events';
+          render();
+          showToast(`Names shuffled! Share code: ${state.selectedEvent.event_code}`);
+        }
       } catch (err) {
         errEl.textContent = err.message || 'Could not shuffle.';
         errEl.classList.remove('hidden');
