@@ -12,40 +12,40 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-image: url('./bg2.jpg') !important;
-  background-repeat: repeat;
-  background-size: 320px auto;
-  background-attachment: fixed;
-}
-header {
-  padding: 1.5rem 1.25rem !important;
-}
-header,
-.bg-white.rounded-2xl {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.68) 0%,
-    rgba(255, 255, 255, 0.24) 48%,
-    rgba(255, 255, 255, 0.48) 100%
-  ) !important;
-  backdrop-filter: blur(9px) saturate(200%) brightness(1.05);
-  -webkit-backdrop-filter: blur(9px) saturate(200%) brightness(1.05);
-  border: 1px solid rgba(255, 255, 255, 0.85) !important;
-  box-shadow:
-    0 20px 45px rgba(0, 0, 0, 0.22),
-    inset 0 2px 2px rgba(255, 255, 255, 0.95),
-    inset 0 -2px 4px rgba(255, 255, 255, 0.35) !important;
-  border-radius: 1.35rem !important;
-}
-.bg-slate-50.rounded-xl,
-.bg-slate-200\/70.rounded-xl {
-  background: rgba(255, 255, 255, 0.45) !important;
-  backdrop-filter: blur(8px) saturate(180%);
-  -webkit-backdrop-filter: blur(8px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.75) !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9) !important;
-}
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-image: url('./bg2.jpg') !important;
+      background-repeat: repeat;
+      background-size: 320px auto;
+      background-attachment: fixed;
+    }
+    header {
+      padding: 1.5rem 1.25rem !important;
+    }
+    header,
+    .bg-white.rounded-2xl {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.68) 0%,
+        rgba(255, 255, 255, 0.24) 48%,
+        rgba(255, 255, 255, 0.48) 100%
+      ) !important;
+      backdrop-filter: blur(9px) saturate(200%) brightness(1.05);
+      -webkit-backdrop-filter: blur(9px) saturate(200%) brightness(1.05);
+      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.22),
+        inset 0 2px 2px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 4px rgba(255, 255, 255, 0.35) !important;
+      border-radius: 1.35rem !important;
+    }
+    .bg-slate-50.rounded-xl,
+    .bg-slate-200\/70.rounded-xl {
+      background: rgba(255, 255, 255, 0.45) !important;
+      backdrop-filter: blur(8px) saturate(180%);
+      -webkit-backdrop-filter: blur(8px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.75) !important;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9) !important;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-rose-50 via-white to-emerald-50 text-slate-800 antialiased">
@@ -457,6 +457,14 @@ header,
           <div class="space-y-2.5 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
             <input id="wish-title-input" type="text" placeholder="Gift idea (e.g., Ceramic coffee mug)" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
             <input id="wish-note-input" type="text" placeholder="Optional note, size, color, or link..." class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+            <div class="space-y-1.5 pt-1">
+              <span class="block text-xs font-medium text-slate-600">Priority</span>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button id="prio-high-btn" type="button" class="py-1.5 px-2 rounded-lg text-xs font-semibold border transition bg-white/70 text-slate-600 border-slate-200">High Priority</button>
+                <button id="prio-medium-btn" type="button" class="py-1.5 px-2 rounded-lg text-xs font-semibold border transition bg-amber-100/90 text-amber-800 border-amber-300 shadow-sm">Medium</button>
+                <button id="prio-nice-btn" type="button" class="py-1.5 px-2 rounded-lg text-xs font-semibold border transition bg-white/70 text-slate-600 border-slate-200">Nice to Have</button>
+              </div>
+            </div>
             <div class="flex gap-2">
               <button id="save-wish-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition flex items-center justify-center gap-1.5">
                 <i data-lucide="plus" class="w-4 h-4"></i>
@@ -526,10 +534,55 @@ header,
       allWishlists: [],
       activePortalTab: 'giftee',
       hideGifteeName: false,
-      editingWishId: null
+      editingWishId: null,
+      selectedPriority: 'medium'
     };
 
     let toastTimer = null;
+
+    const PRIORITY_META = {
+      high: {
+        label: 'High Priority',
+        rank: 0,
+        badgeCls: 'bg-rose-100/90 text-rose-700 border border-rose-200/90',
+        activeBtnCls: 'py-1.5 px-2 rounded-lg text-xs font-semibold border transition bg-rose-100/90 text-rose-700 border-rose-300 shadow-sm'
+      },
+      medium: {
+        label: 'Medium',
+        rank: 1,
+        badgeCls: 'bg-amber-100/90 text-amber-800 border border-amber-200/90',
+        activeBtnCls: 'py-1.5 px-2 rounded-lg text-xs font-semibold border transition bg-amber-100/90 text-amber-800 border-amber-300 shadow-sm'
+      },
+      nice: {
+        label: 'Nice to Have',
+        rank: 2,
+        badgeCls: 'bg-teal-100/90 text-teal-800 border border-teal-200/90',
+        activeBtnCls: 'py-1.5 px-2 rounded-lg text-xs font-semibold border transition bg-teal-100/90 text-teal-800 border-teal-300 shadow-sm'
+      }
+    };
+
+    function sortByPriority(items) {
+      return [...items].sort((a, b) => {
+        const ra = (PRIORITY_META[a.priority] || PRIORITY_META.medium).rank;
+        const rb = (PRIORITY_META[b.priority] || PRIORITY_META.medium).rank;
+        return ra - rb;
+      });
+    }
+
+    function createPriorityBadge(priority) {
+      const meta = PRIORITY_META[priority] || PRIORITY_META.medium;
+      const span = document.createElement('span');
+      span.className = `inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full backdrop-blur-sm ${meta.badgeCls}`;
+      span.textContent = meta.label;
+      return span;
+    }
+
+    function updatePriorityButtons() {
+      const idle = 'py-1.5 px-2 rounded-lg text-xs font-semibold border transition bg-white/70 text-slate-600 border-slate-200 hover:bg-white';
+      document.getElementById('prio-high-btn').className = state.selectedPriority === 'high' ? PRIORITY_META.high.activeBtnCls : idle;
+      document.getElementById('prio-medium-btn').className = state.selectedPriority === 'medium' ? PRIORITY_META.medium.activeBtnCls : idle;
+      document.getElementById('prio-nice-btn').className = state.selectedPriority === 'nice' ? PRIORITY_META.nice.activeBtnCls : idle;
+    }
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
@@ -1054,13 +1107,17 @@ header,
             emptyEl.classList.add('hidden');
             const ul = document.getElementById('giftee-wishlist-items');
             ul.innerHTML = '';
-            state.gifteeWishes.forEach(item => {
+            sortByPriority(state.gifteeWishes).forEach(item => {
               const li = document.createElement('li');
-              li.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200/70';
+              li.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1';
+              const topRow = document.createElement('div');
+              topRow.className = 'flex items-center justify-between gap-2 flex-wrap';
               const title = document.createElement('p');
               title.className = 'text-sm font-semibold text-slate-900';
               title.textContent = item.title;
-              li.appendChild(title);
+              topRow.appendChild(title);
+              topRow.appendChild(createPriorityBadge(item.priority));
+              li.appendChild(topRow);
               if (item.note) {
                 const note = document.createElement('p');
                 note.className = 'text-xs text-slate-500 mt-1 break-words';
@@ -1080,16 +1137,21 @@ header,
           ul.innerHTML = '';
           document.getElementById('my-wishlist-empty').classList.toggle('hidden', state.myWishes.length > 0);
 
-          state.myWishes.forEach(item => {
+          updatePriorityButtons();
+          sortByPriority(state.myWishes).forEach(item => {
             const li = document.createElement('li');
             li.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start justify-between gap-3';
 
             const left = document.createElement('div');
-            left.className = 'min-w-0';
+            left.className = 'min-w-0 space-y-1';
+            const topRow = document.createElement('div');
+            topRow.className = 'flex items-center gap-2 flex-wrap';
             const title = document.createElement('p');
             title.className = 'text-sm font-semibold text-slate-900';
             title.textContent = item.title;
-            left.appendChild(title);
+            topRow.appendChild(title);
+            topRow.appendChild(createPriorityBadge(item.priority));
+            left.appendChild(topRow);
             if (item.note) {
               const note = document.createElement('p');
               note.className = 'text-xs text-slate-500 mt-0.5 break-words';
@@ -1106,10 +1168,12 @@ header,
             editBtn.innerHTML = '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>';
             editBtn.addEventListener('click', () => {
               state.editingWishId = item.id;
+              state.selectedPriority = item.priority || 'medium';
               document.getElementById('wish-title-input').value = item.title;
               document.getElementById('wish-note-input').value = item.note || '';
               document.getElementById('save-wish-label').textContent = 'Save Changes';
               document.getElementById('cancel-edit-wish-btn').classList.remove('hidden');
+              updatePriorityButtons();
             });
 
             const delBtn = document.createElement('button');
@@ -1170,13 +1234,17 @@ header,
             if (items.length > 0) {
               const list = document.createElement('ul');
               list.className = 'space-y-1.5 pl-9';
-              items.forEach(w => {
+              sortByPriority(items).forEach(w => {
                 const li = document.createElement('li');
-                li.className = 'text-xs text-slate-700 bg-white px-3 py-2 rounded-lg border border-slate-200/60';
+                li.className = 'text-xs text-slate-700 bg-white/80 px-3 py-2 rounded-lg border border-white/80 space-y-1';
+                const topRow = document.createElement('div');
+                topRow.className = 'flex items-center justify-between gap-2 flex-wrap';
                 const t = document.createElement('p');
                 t.className = 'font-semibold text-slate-900';
                 t.textContent = w.title;
-                li.appendChild(t);
+                topRow.appendChild(t);
+                topRow.appendChild(createPriorityBadge(w.priority));
+                li.appendChild(topRow);
                 if (w.note) {
                   const n = document.createElement('p');
                   n.className = 'text-slate-500 mt-0.5 break-words';
@@ -1221,10 +1289,12 @@ header,
 
     function resetWishForm() {
       state.editingWishId = null;
+      state.selectedPriority = 'medium';
       document.getElementById('wish-title-input').value = '';
       document.getElementById('wish-note-input').value = '';
       document.getElementById('save-wish-label').textContent = 'Add to Wishlist';
       document.getElementById('cancel-edit-wish-btn').classList.add('hidden');
+      updatePriorityButtons();
     }
 
     // =========================================================
@@ -1744,24 +1814,27 @@ header,
       labelEl.textContent = 'Saving...';
 
       try {
+        const priority = state.selectedPriority || 'medium';
         if (state.editingWishId) {
-          const { error } = await sb.from('ss_wishlists').update({ title, note }).eq('id', state.editingWishId);
+          const { error } = await sb.from('ss_wishlists').update({ title, note, priority }).eq('id', state.editingWishId);
           if (error) throw error;
           const item = state.myWishes.find(w => w.id === state.editingWishId);
           if (item) {
             item.title = title;
             item.note = note;
+            item.priority = priority;
           }
           const allItem = state.allWishlists.find(w => w.id === state.editingWishId);
           if (allItem) {
             allItem.title = title;
             allItem.note = note;
+            allItem.priority = priority;
           }
           showToast('Wishlist item updated!');
         } else {
           const { data, error } = await sb
             .from('ss_wishlists')
-            .insert({ participant_id: state.currentParticipant.id, title, note })
+            .insert({ participant_id: state.currentParticipant.id, title, note, priority })
             .select()
             .single();
           if (error) throw error;
@@ -1785,6 +1858,19 @@ header,
           document.getElementById('save-wish-label').textContent = prevLabel;
         }
       }
+    });
+
+    document.getElementById('prio-high-btn').addEventListener('click', () => {
+      state.selectedPriority = 'high';
+      updatePriorityButtons();
+    });
+    document.getElementById('prio-medium-btn').addEventListener('click', () => {
+      state.selectedPriority = 'medium';
+      updatePriorityButtons();
+    });
+    document.getElementById('prio-nice-btn').addEventListener('click', () => {
+      state.selectedPriority = 'nice';
+      updatePriorityButtons();
     });
 
     document.getElementById('cancel-edit-wish-btn').addEventListener('click', () => {
