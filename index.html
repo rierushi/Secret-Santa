@@ -129,6 +129,22 @@
             <input id="new-gift-budget" type="text" placeholder="e.g., ₱500 or $25" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
           </div>
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="new-event-date" class="block text-sm font-medium text-slate-700 mb-1.5">Date <span class="text-slate-400 font-normal">(optional)</span></label>
+            <input id="new-event-date" type="date" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
+          </div>
+          <div>
+            <label for="new-event-time" class="block text-sm font-medium text-slate-700 mb-1.5">Time <span class="text-slate-400 font-normal">(optional)</span></label>
+            <input id="new-event-time" type="time" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="new-event-venue" class="block text-sm font-medium text-slate-700 mb-1.5">Venue <span class="text-slate-400 font-normal">(optional)</span></label>
+          <input id="new-event-venue" type="text" placeholder="e.g., SM City Cebu or Alex's Place" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500" />
+        </div>
       </div>
 
       <div class="space-y-3 pt-4 border-t border-slate-100">
@@ -363,6 +379,18 @@
             <label for="edit-event-budget" class="block text-xs font-medium text-slate-700 mb-1">Gift Budget</label>
             <input id="edit-event-budget" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
+          <div>
+            <label for="edit-event-date" class="block text-xs font-medium text-slate-700 mb-1">Date</label>
+            <input id="edit-event-date" type="date" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="edit-event-time" class="block text-xs font-medium text-slate-700 mb-1">Time</label>
+            <input id="edit-event-time" type="time" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label for="edit-event-venue" class="block text-xs font-medium text-slate-700 mb-1">Venue</label>
+          <input id="edit-event-venue" type="text" placeholder="Optional venue" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
 
         <div class="space-y-2.5 pt-3 border-t border-slate-100">
@@ -375,9 +403,26 @@
           <ul id="edit-participant-list" class="space-y-1.5"></ul>
         </div>
 
-        <button id="save-managed-event-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">
-          Save Changes
-        </button>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button id="save-managed-event-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">
+            Save Changes
+          </button>
+          <button id="delete-event-prompt-btn" type="button" class="py-2.5 px-4 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-sm font-semibold">
+            Delete Event
+          </button>
+        </div>
+
+        <div id="delete-event-confirm-box" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2.5">
+          <p class="text-xs font-semibold text-rose-900">Delete this event and all its participants &amp; wishlists permanently?</p>
+          <div class="flex gap-2">
+            <button id="confirm-delete-event-btn" type="button" class="flex-1 py-2 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">
+              Yes, Delete Event
+            </button>
+            <button id="cancel-delete-event-btn" type="button" class="py-2 px-3 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs font-semibold">
+              Cancel
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Unmatched email / slow connection warning -->
@@ -916,12 +961,20 @@
       }
     }
 
+    function formatEventMeta(eventObj) {
+      const parts = [];
+      if (eventObj.event_date) parts.push(eventObj.event_date);
+      if (eventObj.event_time) parts.push(eventObj.event_time);
+      if (eventObj.venue) parts.push(eventObj.venue);
+      if (eventObj.budget) parts.push(`Budget: ${eventObj.budget}`);
+      return parts.join(' · ');
+    }
+
     function updateHeader(eventObj) {
       if (eventObj) {
         document.getElementById('app-title').textContent = eventObj.name;
-        document.getElementById('app-subtitle').textContent = eventObj.budget
-          ? `Budget: ${eventObj.budget} · Private wishlists & zero spoilers`
-          : 'Private logins, secret matches, and wishlists — zero spoilers.';
+        const meta = formatEventMeta(eventObj);
+        document.getElementById('app-subtitle').textContent = meta || 'Private logins, secret matches, and wishlists — zero spoilers.';
       } else {
         document.getElementById('app-title').textContent = 'Secret Santa';
         document.getElementById('app-subtitle').textContent = 'Create a new group or join an existing event.';
@@ -1004,7 +1057,8 @@
         const meta = document.createElement('p');
         meta.className = 'text-xs text-slate-500 mt-0.5 truncate';
         const orgText = ev.organizer_name ? `Organizer: ${ev.organizer_name}` : 'Secret Santa Group';
-        meta.textContent = ev.budget ? `${orgText} · Budget: ${ev.budget}` : orgText;
+        const extra = formatEventMeta(ev);
+        meta.textContent = extra ? `${orgText} · ${extra}` : orgText;
 
         left.appendChild(title);
         left.appendChild(meta);
@@ -1383,6 +1437,9 @@
       document.getElementById('new-event-name').value = '';
       document.getElementById('new-organizer-name').value = '';
       document.getElementById('new-gift-budget').value = '';
+      document.getElementById('new-event-date').value = '';
+      document.getElementById('new-event-time').value = '';
+      document.getElementById('new-event-venue').value = '';
       document.getElementById('new-p-name').value = '';
       document.getElementById('new-p-email').value = '';
       document.getElementById('create-error').classList.add('hidden');
@@ -1483,6 +1540,9 @@
       const name = document.getElementById('new-event-name').value.trim();
       const organizer_name = document.getElementById('new-organizer-name').value.trim();
       const budget = document.getElementById('new-gift-budget').value.trim();
+      const event_date = document.getElementById('new-event-date').value.trim();
+      const event_time = document.getElementById('new-event-time').value.trim();
+      const venue = document.getElementById('new-event-venue').value.trim();
 
       if (!name) {
         errEl.textContent = 'Please enter an event name.';
@@ -1502,7 +1562,7 @@
       try {
         const { data: newEvent, error: evErr } = await sb
           .from('ss_events')
-          .insert({ name, organizer_name, budget })
+          .insert({ name, organizer_name, budget, event_date, event_time, venue })
           .select()
           .single();
         if (evErr) throw evErr;
@@ -1747,6 +1807,9 @@
       if (state.showManagePanel) {
         document.getElementById('edit-event-name').value = state.selectedEvent.name || '';
         document.getElementById('edit-event-budget').value = state.selectedEvent.budget || '';
+        document.getElementById('edit-event-date').value = state.selectedEvent.event_date || '';
+        document.getElementById('edit-event-time').value = state.selectedEvent.event_time || '';
+        document.getElementById('edit-event-venue').value = state.selectedEvent.venue || '';
         state.editDraftParticipants = [...state.participants];
       }
       render();
@@ -1754,7 +1817,56 @@
 
     document.getElementById('close-manage-event-btn').addEventListener('click', () => {
       state.showManagePanel = false;
+      document.getElementById('delete-event-confirm-box').classList.add('hidden');
       render();
+    });
+
+    document.getElementById('delete-event-prompt-btn').addEventListener('click', () => {
+      document.getElementById('delete-event-confirm-box').classList.remove('hidden');
+    });
+
+    document.getElementById('cancel-delete-event-btn').addEventListener('click', () => {
+      document.getElementById('delete-event-confirm-box').classList.add('hidden');
+    });
+
+    document.getElementById('confirm-delete-event-btn').addEventListener('click', async () => {
+      if (!state.selectedEvent) return;
+      const btn = document.getElementById('confirm-delete-event-btn');
+      btn.disabled = true;
+      btn.textContent = 'Deleting...';
+
+      try {
+        const deletedId = state.selectedEvent.id;
+        const { error } = await sb.from('ss_events').delete().eq('id', deletedId);
+        if (error) throw error;
+
+        state.events = state.events.filter(e => e.id !== deletedId);
+        clearCache();
+        try {
+          sb.auth.signOut({ scope: 'local' });
+          Object.keys(localStorage).forEach(k => {
+            if (k.startsWith('sb-')) localStorage.removeItem(k);
+          });
+        } catch (e) {}
+
+        state.sessionUser = null;
+        state.currentParticipant = null;
+        state.selectedEvent = null;
+        state.participants = [];
+        state.gifteeId = null;
+        state.myWishes = [];
+        state.gifteeWishes = [];
+        state.allWishlists = [];
+        state.showManagePanel = false;
+        state.view = 'home';
+        render();
+        showToast('Event deleted');
+      } catch (err) {
+        showToast('Could not delete: ' + (err.message || 'Try again'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Yes, Delete Event';
+      }
     });
 
     document.getElementById('edit-add-p-btn').addEventListener('click', () => {
@@ -1785,11 +1897,17 @@
       try {
         const name = document.getElementById('edit-event-name').value.trim();
         const budget = document.getElementById('edit-event-budget').value.trim();
+        const event_date = document.getElementById('edit-event-date').value.trim();
+        const event_time = document.getElementById('edit-event-time').value.trim();
+        const venue = document.getElementById('edit-event-venue').value.trim();
         if (name) {
-          const { error } = await sb.from('ss_events').update({ name, budget }).eq('id', state.selectedEvent.id);
+          const { error } = await sb.from('ss_events').update({ name, budget, event_date, event_time, venue }).eq('id', state.selectedEvent.id);
           if (error) throw error;
           state.selectedEvent.name = name;
           state.selectedEvent.budget = budget;
+          state.selectedEvent.event_date = event_date;
+          state.selectedEvent.event_time = event_time;
+          state.selectedEvent.venue = venue;
         }
 
         const draftEmails = state.editDraftParticipants.map(p => p.email.toLowerCase());
