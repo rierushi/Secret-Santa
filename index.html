@@ -590,6 +590,30 @@
         <button id="profile-save-prefs-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Save Preferences</button>
       </div>
 
+      <!-- Nice List (Friends) & Naughty List (Blocked) -->
+      <div class="glass-box p-5 rounded-2xl border border-slate-200/80 space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Nice List &amp; Naughty List</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">Save friends to quick-add into events, or manage blocked users.</p>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-xs font-semibold text-emerald-800">Nice List (Friends)</p>
+          <div class="flex gap-2">
+            <input id="nice-list-input" type="text" placeholder="Friend's @username or email" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white/95 px-3 py-2 text-xs" />
+            <button id="nice-list-add-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold shrink-0">Add</button>
+          </div>
+          <p id="nice-list-msg" class="hidden text-[11px] font-medium"></p>
+          <div id="profile-nice-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="space-y-2 pt-3 border-t border-slate-200/60">
+          <p class="text-xs font-semibold text-rose-700">Naughty List (Blocked)</p>
+          <div id="profile-naughty-list" class="flex flex-wrap gap-1.5"></div>
+          <p id="profile-naughty-empty" class="text-[11px] text-slate-400 italic">No blocked users.</p>
+        </div>
+      </div>
+
       <!-- Privacy: PIN & Email Address -->
       <div class="glass-box p-5 rounded-2xl border border-slate-200/80 space-y-5">
         <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Privacy &amp; Security</h2>
@@ -808,12 +832,37 @@
 
         <div class="space-y-2">
           <p class="text-xs text-slate-500">List participants (emails are optional—friends can join with the Event Code later).</p>
+          <div id="new-nice-list-wrap" class="hidden space-y-1.5 p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70">
+            <p class="text-[11px] font-semibold text-emerald-800">Quick-add from Nice List:</p>
+            <div id="new-nice-list-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <input id="new-p-name" type="text" placeholder="Name (required)" class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
             <input id="new-p-email" type="email" placeholder="Email (optional)" class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
             <button id="new-add-p-btn" type="button" class="sm:col-span-2 py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-sm font-medium">Add</button>
           </div>
           <ul id="new-participant-list" class="space-y-2"></ul>
+        </div>
+
+        <!-- Join Policy -->
+        <div class="space-y-2 pt-3 border-t border-slate-200/70">
+          <span class="block text-sm font-medium text-slate-700">Who Can Join via Event Code?</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="new-join-open-btn" type="button" class="text-left p-3 rounded-2xl m3-selected-card transition flex items-start gap-2.5">
+              <i data-lucide="globe" class="w-4 h-4 text-emerald-700 shrink-0 mt-0.5"></i>
+              <div>
+                <p class="text-xs font-bold text-slate-900">Anyone with the code</p>
+                <p class="text-[11px] text-slate-500">Friends join right away.</p>
+              </div>
+            </button>
+            <button id="new-join-approval-btn" type="button" class="text-left p-3 rounded-2xl border border-slate-200 bg-white transition flex items-start gap-2.5">
+              <i data-lucide="shield-check" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
+              <div>
+                <p class="text-xs font-bold text-slate-900">Require my approval</p>
+                <p class="text-[11px] text-slate-500">Great for big parties—approve requests in Manage.</p>
+              </div>
+            </button>
+          </div>
         </div>
 
         <!-- Draw Mode Selector -->
@@ -976,6 +1025,35 @@
           <input id="edit-event-venue-url" type="url" placeholder="Optional exact Google Maps link" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-1.5 text-xs" />
         </div>
 
+        <div class="space-y-1.5">
+          <span class="block text-xs font-medium text-slate-700">Who Can Join via Event Code?</span>
+          <div class="inline-flex rounded-full glass-pill overflow-hidden">
+            <button id="edit-join-open-btn" type="button" class="px-3 py-1.5 rounded-full text-[11px] font-semibold glass-pill-active">Anyone with code</button>
+            <button id="edit-join-approval-btn" type="button" class="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-700">Require approval</button>
+          </div>
+        </div>
+
+        <div id="manage-pending-requests-wrap" class="hidden p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2">
+          <p class="text-xs font-bold text-amber-900">Pending Join Requests</p>
+          <ul id="manage-pending-requests-list" class="space-y-1.5"></ul>
+        </div>
+
+        <div id="late-joiner-reroll-banner" class="hidden p-3.5 rounded-xl bg-amber-50/90 border border-amber-300 flex items-center justify-between gap-2 flex-wrap">
+          <p id="late-joiner-reroll-text" class="text-xs font-medium text-amber-900"></p>
+          <button id="late-joiner-reroll-btn" type="button" class="px-3 py-1.5 rounded-full bg-amber-600 text-white text-[11px] font-semibold shrink-0">Reroll Now</button>
+        </div>
+
+        <div>
+          <label for="edit-event-code" class="block text-xs font-medium text-slate-700 mb-1">Event Code <span class="text-slate-400 font-normal">(change or regenerate if leaked)</span></label>
+          <div class="flex gap-2 items-center">
+            <input id="edit-event-code" type="text" maxlength="16" placeholder="e.g., SANTA26" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm font-mono uppercase" />
+            <button id="edit-regenerate-code-btn" type="button" class="px-3 py-2 rounded-full glass-pill text-xs font-semibold text-emerald-700 flex items-center gap-1 shrink-0">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Regenerate</span>
+            </button>
+          </div>
+        </div>
+
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="block text-xs font-medium text-slate-700">Event Theme</span>
@@ -1024,6 +1102,10 @@
 
         <div class="space-y-2 pt-3 border-t border-slate-200/70">
           <p class="text-xs font-semibold text-slate-700">Participants <span class="font-normal text-slate-500">(tap a name to view profile &amp; email)</span></p>
+          <div id="edit-nice-list-wrap" class="hidden space-y-1.5 p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70">
+            <p class="text-[11px] font-semibold text-emerald-800">Quick-add from Nice List:</p>
+            <div id="edit-nice-list-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <input id="edit-p-name" type="text" placeholder="Name" class="sm:col-span-5 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
             <input id="edit-p-email" type="email" placeholder="Email (optional)" class="sm:col-span-5 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
@@ -1366,6 +1448,10 @@
         <span id="pp-modal-email" class="text-slate-700 font-medium break-all"></span>
       </div>
       <div id="pp-modal-body" class="space-y-2 text-xs text-slate-700"></div>
+      <div id="pp-modal-actions" class="hidden flex gap-2 pt-2 border-t border-slate-200/60">
+        <button id="pp-add-nice-btn" type="button" class="flex-1 py-2 px-3 rounded-full glass-pill text-xs font-semibold text-emerald-700">Add to Nice List</button>
+        <button id="pp-block-naughty-btn" type="button" class="hidden py-2 px-3 rounded-full border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-600">Block</button>
+      </div>
     </div>
   </div>
 
@@ -1442,6 +1528,12 @@
       editExclusions: [],
       editExclDir: 'mutual',
       pendingRemoveParticipant: null,
+      niceList: [],
+      naughtyList: [],
+      pendingEventIds: new Set(),
+      newJoinPolicy: 'open',
+      editJoinPolicy: 'open',
+      activeProfileModalPerson: null,
       activePortalTab: 'my-wishlist',
       hideGifteeName: false,
       editingWishId: null,
@@ -1765,11 +1857,15 @@
         return;
       }
       const email = state.sessionUser.email.trim().toLowerCase();
-      const [participantRows, organizedEvents, profileRows] = await Promise.all([
-        restGet('ss_participants', `select=event_id,name&email=ilike.${encodeURIComponent(email)}`),
+      const [participantRows, organizedEvents, profileRows, userListRows] = await Promise.all([
+        restGet('ss_participants', `select=event_id,name,status&email=ilike.${encodeURIComponent(email)}`),
         restGet('ss_events', `select=*&organizer_email=ilike.${encodeURIComponent(email)}&order=created_at.desc`),
-        restGet('ss_profiles', `select=username,avatar_url,gender,allergies,fav_color,clothing_size,other_notes&email=ilike.${encodeURIComponent(email)}&limit=1`).catch(() => [])
+        restGet('ss_profiles', `select=username,avatar_url,gender,allergies,fav_color,clothing_size,other_notes&email=ilike.${encodeURIComponent(email)}&limit=1`).catch(() => []),
+        restGet('ss_user_lists', `select=*&owner_email=ilike.${encodeURIComponent(email)}&order=created_at.desc`).catch(() => [])
       ]);
+      state.niceList = (userListRows || []).filter(r => r.list_type === 'nice');
+      state.naughtyList = (userListRows || []).filter(r => r.list_type === 'naughty');
+      state.pendingEventIds = new Set((participantRows || []).filter(r => r.status === 'pending').map(r => r.event_id));
 
       if (profileRows && profileRows.length > 0) {
         const pr = profileRows[0];
@@ -1794,7 +1890,7 @@
         state.myPrefs = { allergies: '', fav_color: '', clothing_size: '', other_notes: '' };
       }
 
-      const eventIds = new Set((participantRows || []).map(r => r.event_id).filter(Boolean));
+      const eventIds = new Set((participantRows || []).filter(r => r.status !== 'blocked').map(r => r.event_id).filter(Boolean));
       (organizedEvents || []).forEach(e => eventIds.add(e.id));
 
       if (eventIds.size === 0) {
@@ -1815,17 +1911,43 @@
       const email = state.sessionUser.email.trim().toLowerCase();
       const existing = await restGet('ss_participants', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&email=ilike.${encodeURIComponent(email)}&limit=1`);
 
-      if (!existing || existing.length === 0) {
+      if (existing && existing.length > 0) {
+        if (existing[0].status === 'blocked') {
+          throw new Error("You don't have access to this event.");
+        }
+        if (existing[0].status === 'pending') {
+          await loadMyEvents();
+          state.view = 'my-events';
+          render();
+          showToast('Your join request is still pending organizer approval.');
+          return 'pending';
+        }
+      } else {
+        const orgEmail = (ev.organizer_email || '').trim().toLowerCase();
+        if (orgEmail) {
+          const blockedRows = await restGet('ss_user_lists', `select=id&owner_email=ilike.${encodeURIComponent(orgEmail)}&target_email=ilike.${encodeURIComponent(email)}&list_type=eq.naughty&limit=1`).catch(() => []);
+          if (blockedRows && blockedRows.length > 0) {
+            throw new Error("You don't have access to this event.");
+          }
+        }
         const unclaimed = await restGet('ss_participants', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&email=is.null&order=name.asc`).catch(() => []);
         if (unclaimed && unclaimed.length > 0) {
           state.pendingClaimEvent = ev;
           state.pendingClaimUnclaimed = unclaimed;
           state.view = 'my-events';
           render();
-          return;
+          return 'claim';
         }
         const displayName = state.myUsername || email.split('@')[0];
-        await restReq('POST', 'ss_participants', '', { event_id: ev.id, name: displayName, email });
+        const joinStatus = ev.join_policy === 'approval' ? 'pending' : 'approved';
+        await restReq('POST', 'ss_participants', '', { event_id: ev.id, name: displayName, email, status: joinStatus });
+        if (joinStatus === 'pending') {
+          await loadMyEvents();
+          state.view = 'my-events';
+          render();
+          showToast('Join request sent! Waiting for organizer approval.');
+          return 'pending';
+        }
       }
 
       await loadMyEvents();
@@ -2196,14 +2318,26 @@
         arrow.className = 'w-4 h-4 text-slate-400 shrink-0';
         btn.appendChild(left);
         btn.appendChild(arrow);
-        if (isArchived) {
+        const isPending = state.pendingEventIds && state.pendingEventIds.has(ev.id);
+        if (isPending) {
+          const badge = document.createElement('span');
+          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0';
+          badge.textContent = 'Pending Approval';
+          btn.appendChild(badge);
+        } else if (isArchived) {
           const badge = document.createElement('span');
           badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0';
           badge.textContent = 'Completed';
           btn.appendChild(badge);
         }
-        btn.addEventListener('pointerdown', () => prefetchEventPortal(ev), { passive: true });
-        btn.addEventListener('click', () => openEventPortal(ev));
+        btn.addEventListener('pointerdown', () => { if (!isPending) prefetchEventPortal(ev); }, { passive: true });
+        btn.addEventListener('click', () => {
+          if (isPending) {
+            showToast('Waiting for the organizer to approve your join request.');
+            return;
+          }
+          openEventPortal(ev);
+        });
         li.appendChild(btn);
         return li;
       }
@@ -2343,6 +2477,33 @@
         ul.appendChild(li);
       });
 
+      const niceWrap = document.getElementById('new-nice-list-wrap');
+      const niceChips = document.getElementById('new-nice-list-chips');
+      niceWrap.classList.toggle('hidden', state.niceList.length === 0);
+      niceChips.innerHTML = '';
+      state.niceList.forEach(friend => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        const already = state.newDraftParticipants.some(p => (p.email && friend.target_email && p.email.toLowerCase() === friend.target_email.toLowerCase()) || p.name.toLowerCase() === (friend.target_name || '').toLowerCase());
+        chip.className = already
+          ? 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold opacity-60'
+          : 'px-2.5 py-1 rounded-full glass-pill text-[11px] font-semibold text-slate-700 hover:text-emerald-700';
+        chip.textContent = already ? `✓ ${friend.target_name || friend.target_email}` : `+ ${friend.target_name || friend.target_email}`;
+        chip.disabled = already;
+        chip.addEventListener('click', () => {
+          state.newDraftParticipants.push({ name: friend.target_name || friend.target_email.split('@')[0], email: friend.target_email });
+          render();
+        });
+        niceChips.appendChild(chip);
+      });
+
+      const jOpen = document.getElementById('new-join-open-btn');
+      const jApp = document.getElementById('new-join-approval-btn');
+      const jSel = 'text-left p-3 rounded-2xl m3-selected-card transition flex items-start gap-2.5';
+      const jIdle = 'text-left p-3 rounded-2xl border border-slate-200 bg-white transition flex items-start gap-2.5';
+      jOpen.className = state.newJoinPolicy === 'open' ? jSel : jIdle;
+      jApp.className = state.newJoinPolicy === 'approval' ? jSel : jIdle;
+
       const autoBtn = document.getElementById('new-draw-mode-auto');
       const manBtn = document.getElementById('new-draw-mode-manual');
       const selCls = 'text-left p-3 rounded-2xl m3-selected-card transition flex items-start gap-2.5';
@@ -2387,10 +2548,82 @@
 
       document.getElementById('open-manage-event-btn').classList.toggle('hidden', !isOrganizer);
       document.getElementById('manage-event-panel').classList.toggle('hidden', !isOrganizer || !state.showManagePanel);
+      const approvedParticipants = state.participants.filter(p => p.status !== 'pending' && p.status !== 'blocked');
+      const pendingParticipants = state.participants.filter(p => p.status === 'pending');
+
       if (isOrganizer && state.showManagePanel) {
+        const mAct = 'px-3 py-1.5 rounded-full text-[11px] font-semibold glass-pill-active';
+        const mIdle = 'px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-700';
+        document.getElementById('edit-join-open-btn').className = state.editJoinPolicy === 'open' ? mAct : mIdle;
+        document.getElementById('edit-join-approval-btn').className = state.editJoinPolicy === 'approval' ? mAct : mIdle;
+
+        const pendWrap = document.getElementById('manage-pending-requests-wrap');
+        const pendList = document.getElementById('manage-pending-requests-list');
+        pendWrap.classList.toggle('hidden', pendingParticipants.length === 0);
+        pendList.innerHTML = '';
+        pendingParticipants.forEach(p => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-amber-200 text-xs';
+          const info = document.createElement('span');
+          info.className = 'truncate font-medium text-slate-800';
+          info.textContent = p.email ? `${p.name} (${p.email})` : p.name;
+          const btns = document.createElement('div');
+          btns.className = 'flex items-center gap-1.5 shrink-0';
+          const appBtn = document.createElement('button');
+          appBtn.type = 'button';
+          appBtn.className = 'px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold';
+          appBtn.textContent = 'Approve';
+          appBtn.addEventListener('click', async () => {
+            await restReq('PATCH', 'ss_participants', `id=eq.${encodeURIComponent(p.id)}`, { status: 'approved' });
+            p.status = 'approved';
+            if (!state.editDraftParticipants.some(x => x.id === p.id)) state.editDraftParticipants.push(p);
+            render();
+            showToast(`${p.name} approved!`);
+          });
+          const blkBtn = document.createElement('button');
+          blkBtn.type = 'button';
+          blkBtn.className = 'px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-semibold';
+          blkBtn.textContent = 'Block';
+          blkBtn.addEventListener('click', () => blockParticipantToNaughtyList(p));
+          btns.appendChild(appBtn);
+          btns.appendChild(blkBtn);
+          li.appendChild(info);
+          li.appendChild(btns);
+          pendList.appendChild(li);
+        });
+
+        const lateBanner = document.getElementById('late-joiner-reroll-banner');
+        const lateCount = (ev && ev.draw_mode === 'auto' && ev.drawn_at)
+          ? approvedParticipants.filter(p => p.created_at && new Date(p.created_at) > new Date(ev.drawn_at)).length
+          : 0;
+        lateBanner.classList.toggle('hidden', lateCount === 0);
+        if (lateCount > 0) {
+          document.getElementById('late-joiner-reroll-text').textContent = `${lateCount} new participant${lateCount > 1 ? 's' : ''} joined after the last draw. Add any exclusions, then reroll.`;
+        }
+
+        const eNiceWrap = document.getElementById('edit-nice-list-wrap');
+        const eNiceChips = document.getElementById('edit-nice-list-chips');
+        eNiceWrap.classList.toggle('hidden', state.niceList.length === 0);
+        eNiceChips.innerHTML = '';
+        state.niceList.forEach(friend => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          const already = state.editDraftParticipants.some(p => (p.email && friend.target_email && p.email.toLowerCase() === friend.target_email.toLowerCase()) || p.name.toLowerCase() === (friend.target_name || '').toLowerCase());
+          chip.className = already
+            ? 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold opacity-60'
+            : 'px-2.5 py-1 rounded-full glass-pill text-[11px] font-semibold text-slate-700 hover:text-emerald-700';
+          chip.textContent = already ? `✓ ${friend.target_name || friend.target_email}` : `+ ${friend.target_name || friend.target_email}`;
+          chip.disabled = already;
+          chip.addEventListener('click', () => {
+            state.editDraftParticipants.push({ name: friend.target_name || friend.target_email.split('@')[0], email: friend.target_email, event_id: state.selectedEvent.id });
+            render();
+          });
+          eNiceChips.appendChild(chip);
+        });
+
         const ul = document.getElementById('edit-participant-list');
         ul.innerHTML = '';
-        state.editDraftParticipants.forEach((p, idx) => {
+        state.editDraftParticipants.filter(p => p.status !== 'pending' && p.status !== 'blocked').forEach((p, idx) => {
           const li = document.createElement('li');
           li.className = 'flex items-center justify-between px-3 py-2 rounded-lg bg-white/70 border border-slate-200 text-xs';
           const nameBtn = document.createElement('button');
@@ -3065,6 +3298,50 @@
     });
 
     document.getElementById('cancel-delete-account-btn').addEventListener('click', () => {
+      const niceBox = document.getElementById('profile-nice-list');
+      niceBox.innerHTML = '';
+      state.niceList.forEach(item => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full glass-pill text-xs font-medium text-slate-800';
+        const txt = document.createElement('span');
+        txt.textContent = item.target_name || item.target_email;
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'text-rose-500 hover:text-rose-700';
+        rm.innerHTML = '<i data-lucide="x" class="w-3 h-3"></i>';
+        rm.addEventListener('click', async () => {
+          await restReq('DELETE', 'ss_user_lists', `id=eq.${encodeURIComponent(item.id)}`);
+          state.niceList = state.niceList.filter(x => x.id !== item.id);
+          render();
+        });
+        chip.appendChild(txt);
+        chip.appendChild(rm);
+        niceBox.appendChild(chip);
+      });
+
+      const naughtyBox = document.getElementById('profile-naughty-list');
+      naughtyBox.innerHTML = '';
+      document.getElementById('profile-naughty-empty').classList.toggle('hidden', state.naughtyList.length > 0);
+      state.naughtyList.forEach(item => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800';
+        const txt = document.createElement('span');
+        txt.textContent = item.target_name ? `${item.target_name} (${item.target_email})` : item.target_email;
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'text-rose-600 hover:text-rose-800';
+        rm.innerHTML = '<i data-lucide="x" class="w-3 h-3"></i>';
+        rm.addEventListener('click', async () => {
+          await restReq('DELETE', 'ss_user_lists', `id=eq.${encodeURIComponent(item.id)}`);
+          state.naughtyList = state.naughtyList.filter(x => x.id !== item.id);
+          render();
+          showToast('Removed from Naughty List');
+        });
+        chip.appendChild(txt);
+        chip.appendChild(rm);
+        naughtyBox.appendChild(chip);
+      });
+
       document.getElementById('delete-account-modal').classList.add('hidden');
     });
 
@@ -3220,9 +3497,9 @@
       const btn = document.getElementById('join-code-btn');
       btn.disabled = true;
       try {
-        await joinEventByCode(code, true);
+        const res = await joinEventByCode(code, true);
         document.getElementById('join-code-input').value = '';
-        showToast('Joined event!');
+        if (res !== 'pending' && res !== 'claim') showToast('Joined event!');
       } catch (err) {
         errEl.textContent = err.message || 'Event code not found.';
         errEl.classList.remove('hidden');
@@ -3238,7 +3515,17 @@
       const email = state.sessionUser.email.trim().toLowerCase();
       if (choice === '__new__') {
         const displayName = state.myUsername || email.split('@')[0];
-        await restReq('POST', 'ss_participants', '', { event_id: ev.id, name: displayName, email });
+        const joinStatus = ev.join_policy === 'approval' ? 'pending' : 'approved';
+        await restReq('POST', 'ss_participants', '', { event_id: ev.id, name: displayName, email, status: joinStatus });
+        if (joinStatus === 'pending') {
+          state.pendingClaimEvent = null;
+          state.pendingClaimUnclaimed = [];
+          await loadMyEvents();
+          state.view = 'my-events';
+          render();
+          showToast('Join request sent! Waiting for organizer approval.');
+          return;
+        }
       } else {
         await restReq('PATCH', 'ss_participants', `id=eq.${encodeURIComponent(choice)}`, { email });
       }
@@ -3329,6 +3616,7 @@
       document.getElementById('create-error').classList.add('hidden');
       state.newDraftParticipants = [];
       state.newDrawMode = 'manual';
+      state.newJoinPolicy = 'open';
       state.newExclusionsEnabled = false;
       state.newExclusions = [];
       state.newExclDir = 'mutual';
@@ -3455,6 +3743,7 @@
           venue: state.newPolls.venue ? '' : venue,
           venue_url, bg_image, event_code, poll_config,
           draw_mode: state.newDrawMode,
+          join_policy: state.newJoinPolicy,
           exclusions,
           status: 'active'
         }, false, 'return=representation');
@@ -3632,6 +3921,7 @@
         document.getElementById('edit-event-time').value = state.selectedEvent.event_time || '';
         document.getElementById('edit-event-venue').value = state.selectedEvent.venue || '';
         document.getElementById('edit-event-venue-url').value = state.selectedEvent.venue_url || '';
+        document.getElementById('edit-event-code').value = state.selectedEvent.event_code || '';
         const curBg = (state.selectedEvent.bg_image || '').trim();
         document.getElementById('edit-event-bg').value = curBg;
         if (!curBg) {
@@ -3652,6 +3942,7 @@
         }
         state.editDraftParticipants = [...state.participants];
         state.editExclusions = Array.isArray(state.selectedEvent.exclusions) ? [...state.selectedEvent.exclusions] : [];
+        state.editJoinPolicy = state.selectedEvent.join_policy === 'approval' ? 'approval' : 'open';
       }
       render();
     });
@@ -3676,12 +3967,28 @@
       render();
     });
 
+    document.getElementById('edit-regenerate-code-btn').addEventListener('click', () => {
+      document.getElementById('edit-event-code').value = generateEventCode();
+      showToast('New code ready — tap Save Changes to apply.');
+    });
+
     document.getElementById('save-managed-event-btn').addEventListener('click', async () => {
       if (!state.selectedEvent) return;
       const btn = document.getElementById('save-managed-event-btn');
       btn.disabled = true;
       btn.textContent = 'Saving...';
       try {
+        const rawCode = document.getElementById('edit-event-code').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        if (!rawCode || rawCode.length < 3) {
+          throw new Error('Event Code must be at least 3 letters or numbers.');
+        }
+        const prevCode = (state.selectedEvent.event_code || '').trim().toUpperCase();
+        if (rawCode !== prevCode) {
+          const existingCode = await restGet('ss_events', `select=id&event_code=eq.${encodeURIComponent(rawCode)}&limit=1`).catch(() => []);
+          if (existingCode && existingCode.some(e => e.id !== state.selectedEvent.id)) {
+            throw new Error(`Event Code "${rawCode}" is already taken.`);
+          }
+        }
         const patch = {
           name: document.getElementById('edit-event-name').value.trim() || state.selectedEvent.name,
           budget: document.getElementById('edit-event-budget').value.trim(),
@@ -3689,7 +3996,9 @@
           event_time: document.getElementById('edit-event-time').value.trim(),
           venue: document.getElementById('edit-event-venue').value.trim(),
           venue_url: document.getElementById('edit-event-venue-url').value.trim(),
+          event_code: rawCode,
           bg_image: state.selectedEditBg === 'custom' ? document.getElementById('edit-event-bg').value.trim() : state.selectedEditBg,
+          join_policy: state.editJoinPolicy,
           exclusions: state.editExclusions
         };
         await restReq('PATCH', 'ss_events', `id=eq.${encodeURIComponent(state.selectedEvent.id)}`, patch);
@@ -3898,12 +4207,123 @@
           body.appendChild(card);
         });
       }
+      state.activeProfileModalPerson = person;
+      const myEm = state.sessionUser && state.sessionUser.email ? state.sessionUser.email.toLowerCase() : '';
+      const actionsEl = document.getElementById('pp-modal-actions');
+      const niceBtn = document.getElementById('pp-add-nice-btn');
+      const blockBtn = document.getElementById('pp-block-naughty-btn');
+      if (email && email !== myEm) {
+        actionsEl.classList.remove('hidden');
+        const onNice = state.niceList.some(x => (x.target_email || '').toLowerCase() === email);
+        niceBtn.textContent = onNice ? '✓ On Nice List' : 'Add to Nice List';
+        niceBtn.disabled = onNice;
+        blockBtn.classList.toggle('hidden', !isOrganizer);
+      } else {
+        actionsEl.classList.add('hidden');
+      }
+
       document.getElementById('participant-profile-modal').classList.remove('hidden');
       if (window.lucide) window.lucide.createIcons();
     }
 
+    async function blockParticipantToNaughtyList(person) {
+      if (!person || !state.selectedEvent || !state.sessionUser) return;
+      const myEm = state.sessionUser.email.toLowerCase();
+      const targetEm = (person.email || '').trim().toLowerCase();
+      try {
+        if (targetEm && !state.naughtyList.some(x => (x.target_email || '').toLowerCase() === targetEm)) {
+          const inserted = await restReq('POST', 'ss_user_lists', '', {
+            owner_email: myEm,
+            target_email: targetEm,
+            target_name: person.name,
+            list_type: 'naughty'
+          }, false, 'return=representation');
+          if (inserted && inserted[0]) state.naughtyList.unshift(inserted[0]);
+        }
+        await restReq('PATCH', 'ss_participants', `id=eq.${encodeURIComponent(person.id)}`, { status: 'blocked' });
+        state.participants = state.participants.filter(p => p.id !== person.id);
+        state.editDraftParticipants = state.editDraftParticipants.filter(p => p.id !== person.id);
+        document.getElementById('participant-profile-modal').classList.add('hidden');
+        render();
+        showToast(`${person.name} blocked & added to Naughty List.`);
+      } catch (err) {
+        showToast('Could not block: ' + (err.message || 'Try again'));
+      }
+    }
+
     document.getElementById('pp-modal-close-btn').addEventListener('click', () => {
       document.getElementById('participant-profile-modal').classList.add('hidden');
+    });
+    document.getElementById('pp-add-nice-btn').addEventListener('click', async () => {
+      const p = state.activeProfileModalPerson;
+      if (!p || !p.email || !state.sessionUser) return;
+      const myEm = state.sessionUser.email.toLowerCase();
+      const targetEm = p.email.trim().toLowerCase();
+      try {
+        const inserted = await restReq('POST', 'ss_user_lists', '', {
+          owner_email: myEm, target_email: targetEm, target_name: p.name, list_type: 'nice'
+        }, false, 'return=representation');
+        if (inserted && inserted[0]) state.niceList.unshift(inserted[0]);
+        const btn = document.getElementById('pp-add-nice-btn');
+        btn.textContent = '✓ On Nice List';
+        btn.disabled = true;
+        showToast(`${p.name} added to your Nice List!`);
+      } catch (err) {
+        showToast('Could not add to Nice List.');
+      }
+    });
+    document.getElementById('pp-block-naughty-btn').addEventListener('click', () => {
+      if (state.activeProfileModalPerson) blockParticipantToNaughtyList(state.activeProfileModalPerson);
+    });
+
+    document.getElementById('nice-list-add-btn').addEventListener('click', async () => {
+      if (!state.sessionUser) return;
+      const raw = document.getElementById('nice-list-input').value.trim().toLowerCase();
+      const msgEl = document.getElementById('nice-list-msg');
+      msgEl.classList.add('hidden');
+      if (!raw) return;
+      const btn = document.getElementById('nice-list-add-btn');
+      btn.disabled = true;
+      try {
+        let targetEmail = null;
+        let targetName = null;
+        if (raw.includes('@')) {
+          const profs = await restGet('ss_profiles', `select=email,username&email=ilike.${encodeURIComponent(raw)}&limit=1`).catch(() => []);
+          targetEmail = raw;
+          targetName = profs && profs[0] && profs[0].username ? profs[0].username : raw.split('@')[0];
+        } else {
+          const cleanUser = raw.replace(/^@/, '');
+          const profs = await restGet('ss_profiles', `select=email,username&username=ilike.${encodeURIComponent(cleanUser)}&limit=1`).catch(() => []);
+          if (!profs || profs.length === 0) throw new Error(`No Giftr account found for "@${cleanUser}".`);
+          targetEmail = profs[0].email.toLowerCase();
+          targetName = profs[0].username || cleanUser;
+        }
+        if (targetEmail === state.sessionUser.email.toLowerCase()) throw new Error("You can't add yourself.");
+        if (state.niceList.some(x => (x.target_email || '').toLowerCase() === targetEmail)) throw new Error('Already on your Nice List.');
+        const inserted = await restReq('POST', 'ss_user_lists', '', {
+          owner_email: state.sessionUser.email.toLowerCase(),
+          target_email: targetEmail,
+          target_name: targetName,
+          list_type: 'nice'
+        }, false, 'return=representation');
+        if (inserted && inserted[0]) state.niceList.unshift(inserted[0]);
+        document.getElementById('nice-list-input').value = '';
+        render();
+        showToast(`${targetName} added to Nice List!`);
+      } catch (err) {
+        msgEl.textContent = err.message || 'Could not add friend.';
+        msgEl.className = 'text-[11px] font-medium text-rose-600';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('new-join-open-btn').addEventListener('click', () => { state.newJoinPolicy = 'open'; renderCreateForm(); });
+    document.getElementById('new-join-approval-btn').addEventListener('click', () => { state.newJoinPolicy = 'approval'; renderCreateForm(); });
+    document.getElementById('edit-join-open-btn').addEventListener('click', () => { state.editJoinPolicy = 'open'; renderPortal(); });
+    document.getElementById('edit-join-approval-btn').addEventListener('click', () => { state.editJoinPolicy = 'approval'; renderPortal(); });
+    document.getElementById('late-joiner-reroll-btn').addEventListener('click', () => {
+      document.getElementById('edit-reroll-now-btn').click();
     });
     document.getElementById('participant-profile-modal').addEventListener('click', (e) => {
       if (e.target.id === 'participant-profile-modal') {
