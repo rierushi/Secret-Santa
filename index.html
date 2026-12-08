@@ -15,17 +15,134 @@
     :root {
       --m3-primary: #047857;
       --m3-primary-hover: #065f46;
+      --m3-on-primary: #ffffff;
       --m3-primary-container: #d1fae5;
       --m3-on-primary-container: #064e3b;
       --m3-surface: #fbfdfb;
       --m3-surface-low: #f2f8f4;
       --m3-surface-high: #e6f0ea;
       --m3-outline: #c6d9cd;
+      --m3-text: #0f172a;
+      --m3-text-muted: #64748b;
+      --m3-card-bg: rgba(248, 252, 249, 0.96);
+      --m3-subbox-bg: #ffffff;
+    }
+
+    body[data-accent="cranberry"] {
+      --m3-primary: #be123c;
+      --m3-primary-hover: #9f1239;
+      --m3-primary-container: #ffe4e6;
+      --m3-on-primary-container: #881337;
+      --m3-surface: #fffbfc;
+      --m3-surface-low: #fdf2f4;
+      --m3-surface-high: #fce7eb;
+      --m3-outline: #f3c6d0;
+    }
+    body[data-accent="winter"] {
+      --m3-primary: #0369a1;
+      --m3-primary-hover: #075985;
+      --m3-primary-container: #e0f2fe;
+      --m3-on-primary-container: #0c4a6e;
+      --m3-surface: #fafdff;
+      --m3-surface-low: #f0f7fc;
+      --m3-surface-high: #e0effa;
+      --m3-outline: #bfdcf0;
+    }
+    body[data-accent="plum"] {
+      --m3-primary: #6d28d9;
+      --m3-primary-hover: #5b21b6;
+      --m3-primary-container: #ede9fe;
+      --m3-on-primary-container: #4c1d95;
+      --m3-surface: #fcfaff;
+      --m3-surface-low: #f5f2fc;
+      --m3-surface-high: #ebe4fa;
+      --m3-outline: #d5c7f5;
+    }
+    body[data-accent="gold"] {
+      --m3-primary: #b45309;
+      --m3-primary-hover: #92400e;
+      --m3-primary-container: #fef3c7;
+      --m3-on-primary-container: #78350f;
+      --m3-surface: #fffdf8;
+      --m3-surface-low: #fef8ec;
+      --m3-surface-high: #fdf0d5;
+      --m3-outline: #f3d69b;
+    }
+
+    /* Material 3 Expressive Dark Mode */
+    body.dark-mode {
+      --m3-surface: #0e1411;
+      --m3-surface-low: #17201b;
+      --m3-surface-high: #222e27;
+      --m3-outline: #314238;
+      --m3-text: #eef6f0;
+      --m3-text-muted: #9db0a4;
+      --m3-card-bg: rgba(23, 32, 27, 0.94);
+      --m3-subbox-bg: #1e2923;
+      --m3-primary: #34d399;
+      --m3-primary-hover: #10b981;
+      --m3-on-primary: #022c22;
+      --m3-primary-container: #064e3b;
+      --m3-on-primary-container: #a7f3d0;
+    }
+    body.dark-mode[data-accent="cranberry"] {
+      --m3-surface: #150e11;
+      --m3-surface-low: #21161a;
+      --m3-surface-high: #2d1f24;
+      --m3-outline: #472e37;
+      --m3-subbox-bg: #281b20;
+      --m3-card-bg: rgba(33, 22, 26, 0.94);
+      --m3-primary: #fb7185;
+      --m3-primary-hover: #f43f5e;
+      --m3-on-primary: #4c0519;
+      --m3-primary-container: #881337;
+      --m3-on-primary-container: #ffe4e6;
+    }
+    body.dark-mode[data-accent="winter"] {
+      --m3-surface: #0d1318;
+      --m3-surface-low: #151e26;
+      --m3-surface-high: #1f2b36;
+      --m3-outline: #2e4050;
+      --m3-subbox-bg: #1b2630;
+      --m3-card-bg: rgba(21, 30, 38, 0.94);
+      --m3-primary: #38bdf8;
+      --m3-primary-hover: #0ea5e9;
+      --m3-on-primary: #082f49;
+      --m3-primary-container: #075985;
+      --m3-on-primary-container: #e0f2fe;
+    }
+    body.dark-mode[data-accent="plum"] {
+      --m3-surface: #120f18;
+      --m3-surface-low: #1c1726;
+      --m3-surface-high: #262034;
+      --m3-outline: #3c3252;
+      --m3-subbox-bg: #221c2e;
+      --m3-card-bg: rgba(28, 23, 38, 0.94);
+      --m3-primary: #a78bfa;
+      --m3-primary-hover: #8b5cf6;
+      --m3-on-primary: #2e1065;
+      --m3-primary-container: #4c1d95;
+      --m3-on-primary-container: #ede9fe;
+    }
+    body.dark-mode[data-accent="gold"] {
+      --m3-surface: #16120b;
+      --m3-surface-low: #211b11;
+      --m3-surface-high: #2d2518;
+      --m3-outline: #4a3c26;
+      --m3-subbox-bg: #272014;
+      --m3-card-bg: rgba(33, 27, 17, 0.94);
+      --m3-primary: #fbbf24;
+      --m3-primary-hover: #f59e0b;
+      --m3-on-primary: #451a03;
+      --m3-primary-container: #78350f;
+      --m3-on-primary-container: #fef3c7;
     }
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: var(--m3-surface);
+      color: var(--m3-text);
+      transition: background-color 0.3s ease, color 0.25s ease;
     }
 
     body.has-bg {
@@ -34,75 +151,131 @@
       background-attachment: fixed;
     }
 
-    /* M3 Expressive Spring Motion & Shape Morphing on ALL buttons */
-    button, label[for] {
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 { color: var(--m3-text) !important; }
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-slate-600 { color: #cbd5e1 !important; }
+    body.dark-mode .text-slate-500,
+    body.dark-mode .text-slate-400 { color: var(--m3-text-muted) !important; }
+    .text-emerald-900,
+    .text-emerald-800,
+    .text-emerald-700,
+    .text-emerald-600 { color: var(--m3-primary) !important; }
+    .bg-emerald-100,
+    .bg-emerald-100\/90 {
+      background-color: var(--m3-primary-container) !important;
+      color: var(--m3-on-primary-container) !important;
+    }
+    .border-emerald-200 { border-color: var(--m3-outline) !important; }
+    .border-emerald-600 { border-color: var(--m3-primary) !important; }
+    .ring-emerald-200 { --tw-ring-color: var(--m3-primary-container) !important; }
+    body.dark-mode input,
+    body.dark-mode select {
+      background-color: var(--m3-surface-high) !important;
+      color: var(--m3-text) !important;
+      border-color: var(--m3-outline) !important;
+    }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-white,
+    body.dark-mode .bg-white\/90,
+    body.dark-mode .bg-white\/80,
+    body.dark-mode .bg-white\/70,
+    body.dark-mode .bg-slate-100 {
+      background-color: var(--m3-surface-high) !important;
+      border-color: var(--m3-outline) !important;
+    }
+    body.dark-mode .bg-emerald-50 {
+      background-color: var(--m3-primary-container) !important;
+      border-color: var(--m3-primary) !important;
+      color: var(--m3-on-primary-container) !important;
+    }
+
+    .m3-selected-card {
+      background-color: var(--m3-primary-container) !important;
+      border: 2px solid var(--m3-primary) !important;
+      color: var(--m3-on-primary-container) !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12) !important;
+    }
+    .m3-selected-card span {
+      color: var(--m3-on-primary-container) !important;
+      font-weight: 700 !important;
+    }
+
+    /* M3 Expressive Spring Physics & Shape Morphing across ALL interactive controls & views */
+    button, label[for], input, select, .glass-box, .glass-subbox {
       transition:
-        transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
-        border-radius 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
-        background-color 0.2s ease,
-        box-shadow 0.2s ease;
+        transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+        border-radius 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.22s ease,
+        box-shadow 0.22s ease,
+        border-color 0.22s ease;
     }
     button:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
       border-radius: 14px !important;
     }
 
-    /* M3 Expressive Tonal Pills (replaces glass-pill) */
+    @keyframes m3-spring-in {
+      0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    main:not(.hidden), section:not(.hidden), #giftee-collapsible-body:not(.hidden), #toast:not(.hidden) {
+      animation: m3-spring-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
     .glass-pill {
       background-color: var(--m3-surface-low);
       border: 1px solid var(--m3-outline);
       border-radius: 9999px;
-      box-shadow: 0 1px 2px rgba(6, 78, 59, 0.06);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     }
     .glass-pill:hover {
       background-color: var(--m3-surface-high);
     }
 
-    /* M3 Expressive Connected Active Pill */
     .glass-pill-active {
       background-color: var(--m3-primary) !important;
-      color: #ffffff !important;
+      color: var(--m3-on-primary) !important;
       border: 1px solid transparent !important;
       border-radius: 9999px !important;
-      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.24) !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18) !important;
     }
 
-    /* M3 Filled & Danger Buttons */
     button.bg-emerald-600 {
       background-color: var(--m3-primary) !important;
+      color: var(--m3-on-primary) !important;
       border-radius: 9999px;
-      box-shadow: 0 3px 10px rgba(4, 120, 87, 0.22);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
     }
     button.bg-emerald-600:hover {
       background-color: var(--m3-primary-hover) !important;
     }
     button.bg-rose-600 {
       background-color: #be123c !important;
+      color: #ffffff !important;
       border-radius: 9999px;
       box-shadow: 0 3px 10px rgba(190, 18, 60, 0.22);
     }
 
-    /* M3 Expressive Surface Containers (28px expressive corners) */
     .glass-box {
       background-color: var(--m3-surface-low);
       border: 1px solid var(--m3-outline);
       border-radius: 28px !important;
-      box-shadow: 0 2px 8px rgba(6, 78, 59, 0.05);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
     body.has-bg .glass-box {
-      background-color: rgba(248, 252, 249, 0.96) !important;
-      border: 1px solid rgba(255, 255, 255, 0.95) !important;
+      background-color: var(--m3-card-bg) !important;
+      border: 1px solid var(--m3-outline) !important;
       border-radius: 28px !important;
-      box-shadow: 0 14px 36px rgba(6, 78, 59, 0.18), 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22) !important;
     }
 
     .glass-subbox {
-      background-color: #ffffff !important;
+      background-color: var(--m3-subbox-bg) !important;
       border: 1px solid var(--m3-outline) !important;
       border-radius: 20px !important;
     }
 
-    /* M3 Expressive Wavy Loader Animation */
     @keyframes m3-wave-slide {
       0% { transform: translateX(0); }
       100% { transform: translateX(-40px); }
@@ -111,10 +284,9 @@
       animation: m3-wave-slide 1.1s linear infinite;
     }
 
-    /* Shared M3 Expressive Top App Bar (blends at top, floats when scrolled up, hides when scrolling down) */
     #top-profile-bar {
       transition:
-        transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+        transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
         opacity 0.24s ease,
         background-color 0.25s ease,
         box-shadow 0.25s ease,
@@ -125,9 +297,9 @@
     }
     body.has-bg #top-profile-bar,
     #top-profile-bar.is-scrolled {
-      background-color: rgba(248, 252, 249, 0.96);
+      background-color: var(--m3-card-bg);
       border-color: var(--m3-outline);
-      box-shadow: 0 8px 24px rgba(6, 78, 59, 0.14);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
@@ -135,6 +307,9 @@
       transform: translateY(-130%);
       opacity: 0;
       pointer-events: none !important;
+    }
+    #top-brand-chip {
+      color: var(--m3-primary);
     }
   </style>
 </head>
@@ -161,7 +336,7 @@
     <div id="loading-view" class="py-12 text-center space-y-3 max-w-xs mx-auto">
       <div class="w-40 h-6 mx-auto overflow-hidden rounded-full bg-emerald-50 border border-emerald-200 flex items-center px-1">
         <svg class="w-56 h-5 shrink-0 m3-wave-path" viewBox="0 0 200 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 10 Q 10 2, 20 10 T 40 10 T 60 10 T 80 10 T 100 10 T 120 10 T 140 10 T 160 10 T 180 10 T 200 10" stroke="#047857" stroke-width="3.5" stroke-linecap="round"/>
+          <path class="text-emerald-700" d="M0 10 Q 10 2, 20 10 T 40 10 T 60 10 T 80 10 T 100 10 T 120 10 T 140 10 T 160 10 T 180 10 T 200 10" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
         </svg>
       </div>
       <p class="text-sm font-medium text-emerald-900">Loading...</p>
@@ -337,6 +512,51 @@
         </div>
       </div>
 
+      <!-- Theme & Appearance -->
+      <div class="glass-box p-5 rounded-2xl border border-slate-200/80 space-y-4">
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Theme</h2>
+
+        <div class="space-y-1.5">
+          <span class="block text-xs font-medium text-slate-700">Mode</span>
+          <div class="grid grid-cols-2 rounded-full glass-pill overflow-hidden">
+            <button id="theme-light-btn" type="button" class="py-2 px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 glass-pill-active">
+              <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+              <span>Light</span>
+            </button>
+            <button id="theme-dark-btn" type="button" class="py-2 px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 text-slate-700">
+              <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+              <span>Dark</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="block text-xs font-medium text-slate-700">Color Palette</span>
+          <div class="grid grid-cols-5 gap-2">
+            <button id="accent-evergreen-btn" type="button" class="flex flex-col items-center gap-1 p-2 rounded-2xl border-2 border-emerald-600 bg-white/80">
+              <span class="w-7 h-7 rounded-full bg-[#047857] border border-white shadow-sm"></span>
+              <span class="text-[10px] font-semibold text-slate-700">Evergreen</span>
+            </button>
+            <button id="accent-cranberry-btn" type="button" class="flex flex-col items-center gap-1 p-2 rounded-2xl border border-slate-200 bg-white/80">
+              <span class="w-7 h-7 rounded-full bg-[#be123c] border border-white shadow-sm"></span>
+              <span class="text-[10px] font-semibold text-slate-700">Cranberry</span>
+            </button>
+            <button id="accent-winter-btn" type="button" class="flex flex-col items-center gap-1 p-2 rounded-2xl border border-slate-200 bg-white/80">
+              <span class="w-7 h-7 rounded-full bg-[#0369a1] border border-white shadow-sm"></span>
+              <span class="text-[10px] font-semibold text-slate-700">Winter</span>
+            </button>
+            <button id="accent-plum-btn" type="button" class="flex flex-col items-center gap-1 p-2 rounded-2xl border border-slate-200 bg-white/80">
+              <span class="w-7 h-7 rounded-full bg-[#6d28d9] border border-white shadow-sm"></span>
+              <span class="text-[10px] font-semibold text-slate-700">Plum</span>
+            </button>
+            <button id="accent-gold-btn" type="button" class="flex flex-col items-center gap-1 p-2 rounded-2xl border border-slate-200 bg-white/80">
+              <span class="w-7 h-7 rounded-full bg-[#b45309] border border-white shadow-sm"></span>
+              <span class="text-[10px] font-semibold text-slate-700">Gold</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Gift Preferences -->
       <div class="glass-box p-5 rounded-2xl border border-slate-200/80 space-y-3">
         <div>
@@ -487,26 +707,40 @@
           </div>
         </div>
 
-        <div class="space-y-2">
-          <span class="block text-sm font-medium text-slate-700">Event Background Theme <span class="text-slate-400 font-normal">(optional)</span></span>
-          <div class="grid grid-cols-4 gap-2.5">
-            <button id="bg-opt-none" type="button" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl border-2 border-emerald-600 ring-2 ring-emerald-200 bg-white transition">
-              <div class="w-full h-14 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-400 text-[10px] font-medium">White</div>
-              <span class="text-[11px] font-semibold text-slate-700">None</span>
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="block text-sm font-medium text-slate-700">Event Theme <span class="text-slate-400 font-normal">(optional)</span></span>
+            <div class="inline-flex rounded-full glass-pill overflow-hidden">
+              <button id="new-bg-light-btn" type="button" class="px-3 py-1 rounded-full text-[11px] font-semibold glass-pill-active">Light</button>
+              <button id="new-bg-dark-btn" type="button" class="px-3 py-1 rounded-full text-[11px] font-semibold text-slate-700">Dark</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            <button id="bg-opt-evergreen" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border-2 border-emerald-600 ring-2 ring-emerald-200 bg-white transition">
+              <div class="w-full h-11 rounded-xl bg-[#047857] border border-white/60"></div>
+              <span class="text-[10px] font-semibold text-slate-700">Evergreen</span>
             </button>
-            <button id="bg-opt-bg2" type="button" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-slate-200 bg-white transition">
-              <div class="w-full h-14 rounded-lg border border-slate-200 bg-cover bg-center" style="background-image: url('./bg2.jpg');"></div>
-              <span class="text-[11px] font-medium text-slate-600">Cream</span>
+            <button id="bg-opt-cranberry" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white transition">
+              <div class="w-full h-11 rounded-xl bg-[#be123c] border border-white/60"></div>
+              <span class="text-[10px] font-medium text-slate-600">Cranberry</span>
             </button>
-            <button id="bg-opt-bg1" type="button" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-slate-200 bg-white transition">
-              <div class="w-full h-14 rounded-lg border border-slate-200 bg-cover bg-center" style="background-image: url('./bg.jpg');"></div>
-              <span class="text-[11px] font-medium text-slate-600">Berry</span>
+            <button id="bg-opt-winter" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white transition">
+              <div class="w-full h-11 rounded-xl bg-[#0369a1] border border-white/60"></div>
+              <span class="text-[10px] font-medium text-slate-600">Winter</span>
             </button>
-            <button id="bg-opt-custom" type="button" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-slate-200 bg-white transition">
-              <div id="bg-custom-thumb" class="w-full h-14 rounded-lg bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-slate-500 bg-cover bg-center">
-                <i data-lucide="image-plus" class="w-5 h-5"></i>
+            <button id="bg-opt-plum" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white transition">
+              <div class="w-full h-11 rounded-xl bg-[#6d28d9] border border-white/60"></div>
+              <span class="text-[10px] font-medium text-slate-600">Plum</span>
+            </button>
+            <button id="bg-opt-gold" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white transition">
+              <div class="w-full h-11 rounded-xl bg-[#b45309] border border-white/60"></div>
+              <span class="text-[10px] font-medium text-slate-600">Gold</span>
+            </button>
+            <button id="bg-opt-custom" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white transition">
+              <div id="bg-custom-thumb" class="w-full h-11 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-slate-500 bg-cover bg-center">
+                <i data-lucide="image-plus" class="w-4 h-4"></i>
               </div>
-              <span class="text-[11px] font-medium text-slate-600">Custom</span>
+              <span class="text-[10px] font-medium text-slate-600">Custom</span>
             </button>
           </div>
           <div id="new-event-bg-custom-wrap" class="hidden flex gap-2 pt-1">
@@ -637,22 +871,36 @@
         </div>
 
         <div class="space-y-2">
-          <span class="block text-xs font-medium text-slate-700">Background Theme</span>
-          <div class="grid grid-cols-4 gap-2">
-            <button id="edit-bg-opt-none" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white/90 transition">
-              <div class="w-full h-11 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-400 text-[10px] font-medium">White</div>
-              <span class="text-[10px] font-medium text-slate-600">None</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="block text-xs font-medium text-slate-700">Event Theme</span>
+            <div class="inline-flex rounded-full glass-pill overflow-hidden">
+              <button id="edit-bg-light-btn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-semibold glass-pill-active">Light</button>
+              <button id="edit-bg-dark-btn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-700">Dark</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            <button id="edit-bg-opt-evergreen" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
+              <div class="w-full h-10 rounded-xl bg-[#047857] border border-white/60"></div>
+              <span class="text-[10px] font-medium text-slate-600">Evergreen</span>
             </button>
-            <button id="edit-bg-opt-bg2" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white/90 transition">
-              <div class="w-full h-11 rounded-lg border border-slate-200 bg-cover bg-center" style="background-image: url('./bg2.jpg');"></div>
-              <span class="text-[10px] font-medium text-slate-600">Cream</span>
+            <button id="edit-bg-opt-cranberry" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
+              <div class="w-full h-10 rounded-xl bg-[#be123c] border border-white/60"></div>
+              <span class="text-[10px] font-medium text-slate-600">Cranberry</span>
             </button>
-            <button id="edit-bg-opt-bg1" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white/90 transition">
-              <div class="w-full h-11 rounded-lg border border-slate-200 bg-cover bg-center" style="background-image: url('./bg.jpg');"></div>
-              <span class="text-[10px] font-medium text-slate-600">Berry</span>
+            <button id="edit-bg-opt-winter" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
+              <div class="w-full h-10 rounded-xl bg-[#0369a1] border border-white/60"></div>
+              <span class="text-[10px] font-medium text-slate-600">Winter</span>
             </button>
-            <button id="edit-bg-opt-custom" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white/90 transition">
-              <div id="edit-bg-custom-thumb" class="w-full h-11 rounded-lg bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-slate-500 bg-cover bg-center">
+            <button id="edit-bg-opt-plum" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
+              <div class="w-full h-10 rounded-xl bg-[#6d28d9] border border-white/60"></div>
+              <span class="text-[10px] font-medium text-slate-600">Plum</span>
+            </button>
+            <button id="edit-bg-opt-gold" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
+              <div class="w-full h-10 rounded-xl bg-[#b45309] border border-white/60"></div>
+              <span class="text-[10px] font-medium text-slate-600">Gold</span>
+            </button>
+            <button id="edit-bg-opt-custom" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
+              <div id="edit-bg-custom-thumb" class="w-full h-10 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-slate-500 bg-cover bg-center">
                 <i data-lucide="image-plus" class="w-4 h-4"></i>
               </div>
               <span class="text-[10px] font-medium text-slate-600">Custom</span>
@@ -910,9 +1158,13 @@
       editingWishId: null,
       selectedPriority: 'medium',
       showManagePanel: false,
-      selectedNewBg: '',
-      selectedEditBg: '',
-      createdOrganizerJoined: true
+      selectedNewBg: 'theme:evergreen:light',
+      newBgDark: false,
+      selectedEditBg: 'theme:evergreen:light',
+      editBgDark: false,
+      createdOrganizerJoined: true,
+      themeAccent: 'evergreen',
+      themeDark: false
     };
 
     const PRIORITY_META = {
@@ -920,6 +1172,57 @@
       medium: { label: 'Medium', rank: 1, badgeCls: 'bg-amber-100/90 text-amber-800 border border-amber-200/90', activeBtnCls: 'py-1.5 px-2 rounded-full text-xs font-semibold border transition bg-amber-100/90 text-amber-800 border-amber-300 shadow-sm' },
       nice: { label: 'Nice to Have', rank: 2, badgeCls: 'bg-emerald-100/90 text-emerald-800 border border-emerald-200/90', activeBtnCls: 'py-1.5 px-2 rounded-full text-xs font-semibold border transition bg-emerald-100/90 text-emerald-800 border-emerald-300 shadow-sm' }
     };
+
+    const THEME_STORAGE_KEY = 'giftr_theme_v1';
+    function applyThemeSettings() {
+      document.body.setAttribute('data-accent', state.themeAccent || 'evergreen');
+      document.body.classList.toggle('dark-mode', Boolean(state.themeDark));
+
+      const lightBtn = document.getElementById('theme-light-btn');
+      const darkBtn = document.getElementById('theme-dark-btn');
+      if (lightBtn && darkBtn) {
+        const active = 'py-2 px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 glass-pill-active';
+        const idle = 'py-2 px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 text-slate-700';
+        lightBtn.className = !state.themeDark ? active : idle;
+        darkBtn.className = state.themeDark ? active : idle;
+      }
+
+      const accActive = 'flex flex-col items-center gap-1 p-2 rounded-2xl m3-selected-card transition';
+      const accIdle = 'flex flex-col items-center gap-1 p-2 rounded-2xl border border-slate-200 bg-white/80 transition';
+      const map = {
+        evergreen: 'accent-evergreen-btn',
+        cranberry: 'accent-cranberry-btn',
+        winter: 'accent-winter-btn',
+        plum: 'accent-plum-btn',
+        gold: 'accent-gold-btn'
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.className = state.themeAccent === k ? accActive : accIdle;
+      });
+    }
+
+    function loadThemeSettings() {
+      try {
+        const raw = localStorage.getItem(THEME_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.accent) state.themeAccent = parsed.accent;
+          state.themeDark = Boolean(parsed.dark);
+        }
+      } catch (e) {}
+      applyThemeSettings();
+    }
+
+    function saveThemeSettings() {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({
+          accent: state.themeAccent,
+          dark: state.themeDark
+        }));
+      } catch (e) {}
+      applyThemeSettings();
+    }
 
     let toastTimer = null;
     function navigateTo(view, replace) {
@@ -1016,14 +1319,24 @@
 
     function applyPageBackground(bgImage) {
       const header = document.getElementById('app-header');
-      if (bgImage && bgImage.trim()) {
+      const val = (bgImage || '').trim();
+      if (val.startsWith('theme:')) {
+        const [, accent, mode] = val.split(':');
+        document.body.classList.remove('has-bg');
+        document.body.style.backgroundImage = '';
+        header.classList.remove('glass-box');
+        document.body.setAttribute('data-accent', accent || 'evergreen');
+        document.body.classList.toggle('dark-mode', mode === 'dark');
+      } else if (val) {
         document.body.classList.add('has-bg');
-        document.body.style.backgroundImage = `url('${bgImage.trim()}')`;
+        document.body.style.backgroundImage = `url('${val}')`;
         header.classList.add('glass-box');
+        applyThemeSettings();
       } else {
         document.body.classList.remove('has-bg');
         document.body.style.backgroundImage = '';
         header.classList.remove('glass-box');
+        applyThemeSettings();
       }
     }
 
@@ -1298,7 +1611,7 @@
     }
 
     function updateGenderButtons() {
-      const active = 'py-2 px-1.5 rounded-xl text-xs font-semibold border-2 border-emerald-600 ring-2 ring-emerald-200 bg-emerald-50 text-emerald-800 flex flex-col items-center gap-0.5 transition';
+      const active = 'py-2 px-1.5 rounded-xl text-xs font-semibold m3-selected-card flex flex-col items-center gap-0.5 transition';
       const idle = 'py-2 px-1.5 rounded-xl text-xs font-semibold border transition glass-pill text-slate-700 flex flex-col items-center gap-0.5';
       document.getElementById('gender-male-btn').className = state.myGender === 'male' ? active : idle;
       document.getElementById('gender-female-btn').className = state.myGender === 'female' ? active : idle;
@@ -1730,6 +2043,22 @@
       navigateTo('profile');
     });
 
+    document.getElementById('theme-light-btn').addEventListener('click', () => {
+      state.themeDark = false;
+      saveThemeSettings();
+    });
+    document.getElementById('theme-dark-btn').addEventListener('click', () => {
+      state.themeDark = true;
+      saveThemeSettings();
+    });
+    [['accent-evergreen-btn', 'evergreen'], ['accent-cranberry-btn', 'cranberry'], ['accent-winter-btn', 'winter'], ['accent-plum-btn', 'plum'], ['accent-gold-btn', 'gold']].forEach(([id, val]) => {
+      document.getElementById(id).addEventListener('click', () => {
+        state.themeAccent = val;
+        saveThemeSettings();
+        showToast('Theme updated!');
+      });
+    });
+
     document.getElementById('profile-back-btn').addEventListener('click', () => {
       if (window.history.length > 1) {
         window.history.back();
@@ -2124,19 +2453,39 @@
     // CREATE EVENT LISTENERS
     // =========================================================
     function updateBgPreviewSelection(choice) {
-      const activeCls = 'flex flex-col items-center gap-1.5 p-1.5 rounded-xl border-2 border-emerald-600 ring-2 ring-emerald-200 bg-white transition';
-      const idleCls = 'flex flex-col items-center gap-1.5 p-1.5 rounded-xl border border-slate-200 bg-white transition';
-      document.getElementById('bg-opt-none').className = choice === 'none' ? activeCls : idleCls;
-      document.getElementById('bg-opt-bg2').className = choice === 'bg2' ? activeCls : idleCls;
-      document.getElementById('bg-opt-bg1').className = choice === 'bg1' ? activeCls : idleCls;
-      document.getElementById('bg-opt-custom').className = choice === 'custom' ? activeCls : idleCls;
+      const activeCls = 'flex flex-col items-center gap-1 p-1.5 rounded-2xl m3-selected-card transition';
+      const idleCls = 'flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/80 transition';
+      ['evergreen', 'cranberry', 'winter', 'plum', 'gold', 'custom'].forEach(k => {
+        const el = document.getElementById('bg-opt-' + k);
+        if (el) el.className = choice === k ? activeCls : idleCls;
+      });
       document.getElementById('new-event-bg-custom-wrap').classList.toggle('hidden', choice !== 'custom');
+
+      const mAct = 'px-3 py-1 rounded-full text-[11px] font-semibold glass-pill-active';
+      const mIdle = 'px-3 py-1 rounded-full text-[11px] font-semibold text-slate-700';
+      document.getElementById('new-bg-light-btn').className = !state.newBgDark ? mAct : mIdle;
+      document.getElementById('new-bg-dark-btn').className = state.newBgDark ? mAct : mIdle;
     }
 
-    document.getElementById('bg-opt-none').addEventListener('click', () => { state.selectedNewBg = ''; updateBgPreviewSelection('none'); });
-    document.getElementById('bg-opt-bg2').addEventListener('click', () => { state.selectedNewBg = './bg2.jpg'; updateBgPreviewSelection('bg2'); });
-    document.getElementById('bg-opt-bg1').addEventListener('click', () => { state.selectedNewBg = './bg.jpg'; updateBgPreviewSelection('bg1'); });
-    document.getElementById('bg-opt-custom').addEventListener('click', () => { state.selectedNewBg = 'custom'; updateBgPreviewSelection('custom'); });
+    function setNewThemeChoice(choice) {
+      if (choice === 'custom') state.selectedNewBg = 'custom';
+      else state.selectedNewBg = `theme:${choice}:${state.newBgDark ? 'dark' : 'light'}`;
+      updateBgPreviewSelection(choice);
+    }
+
+    document.getElementById('new-bg-light-btn').addEventListener('click', () => {
+      state.newBgDark = false;
+      if (state.selectedNewBg.startsWith('theme:')) setNewThemeChoice(state.selectedNewBg.split(':')[1]);
+      else updateBgPreviewSelection('custom');
+    });
+    document.getElementById('new-bg-dark-btn').addEventListener('click', () => {
+      state.newBgDark = true;
+      if (state.selectedNewBg.startsWith('theme:')) setNewThemeChoice(state.selectedNewBg.split(':')[1]);
+      else updateBgPreviewSelection('custom');
+    });
+    ['evergreen', 'cranberry', 'winter', 'plum', 'gold', 'custom'].forEach(k => {
+      document.getElementById('bg-opt-' + k).addEventListener('click', () => setNewThemeChoice(k));
+    });
     document.getElementById('new-event-bg-file').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -2154,10 +2503,11 @@
         document.getElementById(id).value = '';
       });
       document.getElementById('new-organizer-joins').checked = true;
-      state.selectedNewBg = '';
+      state.newBgDark = false;
+      state.selectedNewBg = 'theme:evergreen:light';
       document.getElementById('bg-custom-thumb').style.backgroundImage = '';
-      document.getElementById('bg-custom-thumb').innerHTML = '<i data-lucide="image-plus" class="w-5 h-5"></i>';
-      updateBgPreviewSelection('none');
+      document.getElementById('bg-custom-thumb').innerHTML = '<i data-lucide="image-plus" class="w-4 h-4"></i>';
+      updateBgPreviewSelection('evergreen');
       document.getElementById('create-error').classList.add('hidden');
       state.newDraftParticipants = [];
       navigateTo('create');
@@ -2332,19 +2682,39 @@
     });
 
     function updateEditBgPreviewSelection(choice) {
-      const activeCls = 'flex flex-col items-center gap-1 p-1.5 rounded-xl border-2 border-emerald-600 ring-2 ring-emerald-200 bg-white transition';
-      const idleCls = 'flex flex-col items-center gap-1 p-1.5 rounded-xl border border-slate-200 bg-white/90 transition';
-      document.getElementById('edit-bg-opt-none').className = choice === 'none' ? activeCls : idleCls;
-      document.getElementById('edit-bg-opt-bg2').className = choice === 'bg2' ? activeCls : idleCls;
-      document.getElementById('edit-bg-opt-bg1').className = choice === 'bg1' ? activeCls : idleCls;
-      document.getElementById('edit-bg-opt-custom').className = choice === 'custom' ? activeCls : idleCls;
+      const activeCls = 'flex flex-col items-center gap-1 p-1.5 rounded-2xl m3-selected-card transition';
+      const idleCls = 'flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/80 transition';
+      ['evergreen', 'cranberry', 'winter', 'plum', 'gold', 'custom'].forEach(k => {
+        const el = document.getElementById('edit-bg-opt-' + k);
+        if (el) el.className = choice === k ? activeCls : idleCls;
+      });
       document.getElementById('edit-event-bg-custom-wrap').classList.toggle('hidden', choice !== 'custom');
+
+      const mAct = 'px-2.5 py-1 rounded-full text-[10px] font-semibold glass-pill-active';
+      const mIdle = 'px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-700';
+      document.getElementById('edit-bg-light-btn').className = !state.editBgDark ? mAct : mIdle;
+      document.getElementById('edit-bg-dark-btn').className = state.editBgDark ? mAct : mIdle;
     }
 
-    document.getElementById('edit-bg-opt-none').addEventListener('click', () => { state.selectedEditBg = ''; updateEditBgPreviewSelection('none'); });
-    document.getElementById('edit-bg-opt-bg2').addEventListener('click', () => { state.selectedEditBg = './bg2.jpg'; updateEditBgPreviewSelection('bg2'); });
-    document.getElementById('edit-bg-opt-bg1').addEventListener('click', () => { state.selectedEditBg = './bg.jpg'; updateEditBgPreviewSelection('bg1'); });
-    document.getElementById('edit-bg-opt-custom').addEventListener('click', () => { state.selectedEditBg = 'custom'; updateEditBgPreviewSelection('custom'); });
+    function setEditThemeChoice(choice) {
+      if (choice === 'custom') state.selectedEditBg = 'custom';
+      else state.selectedEditBg = `theme:${choice}:${state.editBgDark ? 'dark' : 'light'}`;
+      updateEditBgPreviewSelection(choice);
+    }
+
+    document.getElementById('edit-bg-light-btn').addEventListener('click', () => {
+      state.editBgDark = false;
+      if (state.selectedEditBg.startsWith('theme:')) setEditThemeChoice(state.selectedEditBg.split(':')[1]);
+      else updateEditBgPreviewSelection('custom');
+    });
+    document.getElementById('edit-bg-dark-btn').addEventListener('click', () => {
+      state.editBgDark = true;
+      if (state.selectedEditBg.startsWith('theme:')) setEditThemeChoice(state.selectedEditBg.split(':')[1]);
+      else updateEditBgPreviewSelection('custom');
+    });
+    ['evergreen', 'cranberry', 'winter', 'plum', 'gold', 'custom'].forEach(k => {
+      document.getElementById('edit-bg-opt-' + k).addEventListener('click', () => setEditThemeChoice(k));
+    });
     document.getElementById('edit-event-bg-file').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -2369,14 +2739,14 @@
         const curBg = (state.selectedEvent.bg_image || '').trim();
         document.getElementById('edit-event-bg').value = curBg;
         if (!curBg) {
-          state.selectedEditBg = '';
-          updateEditBgPreviewSelection('none');
-        } else if (curBg === './bg2.jpg') {
-          state.selectedEditBg = './bg2.jpg';
-          updateEditBgPreviewSelection('bg2');
-        } else if (curBg === './bg.jpg') {
-          state.selectedEditBg = './bg.jpg';
-          updateEditBgPreviewSelection('bg1');
+          state.editBgDark = false;
+          state.selectedEditBg = 'theme:evergreen:light';
+          updateEditBgPreviewSelection('evergreen');
+        } else if (curBg.startsWith('theme:')) {
+          const [, acc, md] = curBg.split(':');
+          state.editBgDark = md === 'dark';
+          state.selectedEditBg = curBg;
+          updateEditBgPreviewSelection(acc || 'evergreen');
         } else {
           state.selectedEditBg = 'custom';
           updateEditBgPreviewSelection('custom');
@@ -2673,6 +3043,7 @@
       render();
     });
 
+    loadThemeSettings();
     initApp();
   </script>
 </body>
