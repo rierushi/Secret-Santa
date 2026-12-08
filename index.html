@@ -697,9 +697,16 @@
             <label for="new-event-time" class="block text-sm font-medium text-slate-700 mb-1">Time <span class="text-slate-400 font-normal">(optional)</span></label>
             <input id="new-event-time" type="time" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm" />
           </div>
-          <div>
-            <label for="new-event-venue" class="block text-sm font-medium text-slate-700 mb-1">Venue <span class="text-slate-400 font-normal">(optional)</span></label>
-            <input id="new-event-venue" type="text" placeholder="e.g., SM City Cebu" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+          <div class="sm:col-span-2 space-y-2">
+            <label for="new-event-venue" class="block text-sm font-medium text-slate-700">Venue <span class="text-slate-400 font-normal">(optional, clickable for participants)</span></label>
+            <div class="flex gap-2 items-center">
+              <input id="new-event-venue" type="text" placeholder="e.g., SM City Cebu" class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+              <button id="new-check-maps-btn" type="button" class="px-3 py-2.5 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1 shrink-0">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-700"></i>
+                <span><span class="hidden sm:inline">Pin on </span>Maps</span>
+              </button>
+            </div>
+            <input id="new-event-venue-url" type="url" placeholder="Optional exact Google Maps link (auto-links from venue name if blank)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs" />
           </div>
           <div>
             <label for="new-event-code" class="block text-sm font-medium text-slate-700 mb-1">Custom Event Code <span class="text-slate-400 font-normal">(optional)</span></label>
@@ -865,9 +872,16 @@
             <input id="edit-event-time" type="time" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
           </div>
         </div>
-        <div>
-          <label for="edit-event-venue" class="block text-xs font-medium text-slate-700 mb-1">Venue</label>
-          <input id="edit-event-venue" type="text" placeholder="Optional venue" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+        <div class="space-y-2">
+          <label for="edit-event-venue" class="block text-xs font-medium text-slate-700">Venue</label>
+          <div class="flex gap-2 items-center">
+            <input id="edit-event-venue" type="text" placeholder="Optional venue" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+            <button id="edit-check-maps-btn" type="button" class="px-3 py-2 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1 shrink-0">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-700"></i>
+              <span><span class="hidden sm:inline">Pin on </span>Maps</span>
+            </button>
+          </div>
+          <input id="edit-event-venue-url" type="url" placeholder="Optional exact Google Maps link" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-1.5 text-xs" />
         </div>
 
         <div class="space-y-2">
@@ -1308,6 +1322,43 @@
       return span;
     }
 
+    function getVenueMapsUrl(ev) {
+      if (ev.venue_url && ev.venue_url.trim()) return ev.venue_url.trim();
+      if (ev.venue && ev.venue.trim()) {
+        return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ev.venue.trim());
+      }
+      return '';
+    }
+
+    function renderPortalHeaderSubtitle(ev) {
+      const subEl = document.getElementById('app-subtitle');
+      subEl.innerHTML = '';
+      const parts = [];
+      if (ev.event_date) parts.push(ev.event_date);
+      if (ev.event_time) parts.push(ev.event_time);
+      if (ev.budget) parts.push(`Budget: ${ev.budget}`);
+
+      if (!ev.venue && parts.length === 0) {
+        subEl.textContent = 'Private wishlists & zero spoilers.';
+        return;
+      }
+
+      if (parts.length > 0) {
+        subEl.appendChild(document.createTextNode(parts.join(' · ')));
+      }
+      if (ev.venue) {
+        if (parts.length > 0) subEl.appendChild(document.createTextNode(' · '));
+        const a = document.createElement('a');
+        a.href = getVenueMapsUrl(ev);
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline';
+        a.innerHTML = '<i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i><span></span>';
+        a.querySelector('span').textContent = ev.venue;
+        subEl.appendChild(a);
+      }
+    }
+
     function formatEventMeta(ev) {
       const parts = [];
       if (ev.event_date) parts.push(ev.event_date);
@@ -1589,7 +1640,7 @@
         headerEl.classList.remove('hidden');
         applyPageBackground(state.selectedEvent.bg_image || '');
         document.getElementById('app-title').textContent = state.selectedEvent.name;
-        document.getElementById('app-subtitle').textContent = formatEventMeta(state.selectedEvent) || 'Private wishlists & zero spoilers.';
+        renderPortalHeaderSubtitle(state.selectedEvent);
         renderPortal();
       } else if (state.view === 'auth') {
         headerEl.classList.remove('hidden');
@@ -2499,7 +2550,7 @@
     });
 
     document.getElementById('go-create-btn').addEventListener('click', () => {
-      ['new-event-name', 'new-organizer-name', 'new-gift-budget', 'new-event-date', 'new-event-time', 'new-event-venue', 'new-event-code', 'new-event-bg-custom', 'new-p-name', 'new-p-email'].forEach(id => {
+      ['new-event-name', 'new-organizer-name', 'new-gift-budget', 'new-event-date', 'new-event-time', 'new-event-venue', 'new-event-venue-url', 'new-event-code', 'new-event-bg-custom', 'new-p-name', 'new-p-email'].forEach(id => {
         document.getElementById(id).value = '';
       });
       document.getElementById('new-organizer-joins').checked = true;
@@ -2511,6 +2562,21 @@
       document.getElementById('create-error').classList.add('hidden');
       state.newDraftParticipants = [];
       navigateTo('create');
+    });
+
+    function openMapsSearch(venueVal) {
+      const q = (venueVal || '').trim();
+      const url = q
+        ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q)
+        : 'https://maps.google.com';
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    document.getElementById('new-check-maps-btn').addEventListener('click', () => {
+      openMapsSearch(document.getElementById('new-event-venue').value);
+    });
+    document.getElementById('edit-check-maps-btn').addEventListener('click', () => {
+      openMapsSearch(document.getElementById('edit-event-venue').value);
     });
 
     document.getElementById('create-back-btn').addEventListener('click', () => {
@@ -2560,6 +2626,7 @@
       const event_date = document.getElementById('new-event-date').value.trim();
       const event_time = document.getElementById('new-event-time').value.trim();
       const venue = document.getElementById('new-event-venue').value.trim();
+      const venue_url = document.getElementById('new-event-venue-url').value.trim();
       const bg_image = state.selectedNewBg === 'custom' ? document.getElementById('new-event-bg-custom').value.trim() : state.selectedNewBg;
 
       if (!name) {
@@ -2592,7 +2659,7 @@
         }
         const event_code = customCodeRaw || generateEventCode();
         const inserted = await restReq('POST', 'ss_events', '', {
-          name, organizer_name, organizer_email, budget, event_date, event_time, venue, bg_image, event_code
+          name, organizer_name, organizer_email, budget, event_date, event_time, venue, venue_url, bg_image, event_code
         }, false, 'return=representation');
         const newEvent = inserted[0];
         await restReq('POST', 'ss_participants', '', rows.map(p => ({ event_id: newEvent.id, name: p.name, email: p.email })));
@@ -2736,6 +2803,7 @@
         document.getElementById('edit-event-date').value = state.selectedEvent.event_date || '';
         document.getElementById('edit-event-time').value = state.selectedEvent.event_time || '';
         document.getElementById('edit-event-venue').value = state.selectedEvent.venue || '';
+        document.getElementById('edit-event-venue-url').value = state.selectedEvent.venue_url || '';
         const curBg = (state.selectedEvent.bg_image || '').trim();
         document.getElementById('edit-event-bg').value = curBg;
         if (!curBg) {
@@ -2791,6 +2859,7 @@
           event_date: document.getElementById('edit-event-date').value.trim(),
           event_time: document.getElementById('edit-event-time').value.trim(),
           venue: document.getElementById('edit-event-venue').value.trim(),
+          venue_url: document.getElementById('edit-event-venue-url').value.trim(),
           bg_image: state.selectedEditBg === 'custom' ? document.getElementById('edit-event-bg').value.trim() : state.selectedEditBg
         };
         await restReq('PATCH', 'ss_events', `id=eq.${encodeURIComponent(state.selectedEvent.id)}`, patch);
