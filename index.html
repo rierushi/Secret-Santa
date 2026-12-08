@@ -1001,6 +1001,25 @@
         </div>
       </div>
 
+      <!-- INLINE M3 SKELETON (shown only on uncached first visit while background fetch runs) -->
+      <div id="portal-skeleton" class="hidden space-y-4">
+        <div class="glass-box p-5 sm:p-6 space-y-3 animate-pulse">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-slate-200/80"></div>
+            <div class="space-y-2 flex-1">
+              <div class="h-3 w-20 rounded-full bg-slate-200/80"></div>
+              <div class="h-5 w-32 rounded-full bg-slate-200/80"></div>
+            </div>
+          </div>
+          <div class="h-12 w-full rounded-2xl bg-slate-200/60"></div>
+        </div>
+        <div class="glass-box p-5 sm:p-6 space-y-3 animate-pulse">
+          <div class="h-4 w-28 rounded-full bg-slate-200/80"></div>
+          <div class="h-14 w-full rounded-2xl bg-slate-200/60"></div>
+          <div class="h-14 w-full rounded-2xl bg-slate-200/60"></div>
+        </div>
+      </div>
+
       <!-- HOST-ONLY INFO CARD -->
       <div id="host-only-card" class="hidden glass-box bg-white rounded-2xl border border-slate-200/80 p-6 text-center space-y-3">
         <p class="text-sm font-bold text-slate-900">You're viewing as the Organizer</p>
@@ -1256,6 +1275,7 @@
 
     const state = {
       loading: true,
+      portalSyncing: false,
       view: 'auth', // 'auth' | 'my-events' | 'profile' | 'create' | 'draw-mode' | 'portal'
       prevViewBeforeProfile: 'my-events',
       sessionUser: null,
@@ -1303,6 +1323,36 @@
       medium: { label: 'Medium', rank: 1, badgeCls: 'bg-amber-100/90 text-amber-800 border border-amber-200/90', activeBtnCls: 'py-1.5 px-2 rounded-full text-xs font-semibold border transition bg-amber-100/90 text-amber-800 border-amber-300 shadow-sm' },
       nice: { label: 'Nice to Have', rank: 2, badgeCls: 'bg-emerald-100/90 text-emerald-800 border border-emerald-200/90', activeBtnCls: 'py-1.5 px-2 rounded-full text-xs font-semibold border transition bg-emerald-100/90 text-emerald-800 border-emerald-300 shadow-sm' }
     };
+
+    const EVENT_CACHE_KEY = 'giftr_event_cache_v1';
+    const eventDetailCache = new Map();
+    const inflightPrefetches = new Map();
+
+    function getCachedEventData(eventId) {
+      if (!eventId) return null;
+      if (eventDetailCache.has(eventId)) return eventDetailCache.get(eventId);
+      try {
+        const raw = localStorage.getItem(EVENT_CACHE_KEY);
+        if (!raw) return null;
+        const all = JSON.parse(raw);
+        if (all && all[eventId]) {
+          eventDetailCache.set(eventId, all[eventId]);
+          return all[eventId];
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function setCachedEventData(eventId, payload) {
+      if (!eventId || !payload) return;
+      eventDetailCache.set(eventId, payload);
+      try {
+        const raw = localStorage.getItem(EVENT_CACHE_KEY);
+        const all = raw ? JSON.parse(raw) : {};
+        all[eventId] = payload;
+        localStorage.setItem(EVENT_CACHE_KEY, JSON.stringify(all));
+      } catch (e) {}
+    }
 
     const THEME_STORAGE_KEY = 'giftr_theme_v1';
     function applyThemeSettings() {
@@ -1641,36 +1691,147 @@
       if (openImmediately) await openEventPortal(ev);
     }
 
+    async function fetchAndCacheEventData(ev) {
+      if (!ev || !state.sessionUser || !state.sessionUser.email) return null;
+      if (inflightPrefetches.has(ev.id)) return inflightPrefetches.get(ev.id);
+
+      const job = (async () => {
+        const email = state.sessionUser.email.trim().toLowerCase();
+        const participants = await restGet('ss_participants', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&order=name.asc`) || [];
+        const currentParticipant = participants.find(p => (p.email || '').trim().toLowerCase() === email) || null;
+
+        let myWishes = [];
+        let allWishlists = [];
+        let participantAvatars = {};
+        let gifteeId = null;
+        let matchRevealed = true;
+        let gifteeWishes = [];
+        let gifteeNeedsReminder = false;
+        let gifteeProfile = null;
+        let pollOptions = [];
+        let pollVotes = [];
+
+        if (currentParticipant) {
+          const pIds = participants.map(p => p.id);
+          const inList = pIds.map(id => encodeURIComponent(id)).join(',');
+          const emails = participants.map(p => (p.email || '').trim().toLowerCase()).filter(Boolean);
+
+          const [myWRes, matchRes, allWRes, profRes, pollOptsRes] = await Promise.all([
+            restGet('ss_wishlists', `select=*&participant_id=eq.${encodeURIComponent(currentParticipant.id)}&order=created_at.asc`),
+            restGet('ss_matches', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&or=(giver_email.eq.${encodeURIComponent(email)},giver_id.eq.${encodeURIComponent(currentParticipant.id)})&limit=1`, true),
+            pIds.length > 0 ? restGet('ss_wishlists', `select=*&participant_id=in.(${inList})&order=created_at.asc`) : Promise.resolve([]),
+            emails.length > 0 ? restGet('ss_profiles', `select=email,avatar_url&email=in.(${emails.map(e => encodeURIComponent(e)).join(',')})`).catch(() => []) : Promise.resolve([]),
+            restGet('ss_poll_options', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&order=created_at.asc`).catch(() => [])
+          ]);
+
+          myWishes = myWRes || [];
+          allWishlists = allWRes || [];
+          (profRes || []).forEach(pr => {
+            if (pr.email && pr.avatar_url) participantAvatars[pr.email.toLowerCase()] = pr.avatar_url;
+          });
+          gifteeId = matchRes && matchRes.length > 0 ? matchRes[0].giftee_id : null;
+          matchRevealed = matchRes && matchRes.length > 0 ? (matchRes[0].revealed !== false) : true;
+          pollOptions = pollOptsRes || [];
+
+          const followUps = [];
+          if (gifteeId) {
+            followUps.push(
+              Promise.all([
+                restGet('ss_wishlists', `select=*&participant_id=eq.${encodeURIComponent(gifteeId)}&order=created_at.asc`),
+                restGet('ss_participants', `select=needs_reminder,email&id=eq.${encodeURIComponent(gifteeId)}&limit=1`)
+              ]).then(async ([gWishes, gRows]) => {
+                gifteeWishes = gWishes || [];
+                gifteeNeedsReminder = gRows && gRows.length > 0 ? Boolean(gRows[0].needs_reminder) : false;
+                const gEmail = gRows && gRows.length > 0 && gRows[0].email ? gRows[0].email.trim().toLowerCase() : null;
+                if (gEmail) {
+                  const prRows = await restGet('ss_profiles', `select=avatar_url,gender,allergies,fav_color,clothing_size,other_notes&email=ilike.${encodeURIComponent(gEmail)}&limit=1`).catch(() => []);
+                  gifteeProfile = prRows && prRows.length > 0 ? prRows[0] : null;
+                }
+              })
+            );
+          }
+          if (pollOptions.length > 0) {
+            const optIds = pollOptions.map(o => encodeURIComponent(o.id)).join(',');
+            followUps.push(
+              restGet('ss_poll_votes', `select=*&option_id=in.(${optIds})`).catch(() => []).then(v => { pollVotes = v || []; })
+            );
+          }
+          if (followUps.length > 0) await Promise.all(followUps);
+        }
+
+        const payload = {
+          participants, currentParticipant, myWishes, allWishlists, participantAvatars,
+          gifteeId, matchRevealed, gifteeWishes, gifteeNeedsReminder, gifteeProfile,
+          pollOptions, pollVotes
+        };
+        setCachedEventData(ev.id, payload);
+        return payload;
+      })();
+
+      inflightPrefetches.set(ev.id, job);
+      try {
+        return await job;
+      } finally {
+        inflightPrefetches.delete(ev.id);
+      }
+    }
+
+    function applyEventPayloadToState(payload) {
+      if (!payload) return;
+      state.participants = payload.participants || [];
+      state.currentParticipant = payload.currentParticipant || null;
+      state.myWishes = payload.myWishes || [];
+      state.allWishlists = payload.allWishlists || [];
+      state.participantAvatars = payload.participantAvatars || {};
+      state.gifteeId = payload.gifteeId || null;
+      state.matchRevealed = payload.matchRevealed !== undefined ? payload.matchRevealed : true;
+      state.gifteeWishes = payload.gifteeWishes || [];
+      state.gifteeNeedsReminder = Boolean(payload.gifteeNeedsReminder);
+      state.gifteeProfile = payload.gifteeProfile || null;
+      state.pollOptions = payload.pollOptions || [];
+      state.pollVotes = payload.pollVotes || [];
+    }
+
+    function prefetchEventPortal(ev) {
+      if (!ev || !state.sessionUser) return;
+      fetchAndCacheEventData(ev).catch(() => {});
+    }
+
     async function openEventPortal(ev) {
       state.selectedEvent = ev;
-      state.loading = true;
-      render();
-      try {
-        const email = state.sessionUser.email.trim().toLowerCase();
-        state.participants = await restGet('ss_participants', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&order=name.asc`) || [];
-        state.currentParticipant = state.participants.find(p => (p.email || '').trim().toLowerCase() === email) || null;
+      const cached = getCachedEventData(ev.id);
+      if (cached) {
+        applyEventPayloadToState(cached);
+        state.portalSyncing = false;
+      } else {
+        state.participants = [];
+        state.currentParticipant = null;
+        state.myWishes = [];
+        state.allWishlists = [];
+        state.gifteeId = null;
+        state.gifteeWishes = [];
+        state.pollOptions = [];
+        state.pollVotes = [];
+        state.portalSyncing = true;
+      }
 
-        if (state.currentParticipant) {
-          const [myWishes, matchRows, allWishes] = await Promise.all([
-            restGet('ss_wishlists', `select=*&participant_id=eq.${encodeURIComponent(state.currentParticipant.id)}&order=created_at.asc`),
-            restGet('ss_matches', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&or=(giver_email.eq.${encodeURIComponent(email)},giver_id.eq.${encodeURIComponent(state.currentParticipant.id)})&limit=1`, true),
-            loadAllWishlists(state.participants),
-            loadEventPolls(ev.id)
-          ]);
-          state.myWishes = myWishes || [];
-          state.allWishlists = allWishes || [];
-          state.gifteeId = matchRows && matchRows.length > 0 ? matchRows[0].giftee_id : null;
-          state.matchRevealed = matchRows && matchRows.length > 0 ? (matchRows[0].revealed !== false) : true;
-          if (state.gifteeId) await loadGifteeWishlist();
-          else state.gifteeWishes = [];
+      // Instant 0ms optimistic render!
+      navigateTo('portal');
+
+      // Silently revalidate in the background
+      try {
+        const fresh = await fetchAndCacheEventData(ev);
+        if (state.selectedEvent && state.selectedEvent.id === ev.id && fresh) {
+          applyEventPayloadToState(fresh);
+          state.portalSyncing = false;
+          if (state.view === 'portal') render();
         }
-        navigateTo('portal');
-        return;
       } catch (err) {
-        showToast('Could not open event: ' + (err.message || 'Try again'));
-      } finally {
-        state.loading = false;
-        render();
+        if (state.selectedEvent && state.selectedEvent.id === ev.id) {
+          state.portalSyncing = false;
+          if (!cached) showToast('Could not load details: ' + (err.message || 'Try again'));
+          if (state.view === 'portal') render();
+        }
       }
     }
 
@@ -1878,6 +2039,7 @@
           badge.textContent = 'Completed';
           btn.appendChild(badge);
         }
+        btn.addEventListener('pointerdown', () => prefetchEventPortal(ev), { passive: true });
         btn.addEventListener('click', () => openEventPortal(ev));
         li.appendChild(btn);
         return li;
@@ -1950,7 +2112,21 @@
         });
       }
 
+      const skeletonEl = document.getElementById('portal-skeleton');
       const hostCard = document.getElementById('host-only-card');
+      if (state.portalSyncing && state.participants.length === 0) {
+        skeletonEl.classList.remove('hidden');
+        hostCard.classList.add('hidden');
+        document.getElementById('spin-reveal-card').classList.add('hidden');
+        document.getElementById('pick-giftee-card').classList.add('hidden');
+        document.getElementById('portal-menu-wrap').classList.add('hidden');
+        document.getElementById('reminder-banner').classList.add('hidden');
+        document.getElementById('group-polls-card').classList.add('hidden');
+        document.getElementById('event-completed-banner').classList.add('hidden');
+        return;
+      }
+      skeletonEl.classList.add('hidden');
+
       if (!user) {
         hostCard.classList.remove('hidden');
         document.getElementById('host-only-code').textContent = (ev && ev.event_code) ? ev.event_code : '';
@@ -3472,6 +3648,9 @@
         const ev = state.myEvents.find(x => x.id === e.state.eventId);
         if (ev) {
           state.selectedEvent = ev;
+          const cached = getCachedEventData(ev.id);
+          if (cached) applyEventPayloadToState(cached);
+          state.portalSyncing = false;
           state.view = 'portal';
           render();
           return;
