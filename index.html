@@ -664,7 +664,7 @@
     <!-- ========================================================= -->
     <!-- VIEW 3: CREATE EVENT (CLEAN WHITE)                        -->
     <!-- ========================================================= -->
-    <section id="create-view" class="hidden space-y-6">
+    <section id="create-view" class="hidden space-y-4">
       <div class="flex items-center justify-between">
         <button id="create-back-btn" type="button" class="px-3 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1">
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
@@ -673,41 +673,13 @@
         <span class="text-xs font-semibold text-emerald-700">New Event Setup</span>
       </div>
 
-      <div class="space-y-4">
-        <h2 class="text-base font-bold text-slate-900">1. Event Details</h2>
+      <!-- CARD 1: EVENT DETAILS & THEME -->
+      <div class="glass-box bg-white rounded-2xl border border-slate-200/80 p-5 space-y-4">
+        <h2 class="text-base font-bold text-slate-900">1. Event Details &amp; Theme</h2>
         <div>
           <label for="new-event-name" class="block text-sm font-medium text-slate-700 mb-1">Event Name</label>
           <input id="new-event-name" type="text" placeholder="e.g., Barkada Holiday Exchange" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="new-organizer-name" class="block text-sm font-medium text-slate-700 mb-1">Your Name (Organizer)</label>
-            <input id="new-organizer-name" type="text" placeholder="e.g., Alex" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-          </div>
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label for="new-gift-budget" class="text-sm font-medium text-slate-700">Gift Budget <span class="text-slate-400 font-normal">(opt.)</span></label>
-              <button id="toggle-poll-budget-btn" type="button" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full glass-pill text-emerald-700">Turn into Poll</button>
-            </div>
-            <input id="new-gift-budget" type="text" placeholder="e.g., ₱500" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-            <div id="poll-setup-budget" class="hidden mt-2 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div id="poll-fields-budget" class="space-y-1.5">
-                <input type="text" placeholder="Option 1 (e.g., ₱300)" class="poll-opt-input-budget w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
-                <input type="text" placeholder="Option 2 (e.g., ₱500)" class="poll-opt-input-budget w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
-              </div>
-              <button id="add-poll-field-budget" type="button" class="text-[11px] font-semibold px-3 py-1 rounded-full glass-pill text-emerald-700">+ Add more option</button>
-            </div>
-          </div>
-        </div>
-
-        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
-          <input id="new-organizer-joins" type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600" />
-          <div class="text-sm">
-            <span class="font-medium text-slate-900 block">I'm joining this gift exchange too</span>
-            <span class="text-xs text-slate-500">Uncheck if you're only organizing and won't draw or receive a gift.</span>
-          </div>
-        </label>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -718,34 +690,9 @@
             <label for="new-event-time" class="block text-sm font-medium text-slate-700 mb-1">Time <span class="text-slate-400 font-normal">(optional)</span></label>
             <input id="new-event-time" type="time" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm" />
           </div>
-          <div class="sm:col-span-2 space-y-2">
-            <div class="flex items-center justify-between">
-              <label for="new-event-venue" class="block text-sm font-medium text-slate-700">Venue <span class="text-slate-400 font-normal">(optional)</span></label>
-              <button id="toggle-poll-venue-btn" type="button" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full glass-pill text-emerald-700">Turn into Poll</button>
-            </div>
-            <div id="poll-setup-venue" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div id="poll-fields-venue" class="space-y-1.5">
-                <input type="text" placeholder="Option 1 (e.g., SM City Cebu)" class="poll-opt-input-venue w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
-                <input type="text" placeholder="Option 2 (e.g., Samgyup 31)" class="poll-opt-input-venue w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
-              </div>
-              <button id="add-poll-field-venue" type="button" class="text-[11px] font-semibold px-3 py-1 rounded-full glass-pill text-emerald-700">+ Add more option</button>
-            </div>
-            <div class="flex gap-2 items-center">
-              <input id="new-event-venue" type="text" placeholder="e.g., SM City Cebu" class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-              <button id="new-check-maps-btn" type="button" class="px-3 py-2.5 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1 shrink-0">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-700"></i>
-                <span><span class="hidden sm:inline">Pin on </span>Maps</span>
-              </button>
-            </div>
-            <input id="new-event-venue-url" type="url" placeholder="Optional exact Google Maps link (auto-links from venue name if blank)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs" />
-          </div>
-          <div>
-            <label for="new-event-code" class="block text-sm font-medium text-slate-700 mb-1">Custom Event Code <span class="text-slate-400 font-normal">(optional)</span></label>
-            <input id="new-event-code" type="text" maxlength="16" placeholder="Leave blank to auto-generate" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono uppercase" />
-          </div>
         </div>
 
-        <div class="space-y-2.5">
+        <div class="space-y-2.5 pt-1">
           <div class="flex items-center justify-between gap-2">
             <span class="block text-sm font-medium text-slate-700">Event Theme <span class="text-slate-400 font-normal">(optional)</span></span>
             <div class="inline-flex rounded-full glass-pill overflow-hidden">
@@ -792,25 +739,139 @@
         </div>
       </div>
 
-      <div class="space-y-3 pt-4 border-t border-slate-100">
+      <!-- CARD 2: BUDGET, VENUE & GROUP POLLS -->
+      <div class="glass-box bg-white rounded-2xl border border-slate-200/80 p-5 space-y-4">
+        <h2 class="text-base font-bold text-slate-900">2. Budget, Venue &amp; Polls</h2>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="new-gift-budget" class="text-sm font-medium text-slate-700">Gift Budget <span class="text-slate-400 font-normal">(optional)</span></label>
+            <button id="toggle-poll-budget-btn" type="button" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full glass-pill text-emerald-700">Turn into Poll</button>
+          </div>
+          <input id="new-gift-budget" type="text" placeholder="e.g., ₱500" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <div id="poll-setup-budget" class="hidden mt-2 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div id="poll-fields-budget" class="space-y-1.5">
+              <input type="text" placeholder="Option 1 (e.g., ₱300)" class="poll-opt-input-budget w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+              <input type="text" placeholder="Option 2 (e.g., ₱500)" class="poll-opt-input-budget w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+            </div>
+            <button id="add-poll-field-budget" type="button" class="text-[11px] font-semibold px-3 py-1 rounded-full glass-pill text-emerald-700">+ Add more option</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="new-event-venue" class="block text-sm font-medium text-slate-700">Venue <span class="text-slate-400 font-normal">(optional)</span></label>
+            <button id="toggle-poll-venue-btn" type="button" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full glass-pill text-emerald-700">Turn into Poll</button>
+          </div>
+          <div id="poll-setup-venue" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div id="poll-fields-venue" class="space-y-1.5">
+              <input type="text" placeholder="Option 1 (e.g., SM City Cebu)" class="poll-opt-input-venue w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+              <input type="text" placeholder="Option 2 (e.g., Samgyup 31)" class="poll-opt-input-venue w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+            </div>
+            <button id="add-poll-field-venue" type="button" class="text-[11px] font-semibold px-3 py-1 rounded-full glass-pill text-emerald-700">+ Add more option</button>
+          </div>
+          <div class="flex gap-2 items-center">
+            <input id="new-event-venue" type="text" placeholder="e.g., SM City Cebu" class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            <button id="new-check-maps-btn" type="button" class="px-3 py-2.5 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1 shrink-0">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-700"></i>
+              <span><span class="hidden sm:inline">Pin on </span>Maps</span>
+            </button>
+          </div>
+          <input id="new-event-venue-url" type="url" placeholder="Optional exact Google Maps link (auto-links from venue name if blank)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs" />
+        </div>
+
+        <div>
+          <label for="new-event-code" class="block text-sm font-medium text-slate-700 mb-1">Custom Event Code <span class="text-slate-400 font-normal">(optional)</span></label>
+          <input id="new-event-code" type="text" maxlength="16" placeholder="Leave blank to auto-generate" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono uppercase" />
+        </div>
+      </div>
+
+      <!-- CARD 3: PARTICIPANTS, DRAW RULES & EXCLUSIONS -->
+      <div class="glass-box bg-white rounded-2xl border border-slate-200/80 p-5 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold text-slate-900">2. Participants</h2>
+          <h2 class="text-base font-bold text-slate-900">3. People &amp; Draw Rules</h2>
           <span id="new-participant-count" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">0 people</span>
         </div>
-        <p class="text-xs text-slate-500">List names (emails are optional—friends can join with the Event Code later!).</p>
 
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input id="new-p-name" type="text" placeholder="Name (required)" class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-          <input id="new-p-email" type="email" placeholder="Email (optional)" class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-          <button id="new-add-p-btn" type="button" class="sm:col-span-2 py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-sm font-medium">Add</button>
+        <div>
+          <label for="new-organizer-name" class="block text-sm font-medium text-slate-700 mb-1">Your Name (Organizer)</label>
+          <input id="new-organizer-name" type="text" placeholder="e.g., Alex" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
+          <input id="new-organizer-joins" type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600" />
+          <div class="text-sm">
+            <span class="font-medium text-slate-900 block">I'm joining this gift exchange too</span>
+            <span class="text-xs text-slate-500">Uncheck if you're only organizing and won't draw or receive a gift.</span>
+          </div>
+        </label>
+
+        <div class="space-y-2">
+          <p class="text-xs text-slate-500">List participants (emails are optional—friends can join with the Event Code later).</p>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="new-p-name" type="text" placeholder="Name (required)" class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            <input id="new-p-email" type="email" placeholder="Email (optional)" class="sm:col-span-5 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            <button id="new-add-p-btn" type="button" class="sm:col-span-2 py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-sm font-medium">Add</button>
+          </div>
+          <ul id="new-participant-list" class="space-y-2"></ul>
+        </div>
+
+        <!-- Draw Mode Selector -->
+        <div class="space-y-2 pt-3 border-t border-slate-200/70">
+          <span class="block text-sm font-medium text-slate-700">Draw Mode</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="new-draw-mode-manual" type="button" class="text-left p-3 rounded-2xl m3-selected-card transition flex items-start gap-2.5">
+              <i data-lucide="user-check" class="w-4 h-4 text-emerald-700 shrink-0 mt-0.5"></i>
+              <div>
+                <p class="text-xs font-bold text-slate-900">Already drew names</p>
+                <p class="text-[11px] text-slate-500">Drew in person (e.g. out of a bowl)—each friend picks their match.</p>
+              </div>
+            </button>
+            <button id="new-draw-mode-auto" type="button" class="text-left p-3 rounded-2xl border border-slate-200 bg-white transition flex items-start gap-2.5">
+              <i data-lucide="sparkles" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
+              <div>
+                <p class="text-xs font-bold text-slate-900">Draw in the app</p>
+                <p class="text-[11px] text-slate-500">Secretly shuffles names with Spin to Reveal. Names are locked.</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Enable Exclusions (Exceptions) — only shown when "Draw in the app" is selected -->
+        <div id="new-exclusions-section" class="hidden space-y-2.5 pt-3 border-t border-slate-200/70">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-medium text-slate-700">Exceptions / Exclusions</span>
+                <button id="new-excl-help-btn" type="button" class="w-4 h-4 rounded-full bg-slate-200/80 text-slate-600 hover:text-emerald-700 text-[10px] font-bold flex items-center justify-center" aria-label="Exclusion rules help">?</button>
+              </div>
+              <span class="text-[11px] text-slate-500">Prevent specific people from drawing each other.</span>
+            </div>
+            <button id="new-exclusions-toggle" type="button" class="px-3 py-1 rounded-full glass-pill text-xs font-semibold text-slate-700">Off</button>
+          </div>
+          <div id="new-excl-help-box" class="hidden p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-[11px] text-slate-700 space-y-1">
+            <p><strong>↔ Mutual:</strong> Neither person can draw the other (e.g. couples or siblings).</p>
+            <p><strong>→ One-way:</strong> Only the first person can't draw the second (e.g. A gifted B last year).</p>
+            <p class="text-slate-500">Rule: Needs at least 3 participants, and everyone must keep at least 1 valid person to draw.</p>
+          </div>
+          <div id="new-exclusions-panel" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+              <select id="new-excl-a" class="sm:col-span-4 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs"></select>
+              <button id="new-excl-dir-btn" type="button" class="sm:col-span-2 py-2 px-2 rounded-lg glass-pill text-xs font-bold text-emerald-700 text-center" title="Toggle Mutual vs One-way">↔ Mutual</button>
+              <select id="new-excl-b" class="sm:col-span-4 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs"></select>
+              <button id="new-add-excl-btn" type="button" class="sm:col-span-2 py-2 px-2.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Add</button>
+            </div>
+            <p id="new-excl-error" class="hidden text-[11px] text-rose-600 font-medium"></p>
+            <p class="text-[11px] text-slate-500">Friends joining later via Event Code? You can also add or edit exclusions in <strong>Manage Event</strong> before drawing.</p>
+            <ul id="new-exclusions-list" class="space-y-1.5"></ul>
+          </div>
         </div>
 
         <p id="create-error" class="hidden text-xs text-rose-600 font-medium"></p>
-        <ul id="new-participant-list" class="space-y-2"></ul>
       </div>
 
-      <button id="create-submit-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
-        <span>Next: Choose Draw Mode</span>
+      <button id="create-submit-btn" type="button" class="w-full py-3.5 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+        <span>Create Event</span>
         <i data-lucide="arrow-right" class="w-4 h-4"></i>
       </button>
     </section>
@@ -962,13 +1023,38 @@
         </div>
 
         <div class="space-y-2 pt-3 border-t border-slate-200/70">
-          <p class="text-xs font-semibold text-slate-700">Participants</p>
+          <p class="text-xs font-semibold text-slate-700">Participants <span class="font-normal text-slate-500">(tap a name to view profile &amp; email)</span></p>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <input id="edit-p-name" type="text" placeholder="Name" class="sm:col-span-5 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
             <input id="edit-p-email" type="email" placeholder="Email (optional)" class="sm:col-span-5 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
             <button id="edit-add-p-btn" type="button" class="sm:col-span-2 py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Add</button>
           </div>
           <ul id="edit-participant-list" class="space-y-1.5"></ul>
+        </div>
+
+        <div id="manage-exclusions-section" class="space-y-2 pt-3 border-t border-slate-200/70">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <p class="text-xs font-semibold text-slate-700">Exceptions / Exclusions</p>
+              <button id="edit-excl-help-btn" type="button" class="w-4 h-4 rounded-full bg-slate-200/80 text-slate-600 hover:text-emerald-700 text-[10px] font-bold flex items-center justify-center" aria-label="Exclusion rules help">?</button>
+            </div>
+            <button id="edit-reroll-now-btn" type="button" class="px-3 py-1 rounded-full glass-pill text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
+              <i data-lucide="shuffle" class="w-3 h-3"></i>
+              <span>Draw / Reroll Now</span>
+            </button>
+          </div>
+          <div id="edit-excl-help-box" class="hidden p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-[11px] text-slate-700 space-y-1">
+            <p><strong>↔ Mutual:</strong> Neither person can draw the other. <strong>→ One-way:</strong> Only the first person can't draw the second.</p>
+            <p class="text-slate-500">Needs at least 3 participants, and everyone must keep at least 1 valid match.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <select id="edit-excl-a" class="sm:col-span-4 rounded-lg border border-slate-300 bg-white/90 px-2.5 py-1.5 text-xs"></select>
+            <button id="edit-excl-dir-btn" type="button" class="sm:col-span-2 py-1.5 px-2 rounded-lg glass-pill text-xs font-bold text-emerald-700 text-center">↔ Mutual</button>
+            <select id="edit-excl-b" class="sm:col-span-4 rounded-lg border border-slate-300 bg-white/90 px-2.5 py-1.5 text-xs"></select>
+            <button id="edit-add-excl-btn" type="button" class="sm:col-span-2 py-1.5 px-2.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Add</button>
+          </div>
+          <p id="edit-excl-error" class="hidden text-[11px] text-rose-600 font-medium"></p>
+          <ul id="edit-exclusions-list" class="space-y-1.5"></ul>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
@@ -1025,6 +1111,10 @@
         <p class="text-sm font-bold text-slate-900">You're viewing as the Organizer</p>
         <p class="text-xs text-slate-500">Share this Event Code with your friends so they can join and claim their name:</p>
         <p id="host-only-code" class="inline-block px-4 py-2 rounded-xl glass-subbox bg-slate-50 font-mono text-lg font-bold tracking-widest text-emerald-700"></p>
+        <div id="host-participants-wrap" class="pt-3 border-t border-slate-200/70 text-left space-y-2">
+          <p class="text-xs font-semibold text-slate-700">Participants (tap to view profile &amp; email)</p>
+          <div id="host-participants-list" class="flex flex-wrap gap-2"></div>
+        </div>
       </div>
 
       <!-- Completed Event Badge -->
@@ -1135,6 +1225,7 @@
                   <button id="change-giftee-btn" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800 underline">
                     Change
                   </button>
+                  <span id="auto-locked-badge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full glass-pill text-slate-500">Locked (App Draw)</span>
                 </div>
               </div>
               <ul id="giftee-wishlist-items" class="space-y-2.5"></ul>
@@ -1236,6 +1327,48 @@
     </div>
   </div>
 
+  <!-- CONDITIONAL REMOVE PARTICIPANT / REROLL MODAL -->
+  <div id="remove-participant-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-box w-full max-w-sm p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start gap-3">
+        <div class="p-2.5 rounded-2xl bg-rose-100 text-rose-600 shrink-0">
+          <i data-lucide="user-minus" class="w-5 h-5"></i>
+        </div>
+        <div class="space-y-1">
+          <h3 id="rm-modal-title" class="text-base font-bold text-slate-900">Remove Participant?</h3>
+          <p id="rm-modal-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button id="rm-modal-cancel-btn" type="button" class="flex-1 py-2.5 px-4 rounded-full glass-pill text-xs font-semibold text-slate-700">Cancel</button>
+        <button id="rm-modal-confirm-btn" type="button" class="flex-1 py-2.5 px-4 rounded-full bg-rose-600 text-white text-xs font-semibold shadow-sm">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARTICIPANT PROFILE MODAL -->
+  <div id="participant-profile-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-box w-full max-w-sm p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="pp-modal-avatar" class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 font-bold text-base flex items-center justify-center bg-cover bg-center border border-emerald-200 shrink-0"></div>
+          <div class="min-w-0">
+            <h3 id="pp-modal-name" class="text-base font-bold text-slate-900 truncate"></h3>
+            <p id="pp-modal-username" class="text-xs text-slate-500 truncate"></p>
+          </div>
+        </div>
+        <button id="pp-modal-close-btn" type="button" class="p-1.5 rounded-full glass-pill text-slate-500 hover:text-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="pp-modal-email-row" class="hidden px-3 py-2 rounded-xl glass-subbox bg-slate-50 border border-slate-200/70 text-xs flex items-center gap-2">
+        <i data-lucide="mail" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>
+        <span id="pp-modal-email" class="text-slate-700 font-medium break-all"></span>
+      </div>
+      <div id="pp-modal-body" class="space-y-2 text-xs text-slate-700"></div>
+    </div>
+  </div>
+
   <!-- M3 EXPRESSIVE INTERACTIVE TUTORIAL MODAL -->
   <div id="tutorial-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-box w-full max-w-md p-6 sm:p-7 space-y-5 shadow-2xl">
@@ -1301,6 +1434,14 @@
       myWishes: [],
       allWishlists: [],
       participantAvatars: {},
+      participantProfiles: {},
+      newDrawMode: 'manual',
+      newExclusionsEnabled: false,
+      newExclusions: [],
+      newExclDir: 'mutual',
+      editExclusions: [],
+      editExclDir: 'mutual',
+      pendingRemoveParticipant: null,
       activePortalTab: 'my-wishlist',
       hideGifteeName: false,
       editingWishId: null,
@@ -1703,6 +1844,7 @@
         let myWishes = [];
         let allWishlists = [];
         let participantAvatars = {};
+        let participantProfiles = {};
         let gifteeId = null;
         let matchRevealed = true;
         let gifteeWishes = [];
@@ -1711,23 +1853,31 @@
         let pollOptions = [];
         let pollVotes = [];
 
+        const emails = participants.map(p => (p.email || '').trim().toLowerCase()).filter(Boolean);
+        const profAllPromise = emails.length > 0
+          ? restGet('ss_profiles', `select=email,username,avatar_url,gender,allergies,fav_color,clothing_size,other_notes&email=in.(${emails.map(e => encodeURIComponent(e)).join(',')})`).catch(() => [])
+          : Promise.resolve([]);
+
         if (currentParticipant) {
           const pIds = participants.map(p => p.id);
           const inList = pIds.map(id => encodeURIComponent(id)).join(',');
-          const emails = participants.map(p => (p.email || '').trim().toLowerCase()).filter(Boolean);
 
           const [myWRes, matchRes, allWRes, profRes, pollOptsRes] = await Promise.all([
             restGet('ss_wishlists', `select=*&participant_id=eq.${encodeURIComponent(currentParticipant.id)}&order=created_at.asc`),
             restGet('ss_matches', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&or=(giver_email.eq.${encodeURIComponent(email)},giver_id.eq.${encodeURIComponent(currentParticipant.id)})&limit=1`, true),
             pIds.length > 0 ? restGet('ss_wishlists', `select=*&participant_id=in.(${inList})&order=created_at.asc`) : Promise.resolve([]),
-            emails.length > 0 ? restGet('ss_profiles', `select=email,avatar_url&email=in.(${emails.map(e => encodeURIComponent(e)).join(',')})`).catch(() => []) : Promise.resolve([]),
+            profAllPromise,
             restGet('ss_poll_options', `select=*&event_id=eq.${encodeURIComponent(ev.id)}&order=created_at.asc`).catch(() => [])
           ]);
 
           myWishes = myWRes || [];
           allWishlists = allWRes || [];
           (profRes || []).forEach(pr => {
-            if (pr.email && pr.avatar_url) participantAvatars[pr.email.toLowerCase()] = pr.avatar_url;
+            if (pr.email) {
+              const em = pr.email.toLowerCase();
+              participantProfiles[em] = pr;
+              if (pr.avatar_url) participantAvatars[em] = pr.avatar_url;
+            }
           });
           gifteeId = matchRes && matchRes.length > 0 ? matchRes[0].giftee_id : null;
           matchRevealed = matchRes && matchRes.length > 0 ? (matchRes[0].revealed !== false) : true;
@@ -1757,10 +1907,19 @@
             );
           }
           if (followUps.length > 0) await Promise.all(followUps);
+        } else {
+          const profRes = await profAllPromise;
+          (profRes || []).forEach(pr => {
+            if (pr.email) {
+              const em = pr.email.toLowerCase();
+              participantProfiles[em] = pr;
+              if (pr.avatar_url) participantAvatars[em] = pr.avatar_url;
+            }
+          });
         }
 
         const payload = {
-          participants, currentParticipant, myWishes, allWishlists, participantAvatars,
+          participants, currentParticipant, myWishes, allWishlists, participantAvatars, participantProfiles,
           gifteeId, matchRevealed, gifteeWishes, gifteeNeedsReminder, gifteeProfile,
           pollOptions, pollVotes
         };
@@ -1783,6 +1942,7 @@
       state.myWishes = payload.myWishes || [];
       state.allWishlists = payload.allWishlists || [];
       state.participantAvatars = payload.participantAvatars || {};
+      state.participantProfiles = payload.participantProfiles || {};
       state.gifteeId = payload.gifteeId || null;
       state.matchRevealed = payload.matchRevealed !== undefined ? payload.matchRevealed : true;
       state.gifteeWishes = payload.gifteeWishes || [];
@@ -1878,14 +2038,17 @@
       const [data, profiles] = await Promise.all([
         restGet('ss_wishlists', `select=*&participant_id=in.(${inList})&order=created_at.asc`),
         emails.length > 0
-          ? restGet('ss_profiles', `select=email,avatar_url&email=in.(${emails.map(e => encodeURIComponent(e)).join(',')})`).catch(() => [])
+          ? restGet('ss_profiles', `select=email,username,avatar_url,gender,allergies,fav_color,clothing_size,other_notes&email=in.(${emails.map(e => encodeURIComponent(e)).join(',')})`).catch(() => [])
           : Promise.resolve([])
       ]);
 
       state.participantAvatars = {};
+      state.participantProfiles = {};
       (profiles || []).forEach(pr => {
-        if (pr.email && pr.avatar_url) {
-          state.participantAvatars[pr.email.toLowerCase()] = pr.avatar_url;
+        if (pr.email) {
+          const em = pr.email.toLowerCase();
+          state.participantProfiles[em] = pr;
+          if (pr.avatar_url) state.participantAvatars[em] = pr.avatar_url;
         }
       });
 
@@ -2049,6 +2212,112 @@
       archivedEvents.forEach(ev => archUl.appendChild(buildEventItem(ev, true)));
     }
 
+    function getCreateParticipantNames() {
+      const names = state.newDraftParticipants.map(p => p.name);
+      const orgJoins = document.getElementById('new-organizer-joins').checked;
+      const orgName = document.getElementById('new-organizer-name').value.trim()
+        || state.myUsername
+        || (state.sessionUser && state.sessionUser.email ? state.sessionUser.email.split('@')[0] : '');
+      if (orgJoins && orgName && !names.some(n => n.toLowerCase() === orgName.toLowerCase())) {
+        names.unshift(orgName);
+      }
+      return names;
+    }
+
+    function checkExclusionsReason(names, exclusions) {
+      const n = names.length;
+      if (n < 3) {
+        return { ok: false, reason: 'Add at least 3 participants first so everyone has someone valid to draw.' };
+      }
+      const idxMap = new Map();
+      names.forEach((nm, i) => idxMap.set(nm.trim().toLowerCase(), i));
+      const blocked = Array.from({ length: n }, () => new Set());
+      for (let i = 0; i < n; i++) blocked[i].add(i);
+      (exclusions || []).forEach(ex => {
+        const ia = idxMap.get((ex.a || '').trim().toLowerCase());
+        const ib = idxMap.get((ex.b || '').trim().toLowerCase());
+        if (ia === undefined || ib === undefined) return;
+        blocked[ia].add(ib);
+        if (ex.type !== 'oneway') blocked[ib].add(ia);
+      });
+      const allowed = Array.from({ length: n }, (_, i) => {
+        const arr = [];
+        for (let j = 0; j < n; j++) if (!blocked[i].has(j)) arr.push(j);
+        return arr;
+      });
+      const stuckIdx = allowed.findIndex(a => a.length === 0);
+      if (stuckIdx !== -1) {
+        return { ok: false, reason: `${names[stuckIdx]} has no one left to draw. Remove a rule for them or add another participant.` };
+      }
+      const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => allowed[a].length - allowed[b].length);
+      const used = new Array(n).fill(false);
+      function dfs(step) {
+        if (step === n) return true;
+        const giver = order[step];
+        for (const giftee of allowed[giver]) {
+          if (!used[giftee]) {
+            used[giftee] = true;
+            if (dfs(step + 1)) return true;
+            used[giftee] = false;
+          }
+        }
+        return false;
+      }
+      if (!dfs(0)) {
+        return { ok: false, reason: 'These rules create a dead-end loop where someone gets stuck. Remove one rule or add another participant.' };
+      }
+      return { ok: true, reason: '' };
+    }
+
+    function validateExclusionsPossible(names, exclusions) {
+      return checkExclusionsReason(names, exclusions).ok;
+    }
+
+    function populateExclDropdowns(selA, selB, names) {
+      const prevA = selA.value;
+      const prevB = selB.value;
+      selA.innerHTML = '';
+      selB.innerHTML = '';
+      if (names.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Add participants first';
+        selA.appendChild(opt);
+        selB.appendChild(opt.cloneNode(true));
+        return;
+      }
+      names.forEach(nm => {
+        const o1 = document.createElement('option');
+        o1.value = nm; o1.textContent = nm;
+        selA.appendChild(o1);
+        const o2 = document.createElement('option');
+        o2.value = nm; o2.textContent = nm;
+        selB.appendChild(o2);
+      });
+      if (prevA && names.includes(prevA)) selA.value = prevA;
+      if (prevB && names.includes(prevB)) selB.value = prevB;
+      else if (names.length > 1) selB.value = names[1];
+    }
+
+    function renderExclusionsList(ul, exclusions, onRemove) {
+      ul.innerHTML = '';
+      exclusions.forEach((ex, idx) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs';
+        const txt = document.createElement('span');
+        txt.className = 'font-medium text-slate-700 truncate';
+        txt.textContent = ex.type === 'oneway' ? `${ex.a} →✕ ${ex.b} (One-way)` : `${ex.a} ↔✕ ${ex.b} (Mutual)`;
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'text-rose-500 hover:text-rose-700 p-0.5 ml-2 shrink-0';
+        rm.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
+        rm.addEventListener('click', () => onRemove(idx));
+        li.appendChild(txt);
+        li.appendChild(rm);
+        ul.appendChild(li);
+      });
+    }
+
     function renderCreateForm() {
       const list = state.newDraftParticipants;
       document.getElementById('new-participant-count').textContent = `${list.length} ${list.length === 1 ? 'person' : 'people'}`;
@@ -2065,12 +2334,43 @@
         rm.className = 'text-rose-500 hover:text-rose-700 p-1';
         rm.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i>';
         rm.addEventListener('click', () => {
+          const removedName = p.name.toLowerCase();
           state.newDraftParticipants.splice(idx, 1);
+          state.newExclusions = state.newExclusions.filter(ex => ex.a.toLowerCase() !== removedName && ex.b.toLowerCase() !== removedName);
           render();
         });
         li.appendChild(rm);
         ul.appendChild(li);
       });
+
+      const autoBtn = document.getElementById('new-draw-mode-auto');
+      const manBtn = document.getElementById('new-draw-mode-manual');
+      const selCls = 'text-left p-3 rounded-2xl m3-selected-card transition flex items-start gap-2.5';
+      const idleCls = 'text-left p-3 rounded-2xl border border-slate-200 bg-white transition flex items-start gap-2.5';
+      autoBtn.className = state.newDrawMode === 'auto' ? selCls : idleCls;
+      manBtn.className = state.newDrawMode === 'manual' ? selCls : idleCls;
+
+      const exSection = document.getElementById('new-exclusions-section');
+      const isAutoMode = state.newDrawMode === 'auto';
+      exSection.classList.toggle('hidden', !isAutoMode);
+
+      const exToggle = document.getElementById('new-exclusions-toggle');
+      const exPanel = document.getElementById('new-exclusions-panel');
+      exPanel.classList.toggle('hidden', !isAutoMode || !state.newExclusionsEnabled);
+      exToggle.textContent = state.newExclusionsEnabled ? 'On' : 'Off';
+      exToggle.className = state.newExclusionsEnabled
+        ? 'px-3 py-1 rounded-full glass-pill-active text-xs font-semibold'
+        : 'px-3 py-1 rounded-full glass-pill text-xs font-semibold text-slate-700';
+
+      if (isAutoMode && state.newExclusionsEnabled) {
+        const names = getCreateParticipantNames();
+        populateExclDropdowns(document.getElementById('new-excl-a'), document.getElementById('new-excl-b'), names);
+        document.getElementById('new-excl-dir-btn').textContent = state.newExclDir === 'oneway' ? '→ One-way' : '↔ Mutual';
+        renderExclusionsList(document.getElementById('new-exclusions-list'), state.newExclusions, (idx) => {
+          state.newExclusions.splice(idx, 1);
+          render();
+        });
+      }
     }
 
     function renderPortal() {
@@ -2093,22 +2393,40 @@
         state.editDraftParticipants.forEach((p, idx) => {
           const li = document.createElement('li');
           li.className = 'flex items-center justify-between px-3 py-2 rounded-lg bg-white/70 border border-slate-200 text-xs';
-          const span = document.createElement('span');
-          span.className = 'truncate text-slate-700';
-          span.textContent = p.email ? `${p.name} (${p.email})` : `${p.name} (pending invite)`;
-          li.appendChild(span);
+          const nameBtn = document.createElement('button');
+          nameBtn.type = 'button';
+          nameBtn.className = 'truncate text-left text-slate-700 hover:text-emerald-700 font-medium flex-1';
+          nameBtn.textContent = p.email ? `${p.name} (${p.email})` : `${p.name} (pending invite)`;
+          nameBtn.addEventListener('click', () => openParticipantProfileModal(p, true));
+          li.appendChild(nameBtn);
           if (!user || p.id !== user.id) {
             const rm = document.createElement('button');
             rm.type = 'button';
-            rm.className = 'text-rose-500 hover:text-rose-700 ml-2';
+            rm.className = 'text-rose-500 hover:text-rose-700 ml-2 shrink-0';
             rm.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
             rm.addEventListener('click', () => {
-              state.editDraftParticipants.splice(idx, 1);
-              render();
+              if (!p.id) {
+                const nm = p.name.toLowerCase();
+                state.editDraftParticipants.splice(idx, 1);
+                state.editExclusions = state.editExclusions.filter(ex => ex.a.toLowerCase() !== nm && ex.b.toLowerCase() !== nm);
+                render();
+              } else {
+                promptRemoveExistingParticipant(p);
+              }
             });
             li.appendChild(rm);
           }
           ul.appendChild(li);
+        });
+
+        const isManageAuto = ev && ev.draw_mode === 'auto';
+        document.getElementById('manage-exclusions-section').classList.toggle('hidden', !isManageAuto);
+        const editNames = state.editDraftParticipants.map(p => p.name);
+        populateExclDropdowns(document.getElementById('edit-excl-a'), document.getElementById('edit-excl-b'), editNames);
+        document.getElementById('edit-excl-dir-btn').textContent = state.editExclDir === 'oneway' ? '→ One-way' : '↔ Mutual';
+        renderExclusionsList(document.getElementById('edit-exclusions-list'), state.editExclusions, (idx) => {
+          state.editExclusions.splice(idx, 1);
+          render();
         });
       }
 
@@ -2130,6 +2448,16 @@
       if (!user) {
         hostCard.classList.remove('hidden');
         document.getElementById('host-only-code').textContent = (ev && ev.event_code) ? ev.event_code : '';
+        const hpList = document.getElementById('host-participants-list');
+        hpList.innerHTML = '';
+        state.participants.forEach(p => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'px-3 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-700 hover:text-emerald-700';
+          chip.textContent = p.name;
+          chip.addEventListener('click', () => openParticipantProfileModal(p, isOrganizer));
+          hpList.appendChild(chip);
+        });
         document.getElementById('spin-reveal-card').classList.add('hidden');
         document.getElementById('pick-giftee-card').classList.add('hidden');
         document.getElementById('portal-menu-wrap').classList.add('hidden');
@@ -2168,6 +2496,10 @@
         spinCard.classList.add('hidden');
         pickCard.classList.add('hidden');
         menuWrap.classList.remove('hidden');
+        const isAutoDraw = ev && ev.draw_mode === 'auto';
+        document.getElementById('change-giftee-btn').classList.toggle('hidden', isAutoDraw);
+        document.getElementById('change-giftee-btn-empty').classList.toggle('hidden', isAutoDraw);
+        document.getElementById('auto-locked-badge').classList.toggle('hidden', !isAutoDraw);
 
         // 1. Always render Who I Drew box
         const giftee = state.participants.find(p => p.id === state.gifteeId);
@@ -2341,14 +2673,16 @@
             card.className = 'p-4 rounded-xl glass-subbox bg-slate-50 border border-slate-200/80 space-y-2.5';
             const header = document.createElement('div');
             header.className = 'flex items-center justify-between gap-2';
-            const left = document.createElement('div');
-            left.className = 'flex items-center gap-2.5';
+            const left = document.createElement('button');
+            left.type = 'button';
+            left.className = 'flex items-center gap-2.5 text-left group';
+            left.addEventListener('click', () => openParticipantProfileModal(person, isOrganizer));
             const av = document.createElement('span');
             av.className = 'w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-xs flex items-center justify-center bg-cover bg-center border border-emerald-200 shrink-0';
             const avUrl = state.participantAvatars[(person.email || '').trim().toLowerCase()] || null;
             renderAvatar(av, avUrl, person.name);
             const nm = document.createElement('span');
-            nm.className = 'text-sm font-bold text-slate-900';
+            nm.className = 'text-sm font-bold text-slate-900 group-hover:underline';
             nm.textContent = person.id === user.id ? `${person.name} (You)` : person.name;
             left.appendChild(av);
             left.appendChild(nm);
@@ -2994,6 +3328,10 @@
       updateBgPreviewSelection('evergreen');
       document.getElementById('create-error').classList.add('hidden');
       state.newDraftParticipants = [];
+      state.newDrawMode = 'manual';
+      state.newExclusionsEnabled = false;
+      state.newExclusions = [];
+      state.newExclDir = 'mutual';
       navigateTo('create');
     });
 
@@ -3079,6 +3417,20 @@
         errEl.classList.remove('hidden');
         return;
       }
+      if (state.newDrawMode === 'auto' && rows.length < 3) {
+        errEl.textContent = 'App Draw requires at least 3 participants (otherwise everyone only gets each other).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const exclusions = (state.newDrawMode === 'auto' && state.newExclusionsEnabled) ? state.newExclusions : [];
+      if (exclusions.length > 0) {
+        const check = checkExclusionsReason(rows.map(r => r.name), exclusions);
+        if (!check.ok) {
+          errEl.textContent = check.reason;
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
 
       const btn = document.getElementById('create-submit-btn');
       btn.disabled = true;
@@ -3101,7 +3453,10 @@
           event_date,
           event_time,
           venue: state.newPolls.venue ? '' : venue,
-          venue_url, bg_image, event_code, poll_config, status: 'active'
+          venue_url, bg_image, event_code, poll_config,
+          draw_mode: state.newDrawMode,
+          exclusions,
+          status: 'active'
         }, false, 'return=representation');
         const newEvent = inserted[0];
 
@@ -3118,16 +3473,35 @@
         }
         await restReq('POST', 'ss_participants', '', rows.map(p => ({ event_id: newEvent.id, name: p.name, email: p.email })));
 
+        if (state.newDrawMode === 'auto') {
+          const rpcRes = await withTimeout(
+            fetch(`${SUPABASE_URL}/rest/v1/rpc/draw_secret_santa`, {
+              method: 'POST',
+              headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${state.accessToken || SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ p_event_id: newEvent.id })
+            }),
+            10000
+          );
+          if (!rpcRes.ok) throw new Error(await rpcRes.text());
+        }
+
         state.createdOrganizerJoined = organizerJoins;
         state.selectedEvent = newEvent;
         await loadMyEvents();
-        navigateTo('draw-mode');
+        if (organizerJoins) {
+          await openEventPortal(newEvent);
+          showToast(state.newDrawMode === 'auto' ? 'Event created & names shuffled!' : 'Event created!');
+        } else {
+          state.view = 'my-events';
+          render();
+          showToast(`Event created! Share code: ${newEvent.event_code}`);
+        }
       } catch (err) {
         errEl.textContent = err.message || 'Could not create event.';
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<span>Next: Choose Draw Mode</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+        btn.innerHTML = '<span>Create Event</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
         if (window.lucide) window.lucide.createIcons();
       }
     });
@@ -3277,6 +3651,7 @@
           thumb.innerHTML = '';
         }
         state.editDraftParticipants = [...state.participants];
+        state.editExclusions = Array.isArray(state.selectedEvent.exclusions) ? [...state.selectedEvent.exclusions] : [];
       }
       render();
     });
@@ -3314,7 +3689,8 @@
           event_time: document.getElementById('edit-event-time').value.trim(),
           venue: document.getElementById('edit-event-venue').value.trim(),
           venue_url: document.getElementById('edit-event-venue-url').value.trim(),
-          bg_image: state.selectedEditBg === 'custom' ? document.getElementById('edit-event-bg').value.trim() : state.selectedEditBg
+          bg_image: state.selectedEditBg === 'custom' ? document.getElementById('edit-event-bg').value.trim() : state.selectedEditBg,
+          exclusions: state.editExclusions
         };
         await restReq('PATCH', 'ss_events', `id=eq.${encodeURIComponent(state.selectedEvent.id)}`, patch);
         Object.assign(state.selectedEvent, patch);
@@ -3339,6 +3715,280 @@
       }
     });
 
+    document.getElementById('new-draw-mode-auto').addEventListener('click', () => {
+      state.newDrawMode = 'auto';
+      renderCreateForm();
+    });
+    document.getElementById('new-draw-mode-manual').addEventListener('click', () => {
+      state.newDrawMode = 'manual';
+      renderCreateForm();
+    });
+    document.getElementById('new-organizer-joins').addEventListener('change', () => {
+      if (state.newExclusionsEnabled) renderCreateForm();
+    });
+    document.getElementById('new-organizer-name').addEventListener('input', () => {
+      if (state.newExclusionsEnabled) renderCreateForm();
+    });
+    document.getElementById('new-excl-help-btn').addEventListener('click', () => {
+      document.getElementById('new-excl-help-box').classList.toggle('hidden');
+    });
+    document.getElementById('edit-excl-help-btn').addEventListener('click', () => {
+      document.getElementById('edit-excl-help-box').classList.toggle('hidden');
+    });
+    document.getElementById('new-exclusions-toggle').addEventListener('click', () => {
+      state.newExclusionsEnabled = !state.newExclusionsEnabled;
+      document.getElementById('new-excl-error').classList.add('hidden');
+      renderCreateForm();
+      if (window.lucide) window.lucide.createIcons();
+    });
+    document.getElementById('new-excl-dir-btn').addEventListener('click', () => {
+      state.newExclDir = state.newExclDir === 'mutual' ? 'oneway' : 'mutual';
+      renderCreateForm();
+    });
+    document.getElementById('new-add-excl-btn').addEventListener('click', () => {
+      const errBox = document.getElementById('new-excl-error');
+      errBox.classList.add('hidden');
+      const a = document.getElementById('new-excl-a').value;
+      const b = document.getElementById('new-excl-b').value;
+      if (!a || !b || a.toLowerCase() === b.toLowerCase()) {
+        errBox.textContent = 'Pick two different participants for this rule.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      const dup = state.newExclusions.some(ex =>
+        (ex.a.toLowerCase() === a.toLowerCase() && ex.b.toLowerCase() === b.toLowerCase()) ||
+        (state.newExclDir === 'mutual' && ex.a.toLowerCase() === b.toLowerCase() && ex.b.toLowerCase() === a.toLowerCase())
+      );
+      if (dup) {
+        errBox.textContent = 'That exclusion rule is already added.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      const candidate = [...state.newExclusions, { a, b, type: state.newExclDir }];
+      const names = getCreateParticipantNames();
+      const check = checkExclusionsReason(names, candidate);
+      if (!check.ok) {
+        errBox.textContent = check.reason;
+        errBox.classList.remove('hidden');
+        return;
+      }
+      state.newExclusions = candidate;
+      renderCreateForm();
+      if (window.lucide) window.lucide.createIcons();
+    });
+
+    document.getElementById('edit-excl-dir-btn').addEventListener('click', () => {
+      state.editExclDir = state.editExclDir === 'mutual' ? 'oneway' : 'mutual';
+      renderPortal();
+    });
+    document.getElementById('edit-add-excl-btn').addEventListener('click', () => {
+      const errBox = document.getElementById('edit-excl-error');
+      errBox.classList.add('hidden');
+      const a = document.getElementById('edit-excl-a').value;
+      const b = document.getElementById('edit-excl-b').value;
+      if (!a || !b || a.toLowerCase() === b.toLowerCase()) {
+        errBox.textContent = 'Pick two different participants for this rule.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      const dup = state.editExclusions.some(ex =>
+        (ex.a.toLowerCase() === a.toLowerCase() && ex.b.toLowerCase() === b.toLowerCase()) ||
+        (state.editExclDir === 'mutual' && ex.a.toLowerCase() === b.toLowerCase() && ex.b.toLowerCase() === a.toLowerCase())
+      );
+      if (dup) {
+        errBox.textContent = 'That exclusion rule is already added.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      const candidate = [...state.editExclusions, { a, b, type: state.editExclDir }];
+      const names = state.editDraftParticipants.map(p => p.name);
+      const check = checkExclusionsReason(names, candidate);
+      if (!check.ok) {
+        errBox.textContent = check.reason;
+        errBox.classList.remove('hidden');
+        return;
+      }
+      state.editExclusions = candidate;
+      renderPortal();
+      if (window.lucide) window.lucide.createIcons();
+    });
+
+    document.getElementById('edit-reroll-now-btn').addEventListener('click', async () => {
+      if (!state.selectedEvent) return;
+      if (state.editDraftParticipants.length < 3) {
+        showToast('Need at least 3 participants to draw/reroll.');
+        return;
+      }
+      if (!validateExclusionsPossible(state.editDraftParticipants.map(p => p.name), state.editExclusions)) {
+        showToast('Exclusion rules make a valid draw impossible!');
+        return;
+      }
+      const btn = document.getElementById('edit-reroll-now-btn');
+      btn.disabled = true;
+      try {
+        await restReq('PATCH', 'ss_events', `id=eq.${encodeURIComponent(state.selectedEvent.id)}`, {
+          draw_mode: 'auto',
+          exclusions: state.editExclusions
+        });
+        state.selectedEvent.draw_mode = 'auto';
+        state.selectedEvent.exclusions = [...state.editExclusions];
+        const rpcRes = await withTimeout(
+          fetch(`${SUPABASE_URL}/rest/v1/rpc/draw_secret_santa`, {
+            method: 'POST',
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${state.accessToken || SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ p_event_id: state.selectedEvent.id })
+          }),
+          10000
+        );
+        if (!rpcRes.ok) throw new Error(await rpcRes.text());
+        localStorage.removeItem(EVENT_CACHE_PREFIX + state.selectedEvent.id);
+        eventDetailCache.delete(state.selectedEvent.id);
+        await openEventPortal(state.selectedEvent);
+        showToast('Secret pairings shuffled!');
+      } catch (err) {
+        showToast('Draw failed: ' + (err.message || 'Try again'));
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function openParticipantProfileModal(person, isOrganizer) {
+      if (!person) return;
+      const email = (person.email || '').trim().toLowerCase();
+      const prof = email ? state.participantProfiles[email] : null;
+      const avEl = document.getElementById('pp-modal-avatar');
+      renderAvatar(avEl, prof ? prof.avatar_url : null, person.name);
+      document.getElementById('pp-modal-name').textContent = person.name;
+      document.getElementById('pp-modal-username').textContent = prof && prof.username ? `@${prof.username}` : (email ? 'Profile created' : 'Pending invite (not joined yet)');
+
+      const emailRow = document.getElementById('pp-modal-email-row');
+      const emailSpan = document.getElementById('pp-modal-email');
+      if (isOrganizer && email) {
+        emailSpan.textContent = email;
+        emailRow.classList.remove('hidden');
+      } else {
+        emailSpan.textContent = '';
+        emailRow.classList.add('hidden');
+      }
+
+      const body = document.getElementById('pp-modal-body');
+      body.innerHTML = '';
+      const gMap = { male: '♂ Male', female: '♀ Female', 'non-binary': '⚧ Non-binary', lgbtq: '🏳️‍🌈 LGBTQ+' };
+      const rows = [];
+      if (prof && prof.gender) rows.push(['Gender', gMap[prof.gender] || prof.gender]);
+      if (prof && prof.allergies) rows.push(['Allergies', prof.allergies]);
+      if (prof && prof.fav_color) rows.push(['Favorite Color', prof.fav_color]);
+      if (prof && prof.clothing_size) rows.push(['Size', prof.clothing_size]);
+      if (prof && prof.other_notes) rows.push(['Notes', prof.other_notes]);
+
+      if (rows.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'text-slate-500 italic py-2';
+        empty.textContent = prof ? 'No gift preferences added yet.' : 'This participant has not joined or created a profile yet.';
+        body.appendChild(empty);
+      } else {
+        rows.forEach(([k, v]) => {
+          const card = document.createElement('div');
+          card.className = 'px-3 py-2 rounded-xl glass-subbox bg-slate-50 border border-slate-200/70';
+          const lbl = document.createElement('span');
+          lbl.className = 'font-semibold text-slate-900';
+          lbl.textContent = `${k}: `;
+          card.appendChild(lbl);
+          card.appendChild(document.createTextNode(v));
+          body.appendChild(card);
+        });
+      }
+      document.getElementById('participant-profile-modal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    document.getElementById('pp-modal-close-btn').addEventListener('click', () => {
+      document.getElementById('participant-profile-modal').classList.add('hidden');
+    });
+    document.getElementById('participant-profile-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'participant-profile-modal') {
+        document.getElementById('participant-profile-modal').classList.add('hidden');
+      }
+    });
+
+    function promptRemoveExistingParticipant(person) {
+      if (!state.selectedEvent || !person) return;
+      state.pendingRemoveParticipant = person;
+      const isAuto = state.selectedEvent.draw_mode === 'auto';
+      const remainingCount = state.participants.filter(p => p.id !== person.id).length;
+      const titleEl = document.getElementById('rm-modal-title');
+      const descEl = document.getElementById('rm-modal-desc');
+      const confirmBtn = document.getElementById('rm-modal-confirm-btn');
+
+      if (isAuto) {
+        titleEl.textContent = `Remove ${person.name}?`;
+        if (remainingCount >= 3) {
+          descEl.textContent = `Removing ${person.name} will remove them from the event and trigger a fresh reroll for all remaining participants. Do you want to continue?`;
+          confirmBtn.textContent = 'Remove & Reroll';
+        } else {
+          descEl.textContent = `Removing ${person.name} leaves fewer than 3 participants, so the current draw will reset to pending until at least 3 participants are in the event. Continue?`;
+          confirmBtn.textContent = 'Remove & Reset Draw';
+        }
+      } else {
+        titleEl.textContent = `Remove ${person.name}?`;
+        descEl.textContent = `Remove ${person.name} from the event?`;
+        confirmBtn.textContent = 'Remove';
+      }
+      document.getElementById('remove-participant-modal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    document.getElementById('rm-modal-cancel-btn').addEventListener('click', () => {
+      state.pendingRemoveParticipant = null;
+      document.getElementById('remove-participant-modal').classList.add('hidden');
+    });
+
+    document.getElementById('rm-modal-confirm-btn').addEventListener('click', async () => {
+      const person = state.pendingRemoveParticipant;
+      if (!person || !state.selectedEvent) return;
+      const btn = document.getElementById('rm-modal-confirm-btn');
+      btn.disabled = true;
+      const origTxt = btn.textContent;
+      btn.textContent = 'Updating...';
+      try {
+        await restReq('DELETE', 'ss_participants', `id=eq.${encodeURIComponent(person.id)}`);
+        const nm = person.name.toLowerCase();
+        state.participants = state.participants.filter(p => p.id !== person.id);
+        state.editDraftParticipants = state.editDraftParticipants.filter(p => p.id !== person.id);
+        state.editExclusions = state.editExclusions.filter(ex => ex.a.toLowerCase() !== nm && ex.b.toLowerCase() !== nm);
+        await restReq('PATCH', 'ss_events', `id=eq.${encodeURIComponent(state.selectedEvent.id)}`, {
+          exclusions: state.editExclusions
+        });
+        state.selectedEvent.exclusions = [...state.editExclusions];
+
+        if (state.selectedEvent.draw_mode === 'auto') {
+          const rpcRes = await withTimeout(
+            fetch(`${SUPABASE_URL}/rest/v1/rpc/draw_secret_santa`, {
+              method: 'POST',
+              headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${state.accessToken || SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ p_event_id: state.selectedEvent.id })
+            }),
+            10000
+          );
+          if (!rpcRes.ok) throw new Error(await rpcRes.text());
+        }
+
+        document.getElementById('remove-participant-modal').classList.add('hidden');
+        state.pendingRemoveParticipant = null;
+        localStorage.removeItem(EVENT_CACHE_PREFIX + state.selectedEvent.id);
+        eventDetailCache.delete(state.selectedEvent.id);
+        await openEventPortal(state.selectedEvent);
+        showToast(state.selectedEvent.draw_mode === 'auto'
+          ? (state.participants.length >= 3 ? `${person.name} removed & pairings rerolled!` : `${person.name} removed; draw reset to pending.`)
+          : `${person.name} removed.`);
+      } catch (err) {
+        showToast('Could not remove: ' + (err.message || 'Try again'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
+      }
+    });
+
     ['budget', 'venue'].forEach(f => {
       document.getElementById(`toggle-poll-${f}-btn`).addEventListener('click', () => {
         state.newPolls[f] = !state.newPolls[f];
@@ -3352,11 +4002,22 @@
       document.getElementById(`add-poll-field-${f}`).addEventListener('click', () => {
         const wrap = document.getElementById(`poll-fields-${f}`);
         const count = wrap.querySelectorAll('input').length + 1;
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-1.5';
         const inp = document.createElement('input');
         inp.type = 'text';
         inp.placeholder = `Option ${count}`;
-        inp.className = `poll-opt-input-${f} w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs`;
-        wrap.appendChild(inp);
+        inp.className = `poll-opt-input-${f} flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs`;
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'p-1.5 rounded-lg text-rose-500 hover:text-rose-700 shrink-0';
+        rmBtn.setAttribute('aria-label', 'Remove poll option');
+        rmBtn.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
+        rmBtn.addEventListener('click', () => row.remove());
+        row.appendChild(inp);
+        row.appendChild(rmBtn);
+        wrap.appendChild(row);
+        if (window.lucide) window.lucide.createIcons();
         inp.focus();
       });
     });
