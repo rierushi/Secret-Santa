@@ -2344,10 +2344,23 @@
     }
 
     let toastTimer = null;
+    const navStack = [];
+    const PROFILE_SUBVIEWS = new Set(['profile', 'nice', 'nice-mutual', 'nice-mine', 'nice-theirs', 'settings', 'gift-prefs', 'naughty', 'help', 'faq', 'notifications']);
+
     function navigateTo(view, replace) {
+      if (!replace && state.view === view) {
+        render();
+        return;
+      }
       state.view = view;
+      if (replace) {
+        if (navStack.length === 0) navStack.push(view);
+        else navStack[navStack.length - 1] = view;
+      } else {
+        navStack.push(view);
+      }
       try {
-        const histState = { view, eventId: state.selectedEvent ? state.selectedEvent.id : null };
+        const histState = { view, eventId: state.selectedEvent ? state.selectedEvent.id : null, idx: navStack.length - 1 };
         if (replace) {
           window.history.replaceState(histState, '');
         } else {
@@ -2356,6 +2369,14 @@
       } catch (e) {}
       render();
       window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function goBack(fallbackView) {
+      if (navStack.length > 1) {
+        window.history.back();
+      } else {
+        navigateTo(fallbackView || 'my-events', true);
+      }
     }
 
     function showToast(msg) {
@@ -2550,7 +2571,8 @@
       } finally {
         state.loading = false;
         try {
-          window.history.replaceState({ view: state.view, eventId: state.selectedEvent ? state.selectedEvent.id : null }, '');
+          navStack.splice(0, navStack.length, state.view);
+          window.history.replaceState({ view: state.view, eventId: state.selectedEvent ? state.selectedEvent.id : null, idx: 0 }, '');
         } catch (e) {}
         render();
       }
@@ -3964,7 +3986,11 @@
     // PROFILE & SETTINGS LISTENERS
     // =========================================================
     document.getElementById('top-profile-btn').addEventListener('click', () => {
-      if (state.view !== 'profile') {
+      if (state.view === 'profile') {
+        goBack(state.prevViewBeforeProfile || 'my-events');
+        return;
+      }
+      if (!PROFILE_SUBVIEWS.has(state.view)) {
         state.prevViewBeforeProfile = state.view;
       }
       ['profile-username-msg', 'profile-pin-msg', 'profile-email-msg', 'delete-account-error'].forEach(id => {
@@ -3991,12 +4017,7 @@
     });
 
     document.getElementById('profile-back-btn').addEventListener('click', () => {
-      if (window.history.length > 1) {
-        window.history.back();
-      } else {
-        state.view = state.prevViewBeforeProfile || 'my-events';
-        render();
-      }
+      goBack(state.prevViewBeforeProfile || 'my-events');
     });
 
     document.getElementById('profile-avatar-file').addEventListener('change', (e) => {
@@ -4928,14 +4949,7 @@
       openMapsSearch(document.getElementById('edit-event-venue').value);
     });
 
-    document.getElementById('create-back-btn').addEventListener('click', () => {
-      if (window.history.length > 1) {
-        window.history.back();
-      } else {
-        state.view = 'my-events';
-        render();
-      }
-    });
+    document.getElementById('create-back-btn').addEventListener('click', () => goBack('my-events'));
 
     document.getElementById('new-add-p-btn').addEventListener('click', () => {
       const errEl = document.getElementById('create-error');
@@ -5145,12 +5159,7 @@
     // =========================================================
     document.getElementById('portal-back-btn').addEventListener('click', () => {
       state.showManagePanel = false;
-      if (window.history.length > 1) {
-        window.history.back();
-      } else {
-        state.view = 'my-events';
-        render();
-      }
+      goBack('my-events');
     });
 
     document.getElementById('portal-share-btn').addEventListener('click', async () => {
@@ -5250,7 +5259,7 @@
 
     document.getElementById('close-manage-event-btn').addEventListener('click', () => {
       document.getElementById('delete-event-confirm-box').classList.add('hidden');
-      navigateTo('portal');
+      goBack('portal');
     });
 
     document.getElementById('toggle-manage-invite-btn').addEventListener('click', () => {
@@ -6348,6 +6357,12 @@
     window.addEventListener('popstate', (e) => {
       if (!state.sessionUser) return;
       const target = e.state && e.state.view ? e.state.view : 'my-events';
+      if (e.state && typeof e.state.idx === 'number') {
+        navStack.length = Math.max(1, e.state.idx + 1);
+        navStack[navStack.length - 1] = target;
+      } else if (navStack.length > 1) {
+        navStack.pop();
+      }
       state.showManagePanel = false;
       if ((target === 'portal' || target === 'manage-event') && e.state && e.state.eventId) {
         const ev = state.myEvents.find(x => x.id === e.state.eventId);
@@ -6470,10 +6485,12 @@
     });
     document.getElementById('top-notifications-btn').addEventListener('click', async () => {
       if (state.view === 'notifications') {
-        navigateTo(state.prevViewBeforeProfile || 'my-events');
+        goBack(state.prevViewBeforeProfile || 'my-events');
         return;
       }
-      state.prevViewBeforeProfile = ['profile', 'settings', 'naughty', 'help', 'faq', 'notifications'].includes(state.view) ? (state.prevViewBeforeProfile || 'my-events') : state.view;
+      if (!PROFILE_SUBVIEWS.has(state.view)) {
+        state.prevViewBeforeProfile = state.view;
+      }
       navigateTo('notifications');
       if (state.sessionUser) {
         const email = state.sessionUser.email.trim().toLowerCase();
@@ -6481,7 +6498,7 @@
         render();
       }
     });
-    document.getElementById('notif-back-btn').addEventListener('click', () => navigateTo(state.prevViewBeforeProfile || 'my-events'));
+    document.getElementById('notif-back-btn').addEventListener('click', () => goBack(state.prevViewBeforeProfile || 'my-events'));
     document.getElementById('notif-mark-all-btn').addEventListener('click', async () => {
       if (!state.sessionUser) return;
       const email = state.sessionUser.email.trim().toLowerCase();
@@ -6492,13 +6509,13 @@
     });
 
     document.getElementById('hub-go-nice-btn').addEventListener('click', () => navigateTo('nice'));
-    document.getElementById('nice-back-btn').addEventListener('click', () => navigateTo('profile'));
+    document.getElementById('nice-back-btn').addEventListener('click', () => goBack('profile'));
     document.getElementById('nice-go-mutual-btn').addEventListener('click', () => navigateTo('nice-mutual'));
     document.getElementById('nice-go-mine-btn').addEventListener('click', () => navigateTo('nice-mine'));
     document.getElementById('nice-go-theirs-btn').addEventListener('click', () => navigateTo('nice-theirs'));
-    document.getElementById('nice-mutual-back-btn').addEventListener('click', () => navigateTo('nice'));
-    document.getElementById('nice-mine-back-btn').addEventListener('click', () => navigateTo('nice'));
-    document.getElementById('nice-theirs-back-btn').addEventListener('click', () => navigateTo('nice'));
+    document.getElementById('nice-mutual-back-btn').addEventListener('click', () => goBack('nice'));
+    document.getElementById('nice-mine-back-btn').addEventListener('click', () => goBack('nice'));
+    document.getElementById('nice-theirs-back-btn').addEventListener('click', () => goBack('nice'));
     document.getElementById('new-open-nice-modal-btn').addEventListener('click', () => openNiceQuickAddModal('new'));
     document.getElementById('edit-open-nice-modal-btn').addEventListener('click', () => openNiceQuickAddModal('edit'));
     document.getElementById('nice-modal-close-btn').addEventListener('click', () => {
@@ -6506,20 +6523,20 @@
     });
     document.getElementById('nice-modal-search-input').addEventListener('input', renderNiceQuickModalList);
     document.getElementById('hub-go-account-btn').addEventListener('click', () => navigateTo('settings'));
-    document.getElementById('settings-back-btn').addEventListener('click', () => navigateTo('profile'));
+    document.getElementById('settings-back-btn').addEventListener('click', () => goBack('profile'));
     document.getElementById('hub-go-gift-prefs-btn').addEventListener('click', () => navigateTo('gift-prefs'));
-    document.getElementById('gift-prefs-back-btn').addEventListener('click', () => navigateTo('profile'));
+    document.getElementById('gift-prefs-back-btn').addEventListener('click', () => goBack('profile'));
     document.getElementById('toggle-theme-accordion-btn').addEventListener('click', () => {
       state.themeCollapsed = !state.themeCollapsed;
       render();
     });
     document.getElementById('hub-go-naughty-btn').addEventListener('click', () => navigateTo('naughty'));
-    document.getElementById('naughty-back-btn').addEventListener('click', () => navigateTo('profile'));
+    document.getElementById('naughty-back-btn').addEventListener('click', () => goBack('profile'));
     document.getElementById('hub-go-help-btn').addEventListener('click', () => navigateTo('help'));
-    document.getElementById('help-back-btn').addEventListener('click', () => navigateTo('profile'));
+    document.getElementById('help-back-btn').addEventListener('click', () => goBack('profile'));
     document.getElementById('help-tutorial-btn').addEventListener('click', () => openTutorial());
     document.getElementById('help-faqs-btn').addEventListener('click', () => navigateTo('faq'));
-    document.getElementById('faq-back-btn').addEventListener('click', () => navigateTo('help'));
+    document.getElementById('faq-back-btn').addEventListener('click', () => goBack('help'));
 
     document.getElementById('settings-browser-notif-btn').addEventListener('click', async () => {
       if (!('Notification' in window)) return;
