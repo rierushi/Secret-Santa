@@ -1014,8 +1014,12 @@
         </div>
       </div>
 
-      <!-- Delete Account (only inside Account Settings) -->
-      <div class="space-y-3">
+      <!-- Merge Another Account + Delete Account -->
+      <div class="space-y-2.5">
+        <button id="open-merge-accounts-btn" type="button" class="w-full py-3 px-4 rounded-2xl glass-pill text-emerald-700 text-sm font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="git-merge" class="w-4 h-4"></i>
+          <span>Merge Another Account</span>
+        </button>
         <button id="open-delete-account-btn" type="button" class="w-full py-3 px-4 rounded-2xl border border-rose-200 bg-rose-50/80 text-rose-700 text-sm font-semibold flex items-center justify-center gap-2">
           <i data-lucide="trash-2" class="w-4 h-4"></i>
           <span>Delete Account</span>
@@ -1333,85 +1337,32 @@
     <!-- ========================================================= -->
     <!-- VIEW 4: EVENT PORTAL                                      -->
     <!-- ========================================================= -->
-    <section id="portal-view" class="hidden space-y-5">
-      <div class="glass-box bg-white rounded-2xl border border-slate-200/80 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <button id="portal-back-btn" type="button" class="px-2.5 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1 shrink-0">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-            <span>Events</span>
-          </button>
-          <div class="min-w-0">
-            <p class="text-xs text-slate-500">Logged in as</p>
-            <p id="portal-user-name" class="text-sm font-bold text-slate-900 truncate"></p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button id="portal-share-btn" type="button" class="px-3 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1">
-            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-            <span id="portal-code-label">Invite</span>
-          </button>
-          <button id="open-manage-event-btn" type="button" class="hidden px-3 py-1.5 rounded-full glass-pill text-xs font-semibold text-emerald-700 flex items-center gap-1">
-            <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
-            <span>Manage</span>
-          </button>
-        </div>
+    <!-- ========================================================= -->
+    <!-- VIEW 5B: DEDICATED MANAGE EVENT PAGE                      -->
+    <!-- ========================================================= -->
+    <section id="manage-event-view" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <button id="close-manage-event-btn" type="button" class="px-3 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Event</span>
+        </button>
+        <span class="text-xs font-semibold text-emerald-700">Manage Event</span>
       </div>
 
-      <!-- ORGANIZER-ONLY MANAGE PANEL -->
-      <div id="manage-event-panel" class="hidden glass-box bg-white rounded-2xl border border-emerald-200 p-5 sm:p-6 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-bold text-slate-900">Manage Event</h3>
-          <button id="close-manage-event-btn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-900">Close</button>
-        </div>
+      <!-- 1. Action Alerts (shown only when needed) -->
+      <div id="manage-pending-requests-wrap" class="hidden p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2">
+        <p class="text-xs font-bold text-amber-900">Pending Join Requests</p>
+        <ul id="manage-pending-requests-list" class="space-y-1.5"></ul>
+      </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="edit-event-name" class="block text-xs font-medium text-slate-700 mb-1">Event Name</label>
-            <input id="edit-event-name" type="text" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label for="edit-event-budget" class="block text-xs font-medium text-slate-700 mb-1">Gift Budget</label>
-            <input id="edit-event-budget" type="text" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label for="edit-event-date" class="block text-xs font-medium text-slate-700 mb-1">Date</label>
-            <input id="edit-event-date" type="date" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label for="edit-event-time" class="block text-xs font-medium text-slate-700 mb-1">Time</label>
-            <input id="edit-event-time" type="time" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
-          </div>
-        </div>
-        <div class="space-y-2">
-          <label for="edit-event-venue" class="block text-xs font-medium text-slate-700">Venue</label>
-          <div class="flex gap-2 items-center">
-            <input id="edit-event-venue" type="text" placeholder="Optional venue" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
-            <button id="edit-check-maps-btn" type="button" class="px-3 py-2 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1 shrink-0">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-700"></i>
-              <span><span class="hidden sm:inline">Pin on </span>Maps</span>
-            </button>
-          </div>
-          <input id="edit-event-venue-url" type="url" placeholder="Optional exact Google Maps link" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-1.5 text-xs" />
-        </div>
+      <div id="late-joiner-reroll-banner" class="hidden p-4 rounded-2xl bg-amber-50/90 border border-amber-300 flex items-center justify-between gap-2 flex-wrap">
+        <p id="late-joiner-reroll-text" class="text-xs font-medium text-amber-900"></p>
+        <button id="late-joiner-reroll-btn" type="button" class="px-3 py-1.5 rounded-full bg-amber-600 text-white text-[11px] font-semibold shrink-0">Reroll Now</button>
+      </div>
 
-        <div class="space-y-1.5">
-          <span class="block text-xs font-medium text-slate-700">Who Can Join via Event Code?</span>
-          <div class="inline-flex rounded-full glass-pill overflow-hidden">
-            <button id="edit-join-open-btn" type="button" class="px-3 py-1.5 rounded-full text-[11px] font-semibold glass-pill-active">Anyone with code</button>
-            <button id="edit-join-approval-btn" type="button" class="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-700">Require approval</button>
-          </div>
-        </div>
-
-        <div id="manage-pending-requests-wrap" class="hidden p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2">
-          <p class="text-xs font-bold text-amber-900">Pending Join Requests</p>
-          <ul id="manage-pending-requests-list" class="space-y-1.5"></ul>
-        </div>
-
-        <div id="late-joiner-reroll-banner" class="hidden p-3.5 rounded-xl bg-amber-50/90 border border-amber-300 flex items-center justify-between gap-2 flex-wrap">
-          <p id="late-joiner-reroll-text" class="text-xs font-medium text-amber-900"></p>
-          <button id="late-joiner-reroll-btn" type="button" class="px-3 py-1.5 rounded-full bg-amber-600 text-white text-[11px] font-semibold shrink-0">Reroll Now</button>
-        </div>
-
+      <!-- 2. Invite & Access Control -->
+      <div class="glass-box p-5 rounded-2xl border border-slate-200/80 space-y-4">
+        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide">Invite &amp; Access</h3>
         <div>
           <label for="edit-event-code" class="block text-xs font-medium text-slate-700 mb-1">Event Code <span class="text-slate-400 font-normal">(change or regenerate if leaked)</span></label>
           <div class="flex gap-2 items-center">
@@ -1422,68 +1373,41 @@
             </button>
           </div>
         </div>
-
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="block text-xs font-medium text-slate-700">Event Theme</span>
-            <div class="inline-flex rounded-full glass-pill overflow-hidden">
-              <button id="edit-bg-light-btn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-semibold glass-pill-active">Light</button>
-              <button id="edit-bg-dark-btn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-700">Dark</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-            <button id="edit-bg-opt-evergreen" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
-              <div class="w-full h-10 rounded-xl bg-[#047857] border border-white/60"></div>
-              <span class="text-[10px] font-medium text-slate-600">Evergreen</span>
-            </button>
-            <button id="edit-bg-opt-cranberry" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
-              <div class="w-full h-10 rounded-xl bg-[#be123c] border border-white/60"></div>
-              <span class="text-[10px] font-medium text-slate-600">Cranberry</span>
-            </button>
-            <button id="edit-bg-opt-winter" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
-              <div class="w-full h-10 rounded-xl bg-[#0369a1] border border-white/60"></div>
-              <span class="text-[10px] font-medium text-slate-600">Winter</span>
-            </button>
-            <button id="edit-bg-opt-plum" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
-              <div class="w-full h-10 rounded-xl bg-[#6d28d9] border border-white/60"></div>
-              <span class="text-[10px] font-medium text-slate-600">Plum</span>
-            </button>
-            <button id="edit-bg-opt-gold" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
-              <div class="w-full h-10 rounded-xl bg-[#b45309] border border-white/60"></div>
-              <span class="text-[10px] font-medium text-slate-600">Gold</span>
-            </button>
-            <button id="edit-bg-opt-custom" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
-              <div id="edit-bg-custom-thumb" class="w-full h-10 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-slate-500 bg-cover bg-center">
-                <i data-lucide="image-plus" class="w-4 h-4"></i>
-              </div>
-              <span class="text-[10px] font-medium text-slate-600">Custom</span>
-            </button>
-          </div>
-          <div id="edit-event-bg-custom-wrap" class="hidden flex gap-2 pt-1">
-            <input id="edit-event-bg" type="text" placeholder="Paste image URL or upload..." class="flex-1 rounded-xl border border-slate-300 bg-white/95 px-3 py-1.5 text-xs" />
-            <label for="edit-event-bg-file" class="px-3 py-1.5 rounded-xl glass-pill text-xs font-semibold text-slate-700 cursor-pointer flex items-center gap-1 shrink-0">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-              <span>Upload</span>
-            </label>
-            <input id="edit-event-bg-file" type="file" accept="image/*" class="hidden" />
+        <div class="space-y-1.5">
+          <span class="block text-xs font-medium text-slate-700">Who Can Join via Event Code?</span>
+          <div class="inline-flex rounded-full glass-pill overflow-hidden">
+            <button id="edit-join-open-btn" type="button" class="px-3 py-1.5 rounded-full text-[11px] font-semibold glass-pill-active">Anyone with code</button>
+            <button id="edit-join-approval-btn" type="button" class="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-700">Require approval</button>
           </div>
         </div>
+      </div>
 
-        <div class="space-y-2 pt-3 border-t border-slate-200/70">
-          <p class="text-xs font-semibold text-slate-700">Participants <span class="font-normal text-slate-500">(tap a name to view profile &amp; email)</span></p>
-          <div id="edit-nice-list-wrap" class="hidden">
+      <!-- 3. Participants & Draw Rules -->
+      <div class="glass-box p-5 rounded-2xl border border-slate-200/80 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide">Participants &amp; Draw</h3>
+          <span class="text-[11px] text-slate-500">Tap name for profile</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div id="edit-nice-list-wrap" class="hidden flex-1">
             <button id="edit-open-nice-modal-btn" type="button" class="w-full py-2.5 px-4 rounded-2xl glass-pill text-xs font-semibold text-emerald-700 flex items-center justify-between gap-2 hover:scale-[1.01] transition">
-              <span class="flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i><span>Quick-add from Nice List</span></span>
+              <span class="flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i><span>Quick-add Nice List</span></span>
               <span id="edit-nice-btn-count" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">0</span>
             </button>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input id="edit-p-name" type="text" placeholder="Name" class="sm:col-span-5 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
-            <input id="edit-p-email" type="email" placeholder="Email (optional)" class="sm:col-span-5 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
-            <button id="edit-add-p-btn" type="button" class="sm:col-span-2 py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Add</button>
-          </div>
-          <ul id="edit-participant-list" class="space-y-1.5"></ul>
+          <button id="open-merge-participants-btn" type="button" class="py-2.5 px-4 rounded-2xl glass-pill text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5 shrink-0">
+            <i data-lucide="git-merge" class="w-4 h-4 text-emerald-700"></i>
+            <span>Merge Duplicates</span>
+          </button>
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="edit-p-name" type="text" placeholder="Name" class="sm:col-span-5 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          <input id="edit-p-email" type="email" placeholder="Email (optional)" class="sm:col-span-5 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+          <button id="edit-add-p-btn" type="button" class="sm:col-span-2 py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Add</button>
+        </div>
+        <ul id="edit-participant-list" class="space-y-1.5"></ul>
 
         <div id="manage-exclusions-section" class="space-y-2 pt-3 border-t border-slate-200/70">
           <div class="flex items-center justify-between gap-2">
@@ -1520,14 +1444,108 @@
             <span>Convert &amp; Draw in App</span>
           </button>
         </div>
+      </div>
 
-        <div class="flex flex-col sm:flex-row gap-2">
-          <button id="save-managed-event-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Save Changes</button>
-          <button id="complete-event-prompt-btn" type="button" class="py-2.5 px-4 rounded-xl glass-pill text-emerald-800 text-sm font-semibold">Complete Event</button>
-          <button id="delete-event-prompt-btn" type="button" class="py-2.5 px-4 rounded-xl border border-rose-200 bg-rose-50/90 text-rose-600 text-sm font-semibold">Delete Event</button>
+      <!-- 4. Event Details & Theme (Collapsible, defaults to collapsed) -->
+      <div class="glass-box rounded-2xl border border-slate-200/80 overflow-hidden">
+        <button id="toggle-manage-details-btn" type="button" class="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/60 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <i data-lucide="calendar-cog" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-slate-900">Event Details &amp; Theme</p>
+              <p class="text-[11px] text-slate-500">Edit name, date, budget, venue &amp; color palette</p>
+            </div>
+          </div>
+          <i id="manage-details-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0"></i>
+        </button>
+        <div id="manage-details-body" class="hidden px-4 pb-4 pt-3 border-t border-slate-200/60 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="edit-event-name" class="block text-xs font-medium text-slate-700 mb-1">Event Name</label>
+              <input id="edit-event-name" type="text" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="edit-event-budget" class="block text-xs font-medium text-slate-700 mb-1">Gift Budget</label>
+              <input id="edit-event-budget" type="text" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="edit-event-date" class="block text-xs font-medium text-slate-700 mb-1">Date</label>
+              <input id="edit-event-date" type="date" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="edit-event-time" class="block text-xs font-medium text-slate-700 mb-1">Time</label>
+              <input id="edit-event-time" type="time" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div class="space-y-2">
+            <label for="edit-event-venue" class="block text-xs font-medium text-slate-700">Venue</label>
+            <div class="flex gap-2 items-center">
+              <input id="edit-event-venue" type="text" placeholder="Optional venue" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white/90 px-3 py-2 text-sm" />
+              <button id="edit-check-maps-btn" type="button" class="px-3 py-2 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1 shrink-0">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-700"></i>
+                <span><span class="hidden sm:inline">Pin on </span>Maps</span>
+              </button>
+            </div>
+            <input id="edit-event-venue-url" type="url" placeholder="Optional exact Google Maps link" class="w-full rounded-xl border border-slate-300 bg-white/90 px-3 py-1.5 text-xs" />
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="block text-xs font-medium text-slate-700">Event Theme</span>
+              <div class="inline-flex rounded-full glass-pill overflow-hidden">
+                <button id="edit-bg-light-btn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-semibold glass-pill-active">Light</button>
+                <button id="edit-bg-dark-btn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-semibold text-slate-700">Dark</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <button id="edit-bg-opt-evergreen" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
+                <div class="w-full h-10 rounded-xl bg-[#047857] border border-white/60"></div>
+                <span class="text-[10px] font-medium text-slate-600">Evergreen</span>
+              </button>
+              <button id="edit-bg-opt-cranberry" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
+                <div class="w-full h-10 rounded-xl bg-[#be123c] border border-white/60"></div>
+                <span class="text-[10px] font-medium text-slate-600">Cranberry</span>
+              </button>
+              <button id="edit-bg-opt-winter" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
+                <div class="w-full h-10 rounded-xl bg-[#0369a1] border border-white/60"></div>
+                <span class="text-[10px] font-medium text-slate-600">Winter</span>
+              </button>
+              <button id="edit-bg-opt-plum" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
+                <div class="w-full h-10 rounded-xl bg-[#6d28d9] border border-white/60"></div>
+                <span class="text-[10px] font-medium text-slate-600">Plum</span>
+              </button>
+              <button id="edit-bg-opt-gold" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
+                <div class="w-full h-10 rounded-xl bg-[#b45309] border border-white/60"></div>
+                <span class="text-[10px] font-medium text-slate-600">Gold</span>
+              </button>
+              <button id="edit-bg-opt-custom" type="button" class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-slate-200 bg-white/90 transition">
+                <div id="edit-bg-custom-thumb" class="w-full h-10 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-slate-500 bg-cover bg-center">
+                  <i data-lucide="image-plus" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[10px] font-medium text-slate-600">Custom</span>
+              </button>
+            </div>
+            <div id="edit-event-bg-custom-wrap" class="hidden flex gap-2 pt-1">
+              <input id="edit-event-bg" type="text" placeholder="Paste image URL or upload..." class="flex-1 rounded-xl border border-slate-300 bg-white/95 px-3 py-1.5 text-xs" />
+              <label for="edit-event-bg-file" class="px-3 py-1.5 rounded-xl glass-pill text-xs font-semibold text-slate-700 cursor-pointer flex items-center gap-1 shrink-0">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Upload</span>
+              </label>
+              <input id="edit-event-bg-file" type="file" accept="image/*" class="hidden" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Save / Complete / Delete -->
+      <div class="space-y-3">
+        <button id="save-managed-event-btn" type="button" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm">Save Changes</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="complete-event-prompt-btn" type="button" class="py-2.5 px-4 rounded-2xl glass-pill text-emerald-800 text-xs font-semibold">Complete Event</button>
+          <button id="delete-event-prompt-btn" type="button" class="py-2.5 px-4 rounded-2xl border border-rose-200 bg-rose-50/90 text-rose-600 text-xs font-semibold">Delete Event</button>
         </div>
 
-        <!-- Complete Event PIN Confirmation Box -->
         <div id="complete-event-confirm-box" class="hidden p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-3">
           <div>
             <p class="text-xs font-bold text-slate-900">Is the gift exchange done?</p>
@@ -1542,12 +1560,30 @@
           </div>
         </div>
 
-        <div id="delete-event-confirm-box" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2.5">
+        <div id="delete-event-confirm-box" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2.5">
           <p class="text-xs font-semibold text-rose-900">Delete this event and all its participants &amp; wishlists permanently?</p>
           <div class="flex gap-2">
             <button id="confirm-delete-event-btn" type="button" class="flex-1 py-2 px-3 rounded-lg bg-rose-600 text-white text-xs font-semibold">Yes, Delete Event</button>
             <button id="cancel-delete-event-btn" type="button" class="py-2 px-3 rounded-lg glass-pill text-slate-600 text-xs font-semibold">Cancel</button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="portal-view" class="hidden space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <button id="portal-back-btn" type="button" class="w-9 h-9 rounded-full glass-pill text-slate-700 flex items-center justify-center shrink-0" aria-label="Back to My Events">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <span id="portal-user-name" class="hidden"></span>
+        <div class="flex items-center gap-2">
+          <button id="portal-share-btn" type="button" class="px-3 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center gap-1.5" aria-label="Share Event Code">
+            <i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-700"></i>
+            <span id="portal-code-label">Invite</span>
+          </button>
+          <button id="open-manage-event-btn" type="button" class="hidden w-9 h-9 rounded-full glass-pill text-emerald-700 flex items-center justify-center shrink-0" aria-label="Manage Event">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </button>
         </div>
       </div>
 
@@ -1833,6 +1869,101 @@
     </div>
   </div>
 
+  <!-- MERGE DUPLICATE PARTICIPANTS MODAL -->
+  <div id="merge-participants-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-box w-full max-w-sm p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <i data-lucide="git-merge" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900">Merge Duplicate Participants</h3>
+        </div>
+        <button id="mp-close-btn" type="button" class="p-1.5 rounded-full glass-pill text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-[11px] text-slate-500">Combine two entries for the same person without changing anyone else's drawn match.</p>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label for="mp-winner-select" class="block font-semibold text-slate-700 mb-1">Keep (Winning Account)</label>
+          <select id="mp-winner-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"></select>
+        </div>
+        <div>
+          <label for="mp-loser-select" class="block font-semibold text-slate-700 mb-1">Merge &amp; Remove (Duplicate)</label>
+          <select id="mp-loser-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"></select>
+        </div>
+        <div>
+          <label for="mp-name-select" class="block font-semibold text-slate-700 mb-1">Display Name to Keep</label>
+          <select id="mp-name-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+            <option value="winner">Keep Winner's Name</option>
+            <option value="loser">Use Duplicate's Name</option>
+          </select>
+        </div>
+        <div>
+          <label for="mp-match-select" class="block font-semibold text-slate-700 mb-1">Drawn Match to Keep</label>
+          <select id="mp-match-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+            <option value="auto">Auto (keep whichever already drew)</option>
+            <option value="winner">Keep Winner's Draw</option>
+            <option value="loser">Keep Duplicate's Draw</option>
+          </select>
+        </div>
+      </div>
+      <p id="mp-error" class="hidden text-xs text-rose-600 font-medium"></p>
+      <div class="flex gap-2 pt-1">
+        <button id="mp-cancel-btn" type="button" class="flex-1 py-2.5 px-4 rounded-full glass-pill text-xs font-semibold text-slate-700">Cancel</button>
+        <button id="mp-confirm-btn" type="button" class="flex-1 py-2.5 px-4 rounded-full bg-emerald-600 text-white text-xs font-semibold shadow-sm">Merge Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MERGE USER ACCOUNTS MODAL -->
+  <div id="merge-accounts-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-box w-full max-w-sm p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <i data-lucide="git-merge" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900">Merge Another Account</h3>
+        </div>
+        <button id="ma-close-btn" type="button" class="p-1.5 rounded-full glass-pill text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-[11px] text-slate-500">Verify your other Giftr account with its 4-digit PIN, then choose which account &amp; profile details to keep.</p>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label for="ma-other-email" class="block font-semibold text-slate-700 mb-1">Other Account Email</label>
+          <input id="ma-other-email" type="email" placeholder="other@email.com" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label for="ma-other-pin" class="block font-semibold text-slate-700 mb-1">Other Account 4-Digit PIN</label>
+          <input id="ma-other-pin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-center font-mono tracking-widest" />
+        </div>
+        <div>
+          <label for="ma-winner-select" class="block font-semibold text-slate-700 mb-1">Winning Account (Login to Keep)</label>
+          <select id="ma-winner-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+            <option value="current">Keep Current Account (this login)</option>
+            <option value="other">Keep Other Account</option>
+          </select>
+        </div>
+        <div>
+          <label for="ma-profile-select" class="block font-semibold text-slate-700 mb-1">Profile Info to Keep (Username, Avatar, Prefs)</label>
+          <select id="ma-profile-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+            <option value="current">Keep Current Account's Profile</option>
+            <option value="other">Keep Other Account's Profile</option>
+          </select>
+        </div>
+      </div>
+      <p id="ma-error" class="hidden text-xs text-rose-600 font-medium"></p>
+      <div class="flex gap-2 pt-1">
+        <button id="ma-cancel-btn" type="button" class="flex-1 py-2.5 px-4 rounded-full glass-pill text-xs font-semibold text-slate-700">Cancel</button>
+        <button id="ma-confirm-btn" type="button" class="flex-1 py-2.5 px-4 rounded-full bg-emerald-600 text-white text-xs font-semibold shadow-sm">Verify &amp; Merge</button>
+      </div>
+    </div>
+  </div>
+
   <!-- CONDITIONAL REMOVE PARTICIPANT / REROLL MODAL -->
   <div id="remove-participant-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-box w-full max-w-sm p-6 space-y-4 shadow-2xl">
@@ -1965,6 +2096,7 @@
       addedMeProfiles: {},
       niceModalTarget: null,
       themeCollapsed: true,
+      manageDetailsCollapsed: true,
       mutualNiceEmails: new Set(),
       notifications: [],
       seenNotifIds: new Set(),
@@ -2697,13 +2829,14 @@
       const settingsEl = document.getElementById('settings-view');
       const createEl = document.getElementById('create-view');
       const drawModeEl = document.getElementById('draw-mode-view');
+      const manageEl = document.getElementById('manage-event-view');
       const portalEl = document.getElementById('portal-view');
 
       if (state.loading) {
         topProfileBar.classList.add('hidden');
         applyPageBackground('');
         loadingEl.classList.remove('hidden');
-        [authEl, myEventsEl, profileEl, niceEl, niceMutualEl, niceMineEl, niceTheirsEl, notifEl, naughtyEl, helpEl, faqEl, giftPrefsEl, settingsEl, createEl, drawModeEl, portalEl].forEach(el => el.classList.add('hidden'));
+        [authEl, myEventsEl, profileEl, niceEl, niceMutualEl, niceMineEl, niceTheirsEl, notifEl, naughtyEl, helpEl, faqEl, giftPrefsEl, settingsEl, createEl, drawModeEl, manageEl, portalEl].forEach(el => el.classList.add('hidden'));
         return;
       }
 
@@ -2735,14 +2868,20 @@
       settingsEl.classList.toggle('hidden', state.view !== 'settings');
       createEl.classList.toggle('hidden', state.view !== 'create');
       drawModeEl.classList.toggle('hidden', state.view !== 'draw-mode');
+      manageEl.classList.toggle('hidden', state.view !== 'manage-event');
       portalEl.classList.toggle('hidden', state.view !== 'portal');
 
       const headerEl = document.getElementById('app-header');
-      if (state.view === 'portal' && state.selectedEvent) {
-        headerEl.classList.remove('hidden');
-        applyPageBackground(state.selectedEvent.bg_image || '');
-        document.getElementById('app-title').textContent = state.selectedEvent.name;
-        renderPortalHeaderSubtitle(state.selectedEvent);
+      if ((state.view === 'portal' || state.view === 'manage-event') && state.selectedEvent) {
+        if (state.view === 'manage-event') {
+          headerEl.classList.add('hidden');
+          applyPageBackground('');
+        } else {
+          headerEl.classList.remove('hidden');
+          applyPageBackground(state.selectedEvent.bg_image || '');
+          document.getElementById('app-title').textContent = state.selectedEvent.name;
+          renderPortalHeaderSubtitle(state.selectedEvent);
+        }
         renderPortal();
       } else if (state.view === 'auth') {
         headerEl.classList.remove('hidden');
@@ -3074,11 +3213,14 @@
       );
 
       document.getElementById('open-manage-event-btn').classList.toggle('hidden', !isOrganizer);
-      document.getElementById('manage-event-panel').classList.toggle('hidden', !isOrganizer || !state.showManagePanel);
+      document.getElementById('manage-details-body').classList.toggle('hidden', state.manageDetailsCollapsed);
+      const mdChev = document.getElementById('manage-details-chevron');
+      if (mdChev) mdChev.setAttribute('data-lucide', state.manageDetailsCollapsed ? 'chevron-down' : 'chevron-up');
+      document.getElementById('open-merge-participants-btn').classList.toggle('hidden', state.editDraftParticipants.filter(p => p.id && p.status !== 'pending' && p.status !== 'blocked').length < 2);
       const approvedParticipants = state.participants.filter(p => p.status !== 'pending' && p.status !== 'blocked');
       const pendingParticipants = state.participants.filter(p => p.status === 'pending');
 
-      if (isOrganizer && state.showManagePanel) {
+      if (isOrganizer && state.view === 'manage-event') {
         const mAct = 'px-3 py-1.5 rounded-full text-[11px] font-semibold glass-pill-active';
         const mIdle = 'px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-700';
         document.getElementById('edit-join-open-btn').className = state.editJoinPolicy === 'open' ? mAct : mIdle;
@@ -4879,43 +5021,45 @@
 
     document.getElementById('open-manage-event-btn').addEventListener('click', () => {
       if (!state.selectedEvent) return;
-      state.showManagePanel = !state.showManagePanel;
-      if (state.showManagePanel) {
-        document.getElementById('edit-event-name').value = state.selectedEvent.name || '';
-        document.getElementById('edit-event-budget').value = state.selectedEvent.budget || '';
-        document.getElementById('edit-event-date').value = state.selectedEvent.event_date || '';
-        document.getElementById('edit-event-time').value = state.selectedEvent.event_time || '';
-        document.getElementById('edit-event-venue').value = state.selectedEvent.venue || '';
-        document.getElementById('edit-event-venue-url').value = state.selectedEvent.venue_url || '';
-        document.getElementById('edit-event-code').value = state.selectedEvent.event_code || '';
-        const curBg = (state.selectedEvent.bg_image || '').trim();
-        document.getElementById('edit-event-bg').value = curBg;
-        if (!curBg) {
-          state.editBgDark = false;
-          state.selectedEditBg = 'theme:evergreen:light';
-          updateEditBgPreviewSelection('evergreen');
-        } else if (curBg.startsWith('theme:')) {
-          const [, acc, md] = curBg.split(':');
-          state.editBgDark = md === 'dark';
-          state.selectedEditBg = curBg;
-          updateEditBgPreviewSelection(acc || 'evergreen');
-        } else {
-          state.selectedEditBg = 'custom';
-          updateEditBgPreviewSelection('custom');
-          const thumb = document.getElementById('edit-bg-custom-thumb');
-          thumb.style.backgroundImage = `url('${curBg}')`;
-          thumb.innerHTML = '';
-        }
-        state.editDraftParticipants = [...state.participants];
-        state.editExclusions = Array.isArray(state.selectedEvent.exclusions) ? [...state.selectedEvent.exclusions] : [];
-        state.editJoinPolicy = state.selectedEvent.join_policy === 'approval' ? 'approval' : 'open';
+      document.getElementById('edit-event-name').value = state.selectedEvent.name || '';
+      document.getElementById('edit-event-budget').value = state.selectedEvent.budget || '';
+      document.getElementById('edit-event-date').value = state.selectedEvent.event_date || '';
+      document.getElementById('edit-event-time').value = state.selectedEvent.event_time || '';
+      document.getElementById('edit-event-venue').value = state.selectedEvent.venue || '';
+      document.getElementById('edit-event-venue-url').value = state.selectedEvent.venue_url || '';
+      document.getElementById('edit-event-code').value = state.selectedEvent.event_code || '';
+      const curBg = (state.selectedEvent.bg_image || '').trim();
+      document.getElementById('edit-event-bg').value = curBg;
+      if (!curBg) {
+        state.editBgDark = false;
+        state.selectedEditBg = 'theme:evergreen:light';
+        updateEditBgPreviewSelection('evergreen');
+      } else if (curBg.startsWith('theme:')) {
+        const [, acc, md] = curBg.split(':');
+        state.editBgDark = md === 'dark';
+        state.selectedEditBg = curBg;
+        updateEditBgPreviewSelection(acc || 'evergreen');
+      } else {
+        state.selectedEditBg = 'custom';
+        updateEditBgPreviewSelection('custom');
+        const thumb = document.getElementById('edit-bg-custom-thumb');
+        thumb.style.backgroundImage = `url('${curBg}')`;
+        thumb.innerHTML = '';
       }
-      render();
+      state.editDraftParticipants = [...state.participants];
+      state.editExclusions = Array.isArray(state.selectedEvent.exclusions) ? [...state.selectedEvent.exclusions] : [];
+      state.editJoinPolicy = state.selectedEvent.join_policy === 'approval' ? 'approval' : 'open';
+      state.manageDetailsCollapsed = true;
+      navigateTo('manage-event');
     });
 
     document.getElementById('close-manage-event-btn').addEventListener('click', () => {
-      state.showManagePanel = false;
       document.getElementById('delete-event-confirm-box').classList.add('hidden');
+      navigateTo('portal');
+    });
+
+    document.getElementById('toggle-manage-details-btn').addEventListener('click', () => {
+      state.manageDetailsCollapsed = !state.manageDetailsCollapsed;
       render();
     });
 
@@ -5784,6 +5928,175 @@
       if (typeof fn === 'function') await fn();
     });
 
+    // Merge Duplicate Participants (Manage Event)
+    function populateMergeParticipantsModal() {
+      const active = state.editDraftParticipants.filter(p => p.id && p.status !== 'pending' && p.status !== 'blocked');
+      const winSel = document.getElementById('mp-winner-select');
+      const loseSel = document.getElementById('mp-loser-select');
+      winSel.innerHTML = '';
+      loseSel.innerHTML = '';
+      active.forEach(p => {
+        const label = p.email ? `${p.name} (${p.email})` : `${p.name} (no email)`;
+        const o1 = document.createElement('option'); o1.value = p.id; o1.textContent = label;
+        const o2 = document.createElement('option'); o2.value = p.id; o2.textContent = label;
+        winSel.appendChild(o1);
+        loseSel.appendChild(o2);
+      });
+      if (active.length > 1) loseSel.value = active[1].id;
+      document.getElementById('mp-error').classList.add('hidden');
+    }
+
+    document.getElementById('open-merge-participants-btn').addEventListener('click', () => {
+      populateMergeParticipantsModal();
+      document.getElementById('merge-participants-modal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    });
+    ['mp-close-btn', 'mp-cancel-btn'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => {
+        document.getElementById('merge-participants-modal').classList.add('hidden');
+      });
+    });
+    document.getElementById('mp-confirm-btn').addEventListener('click', async () => {
+      const winnerId = document.getElementById('mp-winner-select').value;
+      const loserId = document.getElementById('mp-loser-select').value;
+      const nameChoice = document.getElementById('mp-name-select').value;
+      const matchChoice = document.getElementById('mp-match-select').value;
+      const errEl = document.getElementById('mp-error');
+      errEl.classList.add('hidden');
+      if (!winnerId || !loserId || winnerId === loserId) {
+        errEl.textContent = 'Select two different participants to merge.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const btn = document.getElementById('mp-confirm-btn');
+      btn.disabled = true;
+      btn.textContent = 'Merging...';
+      try {
+        const res = await withTimeout(
+          fetch(`${SUPABASE_URL}/rest/v1/rpc/merge_event_participants`, {
+            method: 'POST',
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${state.accessToken || SUPABASE_KEY}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              p_event_id: state.selectedEvent.id,
+              p_winner_id: winnerId,
+              p_loser_id: loserId,
+              p_keep_name: nameChoice,
+              p_keep_match: matchChoice
+            })
+          }),
+          10000
+        );
+        if (!res.ok) throw new Error(await res.text());
+        document.getElementById('merge-participants-modal').classList.add('hidden');
+        localStorage.removeItem(EVENT_CACHE_PREFIX + state.selectedEvent.id);
+        eventDetailCache.delete(state.selectedEvent.id);
+        await openEventPortal(state.selectedEvent);
+        navigateTo('manage-event', true);
+        showToast('Participants merged cleanly!');
+      } catch (err) {
+        errEl.textContent = err.message || 'Could not merge participants.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Merge Now';
+      }
+    });
+
+    // Merge Another Account (Account & Privacy)
+    document.getElementById('open-merge-accounts-btn').addEventListener('click', () => {
+      document.getElementById('ma-other-email').value = '';
+      document.getElementById('ma-other-pin').value = '';
+      document.getElementById('ma-error').classList.add('hidden');
+      document.getElementById('merge-accounts-modal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    });
+    ['ma-close-btn', 'ma-cancel-btn'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => {
+        document.getElementById('merge-accounts-modal').classList.add('hidden');
+      });
+    });
+    document.getElementById('ma-confirm-btn').addEventListener('click', async () => {
+      const otherEmail = document.getElementById('ma-other-email').value.trim().toLowerCase();
+      const otherPin = document.getElementById('ma-other-pin').value.trim();
+      const winnerSide = document.getElementById('ma-winner-select').value;
+      const profileSide = document.getElementById('ma-profile-select').value;
+      const errEl = document.getElementById('ma-error');
+      errEl.classList.add('hidden');
+      if (!otherEmail || !otherEmail.includes('@')) {
+        errEl.textContent = 'Enter a valid email address.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!state.sessionUser || otherEmail === state.sessionUser.email.toLowerCase()) {
+        errEl.textContent = 'Enter a different account email.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!/^\d{4}$/.test(otherPin)) {
+        errEl.textContent = 'Enter the 4-digit PIN for that account.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const btn = document.getElementById('ma-confirm-btn');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      try {
+        // Verify other account's PIN without overwriting current session
+        const authRes = await withTimeout(
+          fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+            method: 'POST',
+            headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: otherEmail, password: 'SS_PIN_' + otherPin })
+          }),
+          8000
+        );
+        if (!authRes.ok) throw new Error('Incorrect email or 4-digit PIN for that account.');
+
+        btn.textContent = 'Merging...';
+        const curEmail = state.sessionUser.email.toLowerCase();
+        const winnerEmail = winnerSide === 'other' ? otherEmail : curEmail;
+        const loserEmail = winnerSide === 'other' ? curEmail : otherEmail;
+        const profileSourceEmail = profileSide === 'other' ? otherEmail : curEmail;
+
+        const rpcRes = await withTimeout(
+          fetch(`${SUPABASE_URL}/rest/v1/rpc/merge_user_accounts`, {
+            method: 'POST',
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${state.accessToken || SUPABASE_KEY}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              p_winner_email: winnerEmail,
+              p_loser_email: loserEmail,
+              p_profile_source_email: profileSourceEmail
+            })
+          }),
+          12000
+        );
+        if (!rpcRes.ok) throw new Error(await rpcRes.text());
+        document.getElementById('merge-accounts-modal').classList.add('hidden');
+        if (winnerEmail !== curEmail) {
+          showToast(`Merged into ${winnerEmail}! Please sign in with ${winnerEmail}.`);
+          performLocalSignOut();
+        } else {
+          await loadMyEvents();
+          render();
+          showToast('Accounts merged cleanly!');
+        }
+      } catch (err) {
+        errEl.textContent = err.message || 'Could not merge accounts.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify & Merge';
+      }
+    });
+
     document.getElementById('cancel-edit-wish-btn').addEventListener('click', () => resetWishForm());
 
     sb.auth.onAuthStateChange(async (event, session) => {
@@ -5831,14 +6144,14 @@
       if (!state.sessionUser) return;
       const target = e.state && e.state.view ? e.state.view : 'my-events';
       state.showManagePanel = false;
-      if (target === 'portal' && e.state && e.state.eventId) {
+      if ((target === 'portal' || target === 'manage-event') && e.state && e.state.eventId) {
         const ev = state.myEvents.find(x => x.id === e.state.eventId);
         if (ev) {
           state.selectedEvent = ev;
           const cached = getCachedEventData(ev.id);
           if (cached) applyEventPayloadToState(cached);
           state.portalSyncing = false;
-          state.view = 'portal';
+          state.view = target;
           render();
           return;
         }
