@@ -176,6 +176,9 @@
       border-color: var(--m3-outline) !important;
     }
     body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-50\/70,
+    body.dark-mode .bg-slate-50\/80,
+    body.dark-mode .bg-slate-50\/60,
     body.dark-mode .bg-white,
     body.dark-mode .bg-white\/90,
     body.dark-mode .bg-white\/80,
@@ -184,10 +187,37 @@
       background-color: var(--m3-surface-high) !important;
       border-color: var(--m3-outline) !important;
     }
-    body.dark-mode .bg-emerald-50 {
+    body.dark-mode .hover\:bg-slate-50\/60:hover {
+      background-color: rgba(255, 255, 255, 0.06) !important;
+    }
+    body.dark-mode .bg-emerald-50,
+    body.dark-mode .bg-emerald-50\/70,
+    body.dark-mode .bg-emerald-50\/80 {
       background-color: var(--m3-primary-container) !important;
       border-color: var(--m3-primary) !important;
       color: var(--m3-on-primary-container) !important;
+    }
+    body.dark-mode .bg-rose-50,
+    body.dark-mode .bg-rose-50\/80,
+    body.dark-mode .bg-rose-100 {
+      background-color: rgba(225, 29, 72, 0.16) !important;
+      border-color: rgba(251, 113, 133, 0.35) !important;
+      color: #fecdd3 !important;
+    }
+    body.dark-mode .text-rose-700,
+    body.dark-mode .text-rose-800,
+    body.dark-mode .text-rose-900 {
+      color: #fda4af !important;
+    }
+    body.dark-mode .bg-amber-50,
+    body.dark-mode .bg-amber-100 {
+      background-color: rgba(217, 119, 6, 0.18) !important;
+      border-color: rgba(251, 191, 36, 0.35) !important;
+      color: #fde68a !important;
+    }
+    body.dark-mode .text-amber-700,
+    body.dark-mode .text-amber-800 {
+      color: #fcd34d !important;
     }
 
     .m3-selected-card {
@@ -2096,7 +2126,7 @@
           body: payload.body || '',
           event_id: payload.event_id || null,
           is_read: false
-        });
+        }, true);
       } catch (e) {}
     }
 
@@ -2110,9 +2140,9 @@
         restGet('ss_participants', `select=event_id,name,status&email=ilike.${encodeURIComponent(email)}`),
         restGet('ss_events', `select=*&organizer_email=ilike.${encodeURIComponent(email)}&order=created_at.desc`),
         restGet('ss_profiles', `select=username,avatar_url,gender,allergies,fav_color,clothing_size,other_notes&email=ilike.${encodeURIComponent(email)}&limit=1`).catch(() => []),
-        restGet('ss_user_lists', `select=*&owner_email=ilike.${encodeURIComponent(email)}&order=created_at.desc`).catch(() => []),
-        restGet('ss_user_lists', `select=owner_email&target_email=ilike.${encodeURIComponent(email)}&list_type=eq.nice`).catch(() => []),
-        restGet('ss_notifications', `select=*&recipient_email=ilike.${encodeURIComponent(email)}&order=created_at.desc&limit=40`).catch(() => [])
+        restGet('ss_user_lists', `select=*&owner_email=ilike.${encodeURIComponent(email)}&order=created_at.desc`, true).catch(() => []),
+        restGet('ss_user_lists', `select=owner_email&target_email=ilike.${encodeURIComponent(email)}&list_type=eq.nice`, true).catch(() => []),
+        restGet('ss_notifications', `select=*&recipient_email=ilike.${encodeURIComponent(email)}&order=created_at.desc&limit=40`, true).catch(() => [])
       ]);
       state.niceList = (userListRows || []).filter(r => r.list_type === 'nice');
       state.naughtyList = (userListRows || []).filter(r => r.list_type === 'naughty');
@@ -2179,7 +2209,7 @@
       } else {
         const orgEmail = (ev.organizer_email || '').trim().toLowerCase();
         if (orgEmail) {
-          const blockedRows = await restGet('ss_user_lists', `select=id&owner_email=ilike.${encodeURIComponent(orgEmail)}&target_email=ilike.${encodeURIComponent(email)}&list_type=eq.naughty&limit=1`).catch(() => []);
+          const blockedRows = await restGet('ss_user_lists', `select=id&owner_email=ilike.${encodeURIComponent(orgEmail)}&target_email=ilike.${encodeURIComponent(email)}&list_type=eq.naughty&limit=1`, true).catch(() => []);
           if (blockedRows && blockedRows.length > 0) {
             throw new Error("You don't have access to this event.");
           }
@@ -3645,7 +3675,7 @@
         rm.className = 'text-rose-500 hover:text-rose-700 p-1 shrink-0';
         rm.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
         rm.addEventListener('click', async () => {
-          await restReq('DELETE', 'ss_user_lists', `id=eq.${encodeURIComponent(item.id)}`);
+          await restReq('DELETE', 'ss_user_lists', `id=eq.${encodeURIComponent(item.id)}`, undefined, true);
           state.niceList = state.niceList.filter(x => x.id !== item.id);
           render();
         });
@@ -3670,7 +3700,7 @@
         rm.className = 'px-2.5 py-1 rounded-full bg-white border border-rose-200 text-rose-700 font-semibold text-[11px] shrink-0';
         rm.textContent = 'Unblock';
         rm.addEventListener('click', async () => {
-          await restReq('DELETE', 'ss_user_lists', `id=eq.${encodeURIComponent(item.id)}`);
+          await restReq('DELETE', 'ss_user_lists', `id=eq.${encodeURIComponent(item.id)}`, undefined, true);
           state.naughtyList = state.naughtyList.filter(x => x.id !== item.id);
           render();
           showToast('Removed from Naughty List');
@@ -3729,9 +3759,9 @@
               target_email: n.sender_email.toLowerCase(),
               target_name: n.sender_name || n.sender_email.split('@')[0],
               list_type: 'nice'
-            }, false, 'return=representation');
+            }, true, 'return=representation');
             if (inserted && inserted[0]) state.niceList.unshift(inserted[0]);
-            await restReq('PATCH', 'ss_notifications', `id=eq.${encodeURIComponent(n.id)}`, { is_read: true });
+            await restReq('PATCH', 'ss_notifications', `id=eq.${encodeURIComponent(n.id)}`, { is_read: true }, true);
             n.is_read = true;
             render();
             showToast('Added back to Nice List!');
@@ -3747,7 +3777,7 @@
             openBtn.textContent = 'Open Event';
             openBtn.addEventListener('click', async () => {
               if (!n.is_read) {
-                await restReq('PATCH', 'ss_notifications', `id=eq.${encodeURIComponent(n.id)}`, { is_read: true }).catch(() => {});
+                await restReq('PATCH', 'ss_notifications', `id=eq.${encodeURIComponent(n.id)}`, { is_read: true }, true).catch(() => {});
                 n.is_read = true;
               }
               openEventPortal(ev);
@@ -3761,7 +3791,7 @@
           markBtn.className = 'text-[11px] font-medium text-slate-500 hover:text-slate-800 underline ml-auto';
           markBtn.textContent = 'Mark read';
           markBtn.addEventListener('click', async () => {
-            await restReq('PATCH', 'ss_notifications', `id=eq.${encodeURIComponent(n.id)}`, { is_read: true }).catch(() => {});
+            await restReq('PATCH', 'ss_notifications', `id=eq.${encodeURIComponent(n.id)}`, { is_read: true }, true).catch(() => {});
             n.is_read = true;
             render();
           });
@@ -4224,7 +4254,7 @@
           join_policy: state.newJoinPolicy,
           exclusions,
           status: 'active'
-        }, false, 'return=representation');
+        }, true, 'return=representation');
         const newEvent = inserted[0];
 
         const starterOpts = [];
@@ -4726,7 +4756,7 @@
             target_email: targetEm,
             target_name: person.name,
             list_type: 'naughty'
-          }, false, 'return=representation');
+          }, true, 'return=representation');
           if (inserted && inserted[0]) state.naughtyList.unshift(inserted[0]);
         }
         await restReq('PATCH', 'ss_participants', `id=eq.${encodeURIComponent(person.id)}`, { status: 'blocked' });
@@ -4751,7 +4781,7 @@
       try {
         const inserted = await restReq('POST', 'ss_user_lists', '', {
           owner_email: myEm, target_email: targetEm, target_name: p.name, list_type: 'nice'
-        }, false, 'return=representation');
+        }, true, 'return=representation');
         if (inserted && inserted[0]) state.niceList.unshift(inserted[0]);
         const btn = document.getElementById('pp-add-nice-btn');
         btn.textContent = '✓ On Nice List';
@@ -4805,7 +4835,7 @@
           target_email: targetEmail,
           target_name: targetName,
           list_type: 'nice'
-        }, false, 'return=representation');
+        }, true, 'return=representation');
         if (inserted && inserted[0]) state.niceList.unshift(inserted[0]);
         document.getElementById('nice-list-input').value = '';
         render();
@@ -5173,7 +5203,7 @@
           if (allItem) Object.assign(allItem, { title, note, priority });
           showToast('Wishlist updated!');
         } else {
-          const inserted = await restReq('POST', 'ss_wishlists', '', { participant_id: state.currentParticipant.id, title, note, priority }, false, 'return=representation');
+          const inserted = await restReq('POST', 'ss_wishlists', '', { participant_id: state.currentParticipant.id, title, note, priority }, true, 'return=representation');
           state.myWishes.push(inserted[0]);
           state.allWishlists.push(inserted[0]);
           showToast('Added to wishlist!');
@@ -5253,7 +5283,8 @@
           return;
         }
       }
-      if (target === 'profile' || target === 'create' || target === 'draw-mode' || target === 'my-events') {
+      const validViews = ['profile', 'notifications', 'naughty', 'help', 'faq', 'gift-prefs', 'settings', 'create', 'draw-mode', 'my-events'];
+      if (validViews.includes(target)) {
         state.view = target;
       } else {
         state.view = 'my-events';
@@ -5368,7 +5399,7 @@
       navigateTo('notifications');
       if (state.sessionUser) {
         const email = state.sessionUser.email.trim().toLowerCase();
-        state.notifications = await restGet('ss_notifications', `select=*&recipient_email=ilike.${encodeURIComponent(email)}&order=created_at.desc&limit=40`).catch(() => state.notifications);
+        state.notifications = await restGet('ss_notifications', `select=*&recipient_email=ilike.${encodeURIComponent(email)}&order=created_at.desc&limit=40`, true).catch(() => state.notifications);
         render();
       }
     });
@@ -5376,7 +5407,7 @@
     document.getElementById('notif-mark-all-btn').addEventListener('click', async () => {
       if (!state.sessionUser) return;
       const email = state.sessionUser.email.trim().toLowerCase();
-      await restReq('PATCH', 'ss_notifications', `recipient_email=ilike.${encodeURIComponent(email)}&is_read=eq.false`, { is_read: true }).catch(() => {});
+      await restReq('PATCH', 'ss_notifications', `recipient_email=ilike.${encodeURIComponent(email)}&is_read=eq.false`, { is_read: true }, true).catch(() => {});
       state.notifications.forEach(n => { n.is_read = true; });
       render();
       showToast('All notifications marked read');
@@ -5440,7 +5471,7 @@
           target_email: targetEmail,
           target_name: targetName,
           list_type: 'naughty'
-        }, false, 'return=representation');
+        }, true, 'return=representation');
         if (inserted && inserted[0]) state.naughtyList.unshift(inserted[0]);
         document.getElementById('naughty-list-input').value = '';
         render();
