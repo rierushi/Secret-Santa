@@ -3773,18 +3773,24 @@
     }
 
     const GIFTR_FAQS = [
-      ['How do I log in without waiting for an email link?', 'Set a 4-digit PIN inside Profile → Settings → Privacy & Security. Next time, tap "Have a 4-digit PIN? Log in with PIN" and use your email or @username.'],
-      ['What is the difference between "Already drew names" and "Draw in the app"?', '"Already drew names" is for groups who picked names in person (e.g. out of a bowl) and just want to track wishlists. "Draw in the app" secretly shuffles everyone with Spin to Reveal and locks matches.'],
-      ['How do Exceptions / Exclusions work?', 'When creating or managing an App Draw event, toggle Exceptions On to prevent specific pairs from drawing each other. Mutual (↔) blocks both ways; One-way (→) only blocks Person A from drawing Person B. You need at least 3 participants.'],
-      ['What happens if a participant joins late with the Event Code?', 'If the event already drew names, the organizer gets a "Reroll Now" alert in Manage Event so they can add exclusions for the newcomer and reshuffle everyone cleanly.'],
-      ['What happens when I remove a participant in Manage Event?', 'If names were already drawn in App Draw mode, removing someone warns you that it will trigger a fresh reroll for remaining participants (or reset to pending if fewer than 3 remain).'],
-      ['How do I stop strangers from joining if an Event Code leaks?', 'In Manage Event, you can Regenerate the Event Code, switch "Who Can Join" to Require My Approval, or Block unwanted users to add them to your Naughty List.'],
-      ['What are the Nice List and Naughty List?', 'Your Nice List saves friends so you can quick-add them when creating events (and shows a Mutual badge if you both added each other). Your Naughty List blocks people from joining any event you organize.'],
-      ['Can other participants see my email address?', 'No. Regular participants only see your display name, @username, gender, and gift preferences. Only the event organizer can view participant email addresses to help manage invites.'],
-      ['Who can see my Secret Santa match?', 'Only you! Matches are protected by row-level security so not even the event organizer can see who drew whom.'],
-      ['How do Budget and Venue Polls work?', 'When creating an event, tap "Turn into Poll" on Budget or Venue and enter 2 or more options. Participants vote inside the event, and the organizer can lock in the winning option at any time.'],
-      ['How do I notify my giftee to add a wishlist?', 'If the person you drew has an empty wishlist, tap "Notify Anonymously" on their card. They will get an in-app notification without knowing who sent it.'],
-      ['How do browser notifications work?', 'Enable "Browser Device Alerts" in Profile → Settings to receive desktop/mobile browser alerts for new notifications while Giftr is open.']
+      ['How do I log in without waiting for an email link?', 'Open Profile, tap your Profile Card at the top, and set a 4-digit PIN under Privacy & Security. Next time, tap "Have a 4-digit PIN? Log in with PIN" and sign in with your email or @username.'],
+      ['What is the difference between "Already drew names" and "Draw in the app"?', '"Already drew names" is for groups who picked names in person (like out of a bowl) and just want to share wishlists. "Draw in the app" secretly shuffles everyone with Spin to Reveal and locks each match so it cannot be changed.'],
+      ['How do Exceptions / Exclusions work (One-way vs. Mutual)?', 'In Draw in the app mode, toggle Exceptions On to stop specific pairs from drawing each other. Mutual (↔) blocks both people from drawing each other; One-way (→) only blocks Person A from drawing Person B. You need at least 3 participants.'],
+      ['Why does an exception show an error when I try to draw?', 'If your rules make a valid Secret Santa impossible (for example, someone is blocked from drawing every other person, or fewer than 3 people remain), Giftr tells you why so you can remove a rule or add another participant.'],
+      ['What happens if someone joins late using the Event Code?', 'If names were already drawn in the app, the organizer sees a "Reroll Now" banner in Manage Event so they can set any new exceptions for the newcomer and reshuffle everyone cleanly.'],
+      ['What happens when the organizer removes a participant?', 'If names were already drawn in App Draw mode, Giftr warns you before removing that it will trigger a fresh reroll for the remaining participants (or reset to pending if fewer than 3 remain).'],
+      ['How do I stop strangers from joining if an Event Code leaks?', 'In Manage Event, you can Edit or Regenerate the Event Code (duplicates already in the system are blocked), switch "Who Can Join" to Require My Approval, or Block an unwanted user to put them on your Naughty List.'],
+      ['How do "Anyone with code" vs. "Require my approval" join settings work?', 'With "Anyone with code", invited friends join immediately when they enter your Event Code. With "Require my approval", newcomers wait in a Pending Requests list inside Manage Event until you tap Approve or Block.'],
+      ['What is the Nice List and the Mutual badge?', 'Your Nice List (under Profile → Nice List) saves friends so you can quick-add them when creating or managing events. When you add someone, they get a notification with an "Add Back to Nice List" button—if both of you add each other, a Mutual badge appears.'],
+      ['What is the Naughty List and how does blocking work?', 'Your Naughty List (under Profile → Naughty List) blocks specific @usernames or emails from joining any event you organize. You can also unblock someone anytime from that page.'],
+      ['Can other participants see my email address?', 'No. Other participants only see your display name, @username, gender, and gift preferences. Only the event organizer can see participant emails in Manage Event to help coordinate invites.'],
+      ['Who can see my Secret Santa match?', 'Only you! Matches are protected by database security rules so not even the event organizer can see who drew whom. In App Draw mode, your match is also locked so nobody can switch names.'],
+      ['How do Budget and Venue Polls work?', 'When creating an event, tap "Turn into Poll" on Budget or Venue and enter 2 or more options (you can remove extra options anytime). Participants vote inside the event, and the organizer can lock in the winner whenever ready.'],
+      ['How do Gift Preferences and Gender work?', 'Open Profile → Gift Preferences to save optional allergies, favorite color, clothing size, and notes. You can also set an optional Gender inside Profile → your Profile Card. Only non-empty fields are shown to whoever draws you.'],
+      ['How do I remind my giftee to add a wishlist?', 'If the person you drew has not added any wishlist items yet, tap "Notify Anonymously" on their match card. They will receive an in-app notification without knowing who sent it.'],
+      ['What shows up in the Notifications bell?', 'Tap the bell icon beside your profile chip to see Nice List add-back requests, join requests (for organizers), join approvals, draw or reroll alerts, and anonymous wishlist nudges.'],
+      ['How do Browser Device Alerts work?', 'Tap your Profile Card → Privacy & Security and enable Browser Device Alerts to receive native phone or desktop browser pop-ups whenever new notifications arrive while Giftr is open.'],
+      ['How do I change my Theme, Dark Mode, or Delete my Account?', 'Open Profile → Theme to switch between Light/Dark mode and 5 color palettes (Evergreen, Cranberry, Winter, Plum, Gold). To delete your account, tap your Profile Card at the top of Profile and scroll to Delete Account.']
     ];
 
     function renderFaqPage() {
@@ -4758,7 +4764,12 @@
         });
         showToast(`${p.name} added to your Nice List!`);
       } catch (err) {
-        showToast('Could not add to Nice List.');
+        const msg = (err && err.message) ? err.message : '';
+        if (msg.toLowerCase().includes('duplicate') || msg.includes('23505')) {
+          showToast('Already on your Nice/Naughty List!');
+        } else {
+          showToast('Could not add to Nice List' + (msg ? ': ' + msg : '.'));
+        }
       }
     });
     document.getElementById('pp-block-naughty-btn').addEventListener('click', () => {
@@ -5258,27 +5269,37 @@
       {
         icon: 'sparkles',
         title: 'Welcome to Giftr!',
-        desc: 'Sign in once with your Email or Username. After your first login, set a 4-Digit PIN in your Profile so you never have to wait for sign-in emails again.'
+        desc: 'Sign in once with your Email or @username. Open Profile and tap your Profile Card at the top to set a 4-Digit PIN so you can log in anytime without waiting for sign-in emails.'
       },
       {
-        icon: 'users',
+        icon: 'calendar-plus',
         title: 'Create or Join Events',
-        desc: 'On My Events, tap "Create an Event" to start a new Secret Santa, or type an Event Code (like SANTA26) under "Join by Event Code" to save it to your list.'
+        desc: 'Tap "Create an Event" to pick a theme, set a budget & venue (or turn them into group polls!), and invite people. Or enter an Event Code like SANTA26 under "Join by Event Code".'
+      },
+      {
+        icon: 'shuffle',
+        title: 'Two Ways to Draw Names',
+        desc: 'Pick "Already drew names" if you drew names in person, or "Draw in the app" to secretly shuffle everyone with Spin to Reveal and optional Exceptions (Mutual ↔ or One-way →) to keep pairs apart.'
       },
       {
         icon: 'eye-off',
-        title: 'Who I Drew (Zero Spoilers)',
-        desc: 'Inside an event, spin to reveal or pick who you drew. Use "Hide/Show" for privacy, collapse the box with the arrow, or tap "Notify Anonymously" if their wishlist is empty.'
+        title: 'Who I Drew & Wishlists',
+        desc: 'Inside an event, reveal your match privately (use Hide/Show so nobody peeks). Add gift ideas with priorities under My Wishlist, or tap "Notify Anonymously" if your match has no wishlist yet.'
       },
       {
-        icon: 'list-checks',
-        title: 'Wishlists & Priorities',
-        desc: 'Add your gift ideas under "My Wishlist" and tag them as High Priority, Medium, or Nice to Have. Tap "All Wishlists" anytime to browse everyone\'s ideas.'
+        icon: 'shield-check',
+        title: 'Organizer Controls',
+        desc: 'Organizers can edit or regenerate leaked Event Codes, require approval before newcomers join, approve or block pending requests, and reroll cleanly if someone joins late or is removed.'
+      },
+      {
+        icon: 'users',
+        title: 'Nice List, Naughty List & Bell',
+        desc: 'Save friends to your Nice List for quick invites (with a Mutual badge when both add each other), block unwanted users on your Naughty List, and tap the Bell icon for alerts & add-back requests.'
       },
       {
         icon: 'sliders-horizontal',
-        title: 'Profile, Preferences & Themes',
-        desc: 'Tap your Profile pill in the top-right to upload a photo, set your gender & gift preferences (allergies, favorite color, size), switch themes/Dark Mode, or replay this tutorial!'
+        title: 'Your Profile Hub',
+        desc: 'Tap your Profile pill anytime to edit Gift Preferences (allergies, size, color), switch Themes & Dark Mode, update your photo/PIN/account, or open Need Help? for this tutorial and FAQs.'
       }
     ];
 
