@@ -397,45 +397,66 @@
     <!-- VIEW 1: CLEAN WHITE LOGIN / SIGN UP PAGE                  -->
     <!-- ========================================================= -->
     <main id="auth-view" class="hidden space-y-5 max-w-md mx-auto">
-      <div class="space-y-4">
+      <!-- Log In Mode (Default) -->
+      <div id="auth-login-panel" class="space-y-4">
         <div>
           <label for="auth-email-input" class="block text-sm font-medium text-slate-700 mb-1.5">Email or Username</label>
           <input id="auth-email-input" type="text" placeholder="you@gmail.com or your username" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
         </div>
 
-        <div id="auth-pin-box" class="hidden space-y-2 pt-1">
-          <label for="auth-pin-input" class="block text-sm font-medium text-slate-700">4-Digit PIN</label>
-          <div class="flex gap-2">
-            <input id="auth-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-            <button id="auth-pin-login-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm transition">
-              Log In
-            </button>
-          </div>
+        <div>
+          <label for="auth-pin-input" class="block text-sm font-medium text-slate-700 mb-1.5">4-Digit PIN</label>
+          <input id="auth-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
 
-        <button id="auth-send-link-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
-          <i data-lucide="mail" class="w-4 h-4"></i>
-          <span>Continue with Email Link</span>
+        <button id="auth-pin-login-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4"></i>
+          <span>Log In</span>
         </button>
 
         <div class="text-center">
-          <button id="toggle-auth-pin-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-700 hover:text-slate-900">
-            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-            <span id="toggle-auth-pin-label">Have a 4-digit PIN? Log in with PIN</span>
+          <button id="auth-send-link-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full glass-pill text-xs font-semibold text-slate-700 hover:text-slate-900">
+            <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+            <span>Send verification email instead</span>
           </button>
         </div>
-
-        <p id="auth-error" class="hidden text-xs text-rose-600 font-medium bg-rose-50 border border-rose-200 rounded-xl p-3"></p>
-
-        <div id="auth-sent-box" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
-          <p class="text-sm font-semibold text-emerald-800">Check your inbox!</p>
-          <p class="text-xs text-emerald-900">We sent a sign-in link to <strong id="auth-sent-email"></strong>. Tap <strong>Sign in</strong> (and open in Chrome) to stay logged in.</p>
-        </div>
-
-        <p class="text-[11px] text-slate-400 text-center">
-          Stay logged in on this device so you only need to verify once.
-        </p>
       </div>
+
+      <!-- Sign Up Mode (New Users) -->
+      <div id="auth-signup-panel" class="hidden space-y-4">
+        <button id="auth-back-login-btn" type="button" class="inline-flex items-center gap-1 px-3 py-1 rounded-full glass-pill text-xs font-semibold text-slate-700">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Back to Log In</span>
+        </button>
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Create your Giftr account</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Verify your email once, then you'll pick your @username and 4-digit PIN.</p>
+        </div>
+        <div>
+          <label for="auth-signup-email-input" class="block text-sm font-medium text-slate-700 mb-1.5">Email Address</label>
+          <input id="auth-signup-email-input" type="email" placeholder="you@gmail.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
+        </div>
+        <button id="auth-signup-send-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="mail" class="w-4 h-4"></i>
+          <span>Send Verification Email</span>
+        </button>
+      </div>
+
+      <p id="auth-error" class="hidden text-xs text-rose-600 font-medium bg-rose-50 border border-rose-200 rounded-xl p-3"></p>
+
+      <div id="auth-sent-box" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+        <p class="text-sm font-semibold text-emerald-800">Check your inbox!</p>
+        <p class="text-xs text-emerald-900">We sent a sign-in link to <strong id="auth-sent-email"></strong>. Tap <strong>Sign in</strong> (and open in Chrome) to continue.</p>
+      </div>
+
+      <div id="auth-signup-footer" class="pt-3 border-t border-slate-200/70 flex items-center justify-center gap-2 text-xs text-slate-500">
+        <span>New to Giftr?</span>
+        <button id="auth-go-signup-btn" type="button" class="px-3.5 py-1.5 rounded-full glass-pill font-semibold text-emerald-700 hover:scale-[1.02] transition">Sign Up</button>
+      </div>
+
+      <p class="text-[11px] text-slate-400 text-center">
+        Stay logged in on this device so you only need to verify once.
+      </p>
     </main>
 
     <!-- ========================================================= -->
@@ -787,6 +808,20 @@
       </div>
       <div class="glass-box p-5 rounded-2xl border border-slate-200/80 space-y-3">
         <h2 class="text-base font-bold text-slate-900">Notifications</h2>
+        <div id="notif-enable-banner" class="hidden p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <i data-lucide="bell-ring" class="w-4 h-4"></i>
+            </div>
+            <p class="text-xs text-slate-700 leading-snug">Turn on browser alerts for draws &amp; wishlist updates.</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="notif-banner-enable-btn" type="button" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold">Enable</button>
+            <button id="notif-banner-dismiss-btn" type="button" class="w-7 h-7 rounded-full glass-pill text-slate-500 hover:text-slate-800 flex items-center justify-center" aria-label="Dismiss notification prompt">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
         <ul id="notifications-list" class="space-y-2.5"></ul>
         <p id="notifications-empty" class="text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 rounded-xl">
           You're all caught up! No notifications yet.
@@ -1360,9 +1395,21 @@
         <button id="late-joiner-reroll-btn" type="button" class="px-3 py-1.5 rounded-full bg-amber-600 text-white text-[11px] font-semibold shrink-0">Reroll Now</button>
       </div>
 
-      <!-- 2. Invite & Access Control -->
-      <div class="glass-box p-5 rounded-2xl border border-slate-200/80 space-y-4">
-        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide">Invite &amp; Access</h3>
+      <!-- 2. Invite & Access Control (Collapsible, defaults to collapsed) -->
+      <div class="glass-box rounded-2xl border border-slate-200/80 overflow-hidden">
+        <button id="toggle-manage-invite-btn" type="button" class="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/60 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-slate-900">Invite &amp; Access</p>
+              <p id="manage-invite-summary" class="text-[11px] text-slate-500">Event code &amp; who can join</p>
+            </div>
+          </div>
+          <i id="manage-invite-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0"></i>
+        </button>
+        <div id="manage-invite-body" class="hidden px-4 pb-4 pt-3 border-t border-slate-200/60 space-y-4">
         <div>
           <label for="edit-event-code" class="block text-xs font-medium text-slate-700 mb-1">Event Code <span class="text-slate-400 font-normal">(change or regenerate if leaked)</span></label>
           <div class="flex gap-2 items-center">
@@ -1380,12 +1427,25 @@
             <button id="edit-join-approval-btn" type="button" class="px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-700">Require approval</button>
           </div>
         </div>
+        </div>
       </div>
 
-      <!-- 3. Participants & Draw Rules -->
-      <div class="glass-box p-5 rounded-2xl border border-slate-200/80 space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide">Participants &amp; Draw</h3>
+      <!-- 3. Participants & Draw Rules (Collapsible, defaults to collapsed) -->
+      <div class="glass-box rounded-2xl border border-slate-200/80 overflow-hidden">
+        <button id="toggle-manage-participants-btn" type="button" class="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/60 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <i data-lucide="users" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-slate-900">Participants &amp; Draw</p>
+              <p id="manage-participants-summary" class="text-[11px] text-slate-500">Add, merge, exclusions &amp; draw</p>
+            </div>
+          </div>
+          <i id="manage-participants-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0"></i>
+        </button>
+        <div id="manage-participants-body" class="hidden px-4 pb-4 pt-3 border-t border-slate-200/60 space-y-4">
+        <div class="flex items-center justify-end">
           <span class="text-[11px] text-slate-500">Tap name for profile</span>
         </div>
 
@@ -1443,6 +1503,7 @@
             <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
             <span>Convert &amp; Draw in App</span>
           </button>
+        </div>
         </div>
       </div>
 
@@ -2012,6 +2073,81 @@
   </div>
 
   <!-- M3 EXPRESSIVE INTERACTIVE TUTORIAL MODAL -->
+
+  <!-- 3-Step First-Login Onboarding Modal -->
+  <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-box bg-white rounded-3xl border border-slate-200 max-w-md w-full p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span id="ob-step-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Step 1 of 3</span>
+        <span class="text-[11px] font-medium text-slate-400">Welcome to Giftr</span>
+      </div>
+
+      <!-- Step 1: Required Username & 4-Digit PIN -->
+      <div id="ob-step-1" class="space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Set up your account</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Pick a username for friends to find you and a 4-digit PIN for instant login.</p>
+        </div>
+        <div>
+          <label for="ob-username" class="block text-xs font-semibold text-slate-700 mb-1">Username <span class="text-rose-500">*</span></label>
+          <input id="ob-username" type="text" maxlength="20" placeholder="e.g. riel" class="w-full rounded-xl border border-slate-300 bg-white/95 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <p id="ob-username-preview" class="text-[11px] text-slate-400 mt-1">Friends can add you with <span class="font-semibold text-emerald-700">@username</span></p>
+        </div>
+        <div>
+          <label for="ob-pin" class="block text-xs font-semibold text-slate-700 mb-1">4-Digit Login PIN <span class="text-rose-500">*</span></label>
+          <input id="ob-pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full rounded-xl border border-slate-300 bg-white/95 px-3.5 py-2.5 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <p id="ob-step1-err" class="hidden text-xs text-rose-600 font-medium"></p>
+        <button id="ob-step1-next-btn" type="button" class="w-full py-3 px-4 rounded-full bg-emerald-600 text-white text-sm font-semibold shadow-sm">Continue</button>
+      </div>
+
+      <!-- Step 2: Optional Gift Preferences -->
+      <div id="ob-step-2" class="hidden space-y-3.5">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Gift preferences</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Optional—helps your Secret Santa pick the right gift. You can edit this anytime in Profile.</p>
+        </div>
+        <div>
+          <label for="ob-allergies" class="block text-xs font-medium text-slate-700 mb-1">Allergies / Dietary</label>
+          <input id="ob-allergies" type="text" placeholder="e.g., No nuts, lactose-free" class="w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-2 text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="ob-fav-color" class="block text-xs font-medium text-slate-700 mb-1">Favorite Color</label>
+            <input id="ob-fav-color" type="text" placeholder="e.g., Sage green" class="w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label for="ob-clothing-size" class="block text-xs font-medium text-slate-700 mb-1">Clothing Size</label>
+            <input id="ob-clothing-size" type="text" placeholder="e.g., M / US 8" class="w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div>
+          <label for="ob-other-notes" class="block text-xs font-medium text-slate-700 mb-1">Other Notes</label>
+          <input id="ob-other-notes" type="text" placeholder="e.g., Loves iced coffee &amp; stationery" class="w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-2 text-xs" />
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button id="ob-step2-skip-btn" type="button" class="py-2.5 px-4 rounded-full glass-pill text-xs font-semibold text-slate-600">Skip for now</button>
+          <button id="ob-step2-next-btn" type="button" class="flex-1 py-2.5 px-4 rounded-full bg-emerald-600 text-white text-sm font-semibold shadow-sm">Save &amp; Continue</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Optional Browser Notifications -->
+      <div id="ob-step-3" class="hidden space-y-4 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+          <i data-lucide="bell-ring" class="w-7 h-7"></i>
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-lg font-extrabold text-slate-900">Stay in the loop</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">Turn on browser alerts so you know right away when names are drawn, someone asks to join, or your Santa checks your wishlist.</p>
+        </div>
+        <div class="flex flex-col gap-2 pt-1">
+          <button id="ob-enable-notif-btn" type="button" class="w-full py-3 px-4 rounded-full bg-emerald-600 text-white text-sm font-semibold shadow-sm">Enable Notifications</button>
+          <button id="ob-step3-skip-btn" type="button" class="w-full py-2.5 px-4 rounded-full glass-pill text-xs font-semibold text-slate-600">Not now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="tutorial-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-box w-full max-w-md p-6 sm:p-7 space-y-5 shadow-2xl">
       <div class="flex items-center justify-between gap-2">
@@ -2096,6 +2232,9 @@
       addedMeProfiles: {},
       niceModalTarget: null,
       themeCollapsed: true,
+      needsOnboarding: false,
+      manageInviteCollapsed: true,
+      manageParticipantsCollapsed: true,
       manageDetailsCollapsed: true,
       mutualNiceEmails: new Set(),
       notifications: [],
@@ -2478,6 +2617,7 @@
       maybeFireBrowserNotifications(state.notifications);
       state.pendingEventIds = new Set((participantRows || []).filter(r => r.status === 'pending').map(r => r.event_id));
 
+      state.needsOnboarding = !(profileRows && profileRows[0] && profileRows[0].username);
       if (profileRows && profileRows.length > 0) {
         const pr = profileRows[0];
         state.myUsername = pr.username || null;
@@ -3213,6 +3353,26 @@
       );
 
       document.getElementById('open-manage-event-btn').classList.toggle('hidden', !isOrganizer);
+      document.getElementById('manage-invite-body').classList.toggle('hidden', state.manageInviteCollapsed);
+      const miChev = document.getElementById('manage-invite-chevron');
+      if (miChev) miChev.setAttribute('data-lucide', state.manageInviteCollapsed ? 'chevron-down' : 'chevron-up');
+      const miSum = document.getElementById('manage-invite-summary');
+      if (miSum && ev) {
+        const codeTxt = (document.getElementById('edit-event-code').value || ev.event_code || 'No code').toUpperCase();
+        const polTxt = state.editJoinPolicy === 'approval' ? 'Require approval' : 'Anyone with code';
+        miSum.textContent = `Code: ${codeTxt} · ${polTxt}`;
+      }
+
+      document.getElementById('manage-participants-body').classList.toggle('hidden', state.manageParticipantsCollapsed);
+      const mpChev = document.getElementById('manage-participants-chevron');
+      if (mpChev) mpChev.setAttribute('data-lucide', state.manageParticipantsCollapsed ? 'chevron-down' : 'chevron-up');
+      const mpSum = document.getElementById('manage-participants-summary');
+      if (mpSum && ev) {
+        const pCount = state.editDraftParticipants.filter(p => p.status !== 'pending' && p.status !== 'blocked').length;
+        const drawTxt = ev.drawn_at ? 'Drawn' : (ev.draw_mode === 'manual' ? 'Manual pick' : 'Not drawn yet');
+        mpSum.textContent = `${pCount} participant${pCount === 1 ? '' : 's'} · ${drawTxt}`;
+      }
+
       document.getElementById('manage-details-body').classList.toggle('hidden', state.manageDetailsCollapsed);
       const mdChev = document.getElementById('manage-details-chevron');
       if (mdChev) mdChev.setAttribute('data-lucide', state.manageDetailsCollapsed ? 'chevron-down' : 'chevron-up');
@@ -4299,7 +4459,13 @@
       });
     }
 
+    const NOTIF_BANNER_DISMISSED_KEY = 'giftr_notif_banner_dismissed_v1';
     function renderNotificationsPage() {
+      const bannerEl = document.getElementById('notif-enable-banner');
+      if (bannerEl) {
+        const canAsk = ('Notification' in window) && Notification.permission === 'default' && !localStorage.getItem(NOTIF_BANNER_DISMISSED_KEY);
+        bannerEl.classList.toggle('hidden', !canAsk);
+      }
       const ul = document.getElementById('notifications-list');
       const empty = document.getElementById('notifications-empty');
       ul.innerHTML = '';
@@ -4502,17 +4668,19 @@
     // =========================================================
     // AUTH & HOME LISTENERS
     // =========================================================
-    document.getElementById('toggle-auth-pin-btn').addEventListener('click', () => {
-      const box = document.getElementById('auth-pin-box');
-      const showing = !box.classList.contains('hidden');
-      box.classList.toggle('hidden', showing);
-      document.getElementById('toggle-auth-pin-label').textContent = showing
-        ? 'Have a 4-digit PIN? Log in with PIN'
-        : 'Hide PIN box';
-    });
+    function setAuthMode(mode) {
+      const isSignup = mode === 'signup';
+      document.getElementById('auth-login-panel').classList.toggle('hidden', isSignup);
+      document.getElementById('auth-signup-panel').classList.toggle('hidden', !isSignup);
+      document.getElementById('auth-signup-footer').classList.toggle('hidden', isSignup);
+      document.getElementById('auth-error').classList.add('hidden');
+      document.getElementById('auth-sent-box').classList.add('hidden');
+    }
 
-    document.getElementById('auth-send-link-btn').addEventListener('click', async () => {
-      const rawId = document.getElementById('auth-email-input').value.trim();
+    document.getElementById('auth-go-signup-btn').addEventListener('click', () => setAuthMode('signup'));
+    document.getElementById('auth-back-login-btn').addEventListener('click', () => setAuthMode('login'));
+
+    async function sendMagicLinkEmail(rawId, btn, defaultInnerHtml) {
       const errEl = document.getElementById('auth-error');
       const sentBox = document.getElementById('auth-sent-box');
       errEl.classList.add('hidden');
@@ -4522,7 +4690,6 @@
         errEl.classList.remove('hidden');
         return;
       }
-      const btn = document.getElementById('auth-send-link-btn');
       btn.disabled = true;
       btn.textContent = 'Sending...';
       try {
@@ -4532,15 +4699,39 @@
         if (error) throw error;
         document.getElementById('auth-sent-email').textContent = email;
         sentBox.classList.remove('hidden');
-        showToast('Sign-in link sent!');
+        showToast('Verification link sent!');
       } catch (err) {
         errEl.textContent = err.message || 'Could not send email.';
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="mail" class="w-4 h-4"></i><span>Continue with Email Link</span>';
+        btn.innerHTML = defaultInnerHtml;
         if (window.lucide) window.lucide.createIcons();
       }
+    }
+
+    document.getElementById('auth-send-link-btn').addEventListener('click', () => {
+      const rawId = document.getElementById('auth-email-input').value.trim();
+      sendMagicLinkEmail(
+        rawId,
+        document.getElementById('auth-send-link-btn'),
+        '<i data-lucide="mail" class="w-3.5 h-3.5"></i><span>Send verification email instead</span>'
+      );
+    });
+
+    document.getElementById('auth-signup-send-btn').addEventListener('click', () => {
+      const rawEmail = document.getElementById('auth-signup-email-input').value.trim();
+      if (!rawEmail || !rawEmail.includes('@')) {
+        const errEl = document.getElementById('auth-error');
+        errEl.textContent = 'Please enter a valid email address.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      sendMagicLinkEmail(
+        rawEmail,
+        document.getElementById('auth-signup-send-btn'),
+        '<i data-lucide="mail" class="w-4 h-4"></i><span>Send Verification Email</span>'
+      );
     });
 
     document.getElementById('auth-pin-login-btn').addEventListener('click', async () => {
@@ -4555,7 +4746,7 @@
       }
       const btn = document.getElementById('auth-pin-login-btn');
       btn.disabled = true;
-      btn.textContent = '...';
+      btn.textContent = 'Logging in...';
       try {
         const email = await resolveLoginEmail(rawId);
         const { data, error } = await withTimeout(sb.auth.signInWithPassword({ email, password: 'SS_PIN_' + pin }), 10000);
@@ -4570,13 +4761,15 @@
           state.view = 'my-events';
           render();
         }
+        maybeStartOnboardingOrTutorial();
         showToast('Logged in with PIN!');
       } catch (err) {
         errEl.textContent = 'Incorrect email/username or PIN.';
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Log In';
+        btn.innerHTML = '<i data-lucide="key-round" class="w-4 h-4"></i><span>Log In</span>';
+        if (window.lucide) window.lucide.createIcons();
       }
     });
 
@@ -5049,6 +5242,8 @@
       state.editDraftParticipants = [...state.participants];
       state.editExclusions = Array.isArray(state.selectedEvent.exclusions) ? [...state.selectedEvent.exclusions] : [];
       state.editJoinPolicy = state.selectedEvent.join_policy === 'approval' ? 'approval' : 'open';
+      state.manageInviteCollapsed = true;
+      state.manageParticipantsCollapsed = true;
       state.manageDetailsCollapsed = true;
       navigateTo('manage-event');
     });
@@ -5056,6 +5251,16 @@
     document.getElementById('close-manage-event-btn').addEventListener('click', () => {
       document.getElementById('delete-event-confirm-box').classList.add('hidden');
       navigateTo('portal');
+    });
+
+    document.getElementById('toggle-manage-invite-btn').addEventListener('click', () => {
+      state.manageInviteCollapsed = !state.manageInviteCollapsed;
+      render();
+    });
+
+    document.getElementById('toggle-manage-participants-btn').addEventListener('click', () => {
+      state.manageParticipantsCollapsed = !state.manageParticipantsCollapsed;
+      render();
     });
 
     document.getElementById('toggle-manage-details-btn').addEventListener('click', () => {
@@ -6366,13 +6571,157 @@
       }
     });
 
-    loadThemeSettings();
-    initApp().then(() => {
+    function showOnboardingStep(step) {
+      document.getElementById('ob-step-badge').textContent = `Step ${step} of 3`;
+      document.getElementById('ob-step-1').classList.toggle('hidden', step !== 1);
+      document.getElementById('ob-step-2').classList.toggle('hidden', step !== 2);
+      document.getElementById('ob-step-3').classList.toggle('hidden', step !== 3);
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function openOnboardingModal() {
+      document.getElementById('ob-username').value = '';
+      document.getElementById('ob-pin').value = '';
+      document.getElementById('ob-step1-err').classList.add('hidden');
+      document.getElementById('ob-allergies').value = (state.myPrefs && state.myPrefs.allergies) || '';
+      document.getElementById('ob-fav-color').value = (state.myPrefs && state.myPrefs.fav_color) || '';
+      document.getElementById('ob-clothing-size').value = (state.myPrefs && state.myPrefs.clothing_size) || '';
+      document.getElementById('ob-other-notes').value = (state.myPrefs && state.myPrefs.other_notes) || '';
+      showOnboardingStep(1);
+      document.getElementById('onboarding-modal').classList.remove('hidden');
+    }
+
+    function finishOnboarding() {
+      state.needsOnboarding = false;
+      document.getElementById('onboarding-modal').classList.add('hidden');
+      render();
       try {
         if (!localStorage.getItem(TUTORIAL_KEY)) {
           openTutorial();
         }
       } catch (e) {}
+    }
+
+    function maybeStartOnboardingOrTutorial() {
+      if (!state.sessionUser) return;
+      if (state.needsOnboarding) {
+        openOnboardingModal();
+      } else {
+        try {
+          if (!localStorage.getItem(TUTORIAL_KEY)) {
+            openTutorial();
+          }
+        } catch (e) {}
+      }
+    }
+
+    document.getElementById('ob-username').addEventListener('input', (e) => {
+      const clean = e.target.value.trim().toLowerCase().replace(/^@/, '');
+      const prev = document.getElementById('ob-username-preview');
+      prev.innerHTML = clean
+        ? `Friends can add you with <span class="font-semibold text-emerald-700">@${clean}</span>`
+        : 'Friends can add you with <span class="font-semibold text-emerald-700">@username</span>';
+    });
+
+    document.getElementById('ob-step1-next-btn').addEventListener('click', async () => {
+      const username = document.getElementById('ob-username').value.trim().toLowerCase().replace(/^@/, '');
+      const pin = document.getElementById('ob-pin').value.trim();
+      const errEl = document.getElementById('ob-step1-err');
+      errEl.classList.add('hidden');
+      if (!username || !/^[a-z0-9_]{2,20}$/.test(username)) {
+        errEl.textContent = 'Username must be 2–20 letters, numbers, or underscores.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!/^\d{4}$/.test(pin)) {
+        errEl.textContent = 'Enter a 4-digit numeric PIN.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const btn = document.getElementById('ob-step1-next-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      try {
+        const existing = await restGet('ss_profiles', `select=email&username=ilike.${encodeURIComponent(username)}&limit=1`).catch(() => []);
+        const myEmail = state.sessionUser.email.toLowerCase();
+        if (existing && existing[0] && existing[0].email.toLowerCase() !== myEmail) {
+          throw new Error(`"@${username}" is already taken. Try another one.`);
+        }
+        await restReq('POST', 'ss_profiles', 'on_conflict=email', {
+          email: myEmail,
+          username,
+          avatar_url: state.myAvatarUrl
+        }, false, 'resolution=merge-duplicates');
+        const { error: pinErr } = await withTimeout(sb.auth.updateUser({ password: 'SS_PIN_' + pin }), 8000);
+        if (pinErr) throw pinErr;
+        state.myUsername = username;
+        render();
+        showOnboardingStep(2);
+      } catch (err) {
+        errEl.textContent = err.message || 'Could not save account details.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Continue';
+      }
+    });
+
+    document.getElementById('ob-step2-skip-btn').addEventListener('click', () => showOnboardingStep(3));
+    document.getElementById('ob-step2-next-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('ob-step2-next-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      try {
+        const prefs = {
+          allergies: document.getElementById('ob-allergies').value.trim() || null,
+          fav_color: document.getElementById('ob-fav-color').value.trim() || null,
+          clothing_size: document.getElementById('ob-clothing-size').value.trim() || null,
+          other_notes: document.getElementById('ob-other-notes').value.trim() || null
+        };
+        await saveProfileFields(prefs);
+        state.myPrefs = {
+          allergies: prefs.allergies || '',
+          fav_color: prefs.fav_color || '',
+          clothing_size: prefs.clothing_size || '',
+          other_notes: prefs.other_notes || ''
+        };
+      } catch (e) {}
+      finally {
+        btn.disabled = false;
+        btn.textContent = 'Save & Continue';
+      }
+      showOnboardingStep(3);
+    });
+
+    document.getElementById('ob-enable-notif-btn').addEventListener('click', async () => {
+      if ('Notification' in window) {
+        try {
+          const perm = await Notification.requestPermission();
+          if (perm === 'granted') showToast('Browser alerts enabled!');
+        } catch (e) {}
+      }
+      finishOnboarding();
+    });
+    document.getElementById('ob-step3-skip-btn').addEventListener('click', finishOnboarding);
+
+    document.getElementById('notif-banner-enable-btn').addEventListener('click', async () => {
+      if (!('Notification' in window)) return;
+      const perm = await Notification.requestPermission();
+      renderNotificationsPage();
+      renderProfile();
+      if (perm === 'granted') showToast('Browser alerts enabled!');
+      else showToast('Browser alert permission: ' + perm);
+    });
+
+    document.getElementById('notif-banner-dismiss-btn').addEventListener('click', () => {
+      try { localStorage.setItem(NOTIF_BANNER_DISMISSED_KEY, 'true'); } catch (e) {}
+      renderNotificationsPage();
+      showToast('No worries! You can turn on browser alerts anytime in Profile → Account & Privacy.');
+    });
+
+    loadThemeSettings();
+    initApp().then(() => {
+      maybeStartOnboardingOrTutorial();
     });
   </script>
 </body>
