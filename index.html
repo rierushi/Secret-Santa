@@ -2383,7 +2383,12 @@
     async function joinEventByCode(rawCode, openImmediately) {
       const code = rawCode.trim().toUpperCase();
       if (!code || !state.sessionUser) return;
-      const foundEvents = await restGet('ss_events', `select=*&or=(event_code.eq.${encodeURIComponent(code)},id.eq.${encodeURIComponent(rawCode.trim())})&limit=1`).catch(() => []);
+      const trimmedRaw = rawCode.trim();
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmedRaw);
+      const evQuery = isUuid
+        ? `select=*&id=eq.${encodeURIComponent(trimmedRaw)}&limit=1`
+        : `select=*&event_code=ilike.${encodeURIComponent(code)}&limit=1`;
+      const foundEvents = await restGet('ss_events', evQuery).catch(() => []);
       if (!foundEvents || foundEvents.length === 0) throw new Error('No event found with that code.');
 
       const ev = foundEvents[0];
