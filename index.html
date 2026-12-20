@@ -2074,6 +2074,46 @@
 
   <!-- M3 EXPRESSIVE INTERACTIVE TUTORIAL MODAL -->
 
+
+  <!-- Post-Event "Still Ongoing" Modal (Reschedule or Snooze 24h) -->
+  <div id="still-ongoing-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-box bg-white rounded-3xl border border-slate-200 max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Still ongoing?</h3>
+          <p id="so-event-name" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button id="so-close-btn" type="button" class="w-7 h-7 rounded-full glass-pill text-slate-500 flex items-center justify-center shrink-0" aria-label="Close">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-200/80 space-y-3">
+        <p class="text-xs font-bold text-slate-800">Update date &amp; time</p>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="so-date-input" class="block text-[11px] font-medium text-slate-600 mb-1">New Date</label>
+            <input id="so-date-input" type="date" class="w-full rounded-xl border border-slate-300 bg-white/95 px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label for="so-time-input" class="block text-[11px] font-medium text-slate-600 mb-1">Time (optional)</label>
+            <input id="so-time-input" type="time" class="w-full rounded-xl border border-slate-300 bg-white/95 px-2.5 py-2 text-xs" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
+          <input id="so-notify-check" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+          <span>Notify participants about the new date</span>
+        </label>
+        <button id="so-save-date-btn" type="button" class="w-full py-2.5 px-4 rounded-full bg-emerald-600 text-white text-xs font-semibold">Save New Date</button>
+      </div>
+
+      <button id="so-snooze-btn" type="button" class="w-full py-2.5 px-4 rounded-full glass-pill text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5">
+        <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-700"></i>
+        <span>Just snooze 24 hours</span>
+      </button>
+    </div>
+  </div>
+
   <!-- 3-Step First-Login Onboarding Modal -->
   <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-box bg-white rounded-3xl border border-slate-200 max-w-md w-full p-6 space-y-5 shadow-2xl">
@@ -2608,6 +2648,92 @@
       } catch (e) {}
     }
 
+    async function notifyEventParticipants(ev, payload) {
+      if (!ev || !ev.id) return;
+      try {
+        const parts = await restGet('ss_participants', `select=email,status&event_id=eq.${encodeURIComponent(ev.id)}&email=not.is.null`).catch(() => []);
+        const myEm = state.sessionUser && state.sessionUser.email ? state.sessionUser.email.toLowerCase() : '';
+        const seen = new Set();
+        const targets = (parts || []).filter(p => {
+          const em = (p.email || '').trim().toLowerCase();
+          if (!em || em === myEm || seen.has(em) || p.status === 'pending' || p.status === 'blocked') return false;
+          seen.add(em);
+          return true;
+        });
+        await Promise.all(targets.map(p => createNotification({
+          recipient_email: p.email,
+          type: payload.type || 'info',
+          title: payload.title,
+          body: payload.body || '',
+          event_id: ev.id
+        })));
+      } catch (e) {}
+    }
+
+    function getEventTargetTimestamp(ev) {
+      if (!ev || !ev.event_date) return null;
+      const parts = String(ev.event_date).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return null;
+      let hh = 23, mm = 59;
+      if (ev.event_time && /^\d{1,2}:\d{2}/.test(ev.event_time)) {
+        const t = ev.event_time.split(':').map(Number);
+        hh = t[0]; mm = t[1];
+      }
+      return new Date(parts[0], parts[1] - 1, parts[2], hh, mm, 0).getTime();
+    }
+
+    async function maybeCreatePostEventCheckins() {
+      if (!state.sessionUser || !state.sessionUser.email) return;
+      const myEm = state.sessionUser.email.trim().toLowerCase();
+      const now = Date.now();
+      let createdAny = false;
+
+      for (const ev of state.myEvents) {
+        if (!ev || !ev.id) continue;
+        if (ev.status === 'completed' || ev.status === 'cancelled') continue;
+        if (!ev.organizer_email || ev.organizer_email.trim().toLowerCase() !== myEm) continue;
+        const dueMs = getEventTargetTimestamp(ev);
+        if (!dueMs || now < dueMs) continue;
+
+        const snoozeKey = 'giftr_post_event_snooze_' + ev.id;
+        let snoozeUntil = 0;
+        try { snoozeUntil = Number(localStorage.getItem(snoozeKey) || 0); } catch (e) {}
+        if (snoozeUntil > now) continue;
+
+        const hasUnread = state.notifications.some(n => n.type === 'post_event_checkin' && n.event_id === ev.id && !n.is_read);
+        if (hasUnread) continue;
+
+        const lastKey = 'giftr_post_event_sent_' + ev.id;
+        let lastTag = '';
+        try { lastTag = localStorage.getItem(lastKey) || ''; } catch (e) {}
+        const curTag = `${ev.event_date || ''}|${ev.event_time || ''}`;
+        if (lastTag === curTag && (!snoozeUntil || snoozeUntil > now)) continue;
+
+        try {
+          await restReq('POST', 'ss_notifications', '', {
+            recipient_email: myEm,
+            sender_email: myEm,
+            sender_name: 'Giftr',
+            type: 'post_event_checkin',
+            title: `How did ${ev.name} go?`,
+            body: 'Looks like your exchange date has passed. Ready to wrap it up?',
+            event_id: ev.id,
+            is_read: false
+          }, true);
+          try {
+            localStorage.setItem(lastKey, curTag);
+            localStorage.removeItem(snoozeKey);
+          } catch (e) {}
+          createdAny = true;
+        } catch (e) {}
+      }
+
+      if (createdAny) {
+        state.notifications = await restGet('ss_notifications', `select=*&recipient_email=ilike.${encodeURIComponent(myEm)}&order=created_at.desc&limit=40`, true).catch(() => state.notifications);
+        maybeFireBrowserNotifications(state.notifications);
+      }
+    }
+
     async function loadMyEvents() {
       if (!state.sessionUser || !state.sessionUser.email) {
         state.myEvents = [];
@@ -2672,6 +2798,7 @@
       }
       const idList = Array.from(eventIds).map(id => encodeURIComponent(id)).join(',');
       state.myEvents = await restGet('ss_events', `select=*&id=in.(${idList})&order=created_at.desc`) || [];
+      await maybeCreatePostEventCheckins();
     }
 
     async function joinEventByCode(rawCode, openImmediately) {
@@ -3135,8 +3262,8 @@
       ul.innerHTML = '';
       archUl.innerHTML = '';
 
-      const activeEvents = state.myEvents.filter(e => e.status !== 'completed');
-      const archivedEvents = state.myEvents.filter(e => e.status === 'completed');
+      const activeEvents = state.myEvents.filter(e => e.status !== 'completed' && e.status !== 'cancelled');
+      const archivedEvents = state.myEvents.filter(e => e.status === 'completed' || e.status === 'cancelled');
 
       emptyEl.classList.toggle('hidden', activeEvents.length > 0);
       archWrap.classList.toggle('hidden', archivedEvents.length === 0);
@@ -3150,7 +3277,7 @@
         left.className = 'min-w-0';
         const title = document.createElement('p');
         title.className = 'text-sm font-bold text-slate-900 truncate';
-        title.textContent = ev.name;
+        title.textContent = ev.status === 'cancelled' ? `${ev.name} (Cancelled)` : ev.name;
         const meta = document.createElement('p');
         meta.className = 'text-xs text-slate-500 mt-0.5 truncate';
         const info = formatEventMeta(ev);
@@ -4518,6 +4645,83 @@
 
         const actions = document.createElement('div');
         actions.className = 'flex items-center gap-2 flex-wrap';
+        if (n.type === 'post_event_checkin' && n.event_id) {
+          const ev = state.myEvents.find(e => e.id === n.event_id);
+          if (ev && ev.status === 'completed') {
+            const donePill = document.createElement('span');
+            donePill.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold';
+            donePill.textContent = '✓ Completed';
+            actions.appendChild(donePill);
+          } else if (ev && ev.status === 'cancelled') {
+            const cancPill = document.createElement('span');
+            cancPill.className = 'px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-[11px] font-semibold';
+            cancPill.textContent = 'Cancelled';
+            actions.appendChild(cancPill);
+          } else if (ev) {
+            const compBtn = document.createElement('button');
+            compBtn.type = 'button';
+            compBtn.className = 'px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold';
+            compBtn.textContent = 'Mark Completed';
+            compBtn.addEventListener('click', async () => {
+              compBtn.disabled = true;
+              compBtn.textContent = 'Completing...';
+              try {
+                await restReq('PATCH', 'ss_events', `id=eq.${encodeURIComponent(ev.id)}`, { status: 'completed' });
+                ev.status = 'completed';
+                await notifyEventParticipants(ev, {
+                  type: 'event_completed',
+                  title: `${ev.name} is officially wrapped!`,
+                  body: 'Hope you loved your gift! Tap to view your event recap or add friends to your Nice List for next year.'
+                });
+                await restReq('PATCH', 'ss_notifications', `id=eq.${encodeURIComponent(n.id)}`, { is_read: true }, true).catch(() => {});
+                n.is_read = true;
+                state.selectedEvent = ev;
+                render();
+                document.getElementById('celebrate-complete-modal').classList.remove('hidden');
+                if (window.confetti) window.confetti({ particleCount: 95, spread: 80, origin: { y: 0.55 } });
+              } catch (err) {
+                showToast('Could not mark completed.');
+                compBtn.disabled = false;
+                compBtn.textContent = 'Mark Completed';
+              }
+            });
+
+            const cancBtn = document.createElement('button');
+            cancBtn.type = 'button';
+            cancBtn.className = 'px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold';
+            cancBtn.textContent = 'Event Cancelled';
+            cancBtn.addEventListener('click', async () => {
+              if (!window.confirm(`Mark "${ev.name}" as cancelled and notify participants?`)) return;
+              cancBtn.disabled = true;
+              try {
+                await restReq('PATCH', 'ss_events', `id=eq.${encodeURIComponent(ev.id)}`, { status: 'cancelled' });
+                ev.status = 'cancelled';
+                await notifyEventParticipants(ev, {
+                  type: 'event_cancelled',
+                  title: `${ev.name} was cancelled`,
+                  body: 'The organizer marked this exchange as cancelled. Thanks for joining!'
+                });
+                await restReq('PATCH', 'ss_notifications', `id=eq.${encodeURIComponent(n.id)}`, { is_read: true }, true).catch(() => {});
+                n.is_read = true;
+                render();
+                showToast('Event marked cancelled.');
+              } catch (err) {
+                showToast('Could not cancel event.');
+                cancBtn.disabled = false;
+              }
+            });
+
+            const ongBtn = document.createElement('button');
+            ongBtn.type = 'button';
+            ongBtn.className = 'px-3 py-1 rounded-full glass-pill text-slate-700 text-[11px] font-semibold';
+            ongBtn.textContent = 'Still Ongoing';
+            ongBtn.addEventListener('click', () => openStillOngoingModal(ev, n));
+
+            actions.appendChild(compBtn);
+            actions.appendChild(cancBtn);
+            actions.appendChild(ongBtn);
+          }
+        }
         if (n.type === 'nice_list_add' && n.sender_email) {
           const already = state.niceList.some(x => (x.target_email || '').toLowerCase() === n.sender_email.toLowerCase());
           const addBack = document.createElement('button');
@@ -5860,6 +6064,11 @@
 
         await restReq('PATCH', 'ss_events', `id=eq.${encodeURIComponent(state.selectedEvent.id)}`, { status: 'completed' });
         state.selectedEvent.status = 'completed';
+        await notifyEventParticipants(state.selectedEvent, {
+          type: 'event_completed',
+          title: `${state.selectedEvent.name} is officially wrapped!`,
+          body: 'Hope you loved your gift! Tap to view your event recap or add friends to your Nice List for next year.'
+        });
         document.getElementById('complete-event-confirm-box').classList.add('hidden');
         state.showManagePanel = false;
         await loadMyEvents();
@@ -6734,6 +6943,84 @@
       try { localStorage.setItem(NOTIF_BANNER_DISMISSED_KEY, 'true'); } catch (e) {}
       renderNotificationsPage();
       showToast('No worries! You can turn on browser alerts anytime in Profile → Account & Privacy.');
+    });
+
+    let activeOngoingEvent = null;
+    let activeOngoingNotif = null;
+
+    function openStillOngoingModal(ev, notif) {
+      activeOngoingEvent = ev;
+      activeOngoingNotif = notif;
+      document.getElementById('so-event-name').textContent = ev ? ev.name : '';
+      document.getElementById('so-date-input').value = (ev && ev.event_date) || '';
+      document.getElementById('so-time-input').value = (ev && ev.event_time) || '';
+      document.getElementById('so-notify-check').checked = true;
+      document.getElementById('still-ongoing-modal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    document.getElementById('so-close-btn').addEventListener('click', () => {
+      document.getElementById('still-ongoing-modal').classList.add('hidden');
+    });
+
+    document.getElementById('so-snooze-btn').addEventListener('click', async () => {
+      if (!activeOngoingEvent) return;
+      try {
+        localStorage.setItem('giftr_post_event_snooze_' + activeOngoingEvent.id, String(Date.now() + 24 * 60 * 60 * 1000));
+        localStorage.removeItem('giftr_post_event_sent_' + activeOngoingEvent.id);
+      } catch (e) {}
+      if (activeOngoingNotif && !activeOngoingNotif.is_read) {
+        await restReq('PATCH', 'ss_notifications', `id=eq.${encodeURIComponent(activeOngoingNotif.id)}`, { is_read: true }, true).catch(() => {});
+        activeOngoingNotif.is_read = true;
+      }
+      document.getElementById('still-ongoing-modal').classList.add('hidden');
+      render();
+      showToast("Got it—we'll check back in 24 hours.");
+    });
+
+    document.getElementById('so-save-date-btn').addEventListener('click', async () => {
+      if (!activeOngoingEvent) return;
+      const newDate = document.getElementById('so-date-input').value.trim();
+      const newTime = document.getElementById('so-time-input').value.trim();
+      const shouldNotify = document.getElementById('so-notify-check').checked;
+      if (!newDate) {
+        showToast('Pick a new date first.');
+        return;
+      }
+      const btn = document.getElementById('so-save-date-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      try {
+        await restReq('PATCH', 'ss_events', `id=eq.${encodeURIComponent(activeOngoingEvent.id)}`, {
+          event_date: newDate,
+          event_time: newTime || null
+        });
+        activeOngoingEvent.event_date = newDate;
+        activeOngoingEvent.event_time = newTime || null;
+        try {
+          localStorage.removeItem('giftr_post_event_snooze_' + activeOngoingEvent.id);
+          localStorage.removeItem('giftr_post_event_sent_' + activeOngoingEvent.id);
+        } catch (e) {}
+        if (shouldNotify) {
+          await notifyEventParticipants(activeOngoingEvent, {
+            type: 'date_updated',
+            title: `Date updated for ${activeOngoingEvent.name}`,
+            body: `New date: ${newDate}${newTime ? ' at ' + newTime : ''}.`
+          });
+        }
+        if (activeOngoingNotif && !activeOngoingNotif.is_read) {
+          await restReq('PATCH', 'ss_notifications', `id=eq.${encodeURIComponent(activeOngoingNotif.id)}`, { is_read: true }, true).catch(() => {});
+          activeOngoingNotif.is_read = true;
+        }
+        document.getElementById('still-ongoing-modal').classList.add('hidden');
+        render();
+        showToast(shouldNotify ? 'Date updated & participants notified!' : 'Date updated!');
+      } catch (err) {
+        showToast('Could not update event date.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save New Date';
+      }
     });
 
     loadThemeSettings();
