@@ -405,8 +405,13 @@
         </div>
 
         <div>
-          <label for="auth-pin-input" class="block text-sm font-medium text-slate-700 mb-1.5">4-Digit PIN</label>
-          <input id="auth-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <label for="auth-pin-input" class="block text-sm font-medium text-slate-700 mb-1.5">Password <span class="text-xs font-normal text-slate-400">(or legacy 4-digit PIN)</span></label>
+          <div class="relative">
+            <input id="auth-pin-input" type="password" autocomplete="current-password" placeholder="Enter your password" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <button id="auth-pin-toggle-btn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" aria-label="Show or hide password">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
 
         <button id="auth-pin-login-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
@@ -430,7 +435,7 @@
         </button>
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">Create your Giftr account</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Verify your email once, then you'll pick your @username and 4-digit PIN.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Verify your email once, then you'll pick your @username and password.</p>
         </div>
         <div>
           <label for="auth-signup-email-input" class="block text-sm font-medium text-slate-700 mb-1.5">Email Address</label>
@@ -1023,10 +1028,15 @@
         <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Privacy &amp; Security</h2>
 
         <div class="space-y-1.5">
-          <label for="profile-new-pin-input" class="block text-xs font-medium text-slate-700">4-Digit Login PIN</label>
+          <label for="profile-new-pin-input" class="block text-xs font-medium text-slate-700">Account Password <span class="text-slate-400 font-normal">(min. 6 characters)</span></label>
           <div class="flex gap-2">
-            <input id="profile-new-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="Enter 4 digits" class="flex-1 rounded-xl border border-slate-300 bg-white/95 px-3.5 py-2 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-            <button id="profile-save-pin-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Update PIN</button>
+            <div class="relative flex-1">
+              <input id="profile-new-pin-input" type="password" autocomplete="new-password" placeholder="New password (6+ chars)" class="w-full rounded-xl border border-slate-300 bg-white/95 px-3.5 py-2 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <button id="profile-pin-toggle-btn" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" aria-label="Show or hide password">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <button id="profile-save-pin-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold shrink-0">Update</button>
           </div>
           <p id="profile-pin-msg" class="hidden text-xs font-medium"></p>
         </div>
@@ -1074,8 +1084,8 @@
         </label>
 
         <div>
-          <label for="delete-account-pin" class="block text-xs font-medium text-rose-900 mb-1">Enter your 4-Digit PIN to confirm <span class="font-normal">(or type DELETE if no PIN set)</span></label>
-          <input id="delete-account-pin" type="password" placeholder="4-digit PIN or DELETE" class="w-full rounded-xl border border-rose-300 bg-white px-3.5 py-2 text-sm text-center" />
+          <label for="delete-account-pin" class="block text-xs font-medium text-rose-900 mb-1">Enter your password to confirm <span class="font-normal">(or legacy PIN / type DELETE)</span></label>
+          <input id="delete-account-pin" type="password" autocomplete="current-password" placeholder="Password, legacy PIN, or DELETE" class="w-full rounded-xl border border-rose-300 bg-white px-3.5 py-2 text-sm text-center" />
         </div>
 
         <p id="delete-account-error" class="hidden text-xs text-rose-700 font-semibold"></p>
@@ -1612,7 +1622,7 @@
             <p class="text-xs font-bold text-slate-900">Is the gift exchange done?</p>
             <p class="text-[11px] text-slate-600 mt-0.5">Completing moves this event to <strong>Archived</strong> on My Events, or you can delete it instead.</p>
           </div>
-          <input id="complete-event-pin" type="password" placeholder="Enter your 4-digit PIN (or COMPLETE)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-center" />
+          <input id="complete-event-pin" type="password" autocomplete="current-password" placeholder="Enter your password (or COMPLETE)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-center" />
           <p id="complete-event-error" class="hidden text-xs text-rose-600 font-medium"></p>
           <div class="flex gap-2 flex-wrap">
             <button id="confirm-complete-event-btn" type="button" class="flex-1 py-2 px-3 rounded-full bg-emerald-600 text-white text-xs font-semibold">Mark Complete</button>
@@ -1999,8 +2009,8 @@
           <input id="ma-other-email" type="email" placeholder="other@email.com" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
         </div>
         <div>
-          <label for="ma-other-pin" class="block font-semibold text-slate-700 mb-1">Other Account 4-Digit PIN</label>
-          <input id="ma-other-pin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-center font-mono tracking-widest" />
+          <label for="ma-other-pin" class="block font-semibold text-slate-700 mb-1">Other Account Password <span class="font-normal text-slate-400">(or legacy PIN)</span></label>
+          <input id="ma-other-pin" type="password" autocomplete="current-password" placeholder="Password or legacy 4-digit PIN" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-center" />
         </div>
         <div>
           <label for="ma-winner-select" class="block font-semibold text-slate-700 mb-1">Winning Account (Login to Keep)</label>
@@ -2126,7 +2136,7 @@
       <div id="ob-step-1" class="space-y-4">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">Set up your account</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Pick a username for friends to find you and a 4-digit PIN for instant login.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Pick a username for friends to find you and a password for quick login.</p>
         </div>
         <div>
           <label for="ob-username" class="block text-xs font-semibold text-slate-700 mb-1">Username <span class="text-rose-500">*</span></label>
@@ -2134,8 +2144,13 @@
           <p id="ob-username-preview" class="text-[11px] text-slate-400 mt-1">Friends can add you with <span class="font-semibold text-emerald-700">@username</span></p>
         </div>
         <div>
-          <label for="ob-pin" class="block text-xs font-semibold text-slate-700 mb-1">4-Digit Login PIN <span class="text-rose-500">*</span></label>
-          <input id="ob-pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full rounded-xl border border-slate-300 bg-white/95 px-3.5 py-2.5 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <label for="ob-pin" class="block text-xs font-semibold text-slate-700 mb-1">Password <span class="text-rose-500">*</span> <span class="font-normal text-slate-400">(min. 6 characters)</span></label>
+          <div class="relative">
+            <input id="ob-pin" type="password" autocomplete="new-password" placeholder="Create a password (6+ chars)" class="w-full rounded-xl border border-slate-300 bg-white/95 px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <button id="ob-pin-toggle-btn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" aria-label="Show or hide password">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
         <p id="ob-step1-err" class="hidden text-xs text-rose-600 font-medium"></p>
         <button id="ob-step1-next-btn" type="button" class="w-full py-3 px-4 rounded-full bg-emerald-600 text-white text-sm font-semibold shadow-sm">Continue</button>
@@ -2479,6 +2494,30 @@
       if (parts && parts.length > 0 && parts[0].email) return parts[0].email.toLowerCase();
 
       throw new Error(`No account found for username "${raw}". Try your email address!`);
+    }
+
+    async function signInWithPasswordOrLegacyPin(email, secret) {
+      const primary = await withTimeout(sb.auth.signInWithPassword({ email, password: secret }), 10000);
+      if (!primary.error) return { data: primary.data, error: null, usedLegacyPin: false };
+      if (/^\d{4}$/.test(secret)) {
+        const legacy = await withTimeout(sb.auth.signInWithPassword({ email, password: 'SS_PIN_' + secret }), 10000);
+        if (!legacy.error) return { data: legacy.data, error: null, usedLegacyPin: true };
+      }
+      return { data: primary.data, error: primary.error, usedLegacyPin: false };
+    }
+
+    function wirePasswordToggle(inputId, btnId) {
+      const btn = document.getElementById(btnId);
+      const inp = document.getElementById(inputId);
+      if (!btn || !inp) return;
+      btn.addEventListener('click', () => {
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        btn.innerHTML = show
+          ? '<i data-lucide="eye-off" class="w-4 h-4"></i>'
+          : '<i data-lucide="eye" class="w-4 h-4"></i>';
+        if (window.lucide) window.lucide.createIcons();
+      });
     }
 
     function getQueryEventCode() {
@@ -4277,8 +4316,8 @@
       const pin = document.getElementById('profile-new-pin-input').value.trim();
       const msgEl = document.getElementById('profile-pin-msg');
       msgEl.classList.add('hidden');
-      if (!/^\d{4}$/.test(pin)) {
-        msgEl.textContent = 'Enter exactly 4 numbers.';
+      if (pin.length < 6) {
+        msgEl.textContent = 'Password must be at least 6 characters.';
         msgEl.className = 'text-xs font-medium text-rose-600';
         return;
       }
@@ -4286,17 +4325,17 @@
       btn.disabled = true;
       btn.textContent = 'Saving...';
       try {
-        const { error } = await withTimeout(sb.auth.updateUser({ password: 'SS_PIN_' + pin }), 8000);
+        const { error } = await withTimeout(sb.auth.updateUser({ password: pin }), 8000);
         if (error) throw error;
         document.getElementById('profile-new-pin-input').value = '';
-        msgEl.textContent = '4-digit PIN updated!';
+        msgEl.textContent = 'Password updated!';
         msgEl.className = 'text-xs font-medium text-emerald-700';
       } catch (err) {
-        msgEl.textContent = err.message || 'Could not update PIN.';
+        msgEl.textContent = err.message || 'Could not update password.';
         msgEl.className = 'text-xs font-medium text-rose-600';
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Update PIN';
+        btn.textContent = 'Update';
       }
     });
 
@@ -4808,7 +4847,7 @@
     }
 
     const GIFTR_FAQS = [
-      ['How do I log in without waiting for an email link?', 'Open Profile, tap your Profile Card at the top, and set a 4-digit PIN under Privacy & Security. Next time, tap "Have a 4-digit PIN? Log in with PIN" and sign in with your email or @username.'],
+      ['How do I log in without waiting for an email link?', 'Log in directly with your email or @username and password. You can set or update your password anytime under Profile → Account & Privacy (existing 4-digit PINs still work until you upgrade).'],
       ['What is the difference between "Already drew names" and "Draw in the app"?', '"Already drew names" is for groups who picked names in person (like out of a bowl) and just want to share wishlists. "Draw in the app" secretly shuffles everyone with Spin to Reveal and locks each match so it cannot be changed.'],
       ['How do Exceptions / Exclusions work (One-way vs. Mutual)?', 'In Draw in the app mode, toggle Exceptions On to stop specific pairs from drawing each other. Mutual (↔) blocks both people from drawing each other; One-way (→) only blocks Person A from drawing Person B. You need at least 3 participants.'],
       ['Why does an exception show an error when I try to draw?', 'If your rules make a valid Secret Santa impossible (for example, someone is blocked from drawing every other person, or fewer than 3 people remain), Giftr tells you why so you can remove a rule or add another participant.'],
@@ -4871,7 +4910,7 @@
         return;
       }
       if (!pinVal) {
-        errEl.textContent = 'Enter your 4-digit PIN (or DELETE if you never set a PIN).';
+        errEl.textContent = 'Enter your password (or DELETE if you never set one).';
         errEl.classList.remove('hidden');
         return;
       }
@@ -4880,12 +4919,9 @@
       btn.disabled = true;
       btn.textContent = 'Deleting...';
       try {
-        if (/^\d{4}$/.test(pinVal)) {
-          const { data, error } = await withTimeout(sb.auth.signInWithPassword({
-            email: state.sessionUser.email,
-            password: 'SS_PIN_' + pinVal
-          }), 8000);
-          if (error) throw new Error('Incorrect 4-digit PIN.');
+        if (pinVal.toUpperCase() !== 'DELETE') {
+          const { data, error } = await signInWithPasswordOrLegacyPin(state.sessionUser.email, pinVal);
+          if (error) throw new Error('Incorrect password.');
           if (data && data.session) state.accessToken = data.session.access_token;
         } else if (pinVal.toUpperCase() !== 'DELETE') {
           throw new Error('Enter your 4-digit PIN or type DELETE.');
@@ -4990,8 +5026,8 @@
       const pin = document.getElementById('auth-pin-input').value.trim();
       const errEl = document.getElementById('auth-error');
       errEl.classList.add('hidden');
-      if (!rawId || !/^\d{4}$/.test(pin)) {
-        errEl.textContent = 'Enter your email/username and 4-digit PIN.';
+      if (!rawId || pin.length < 4) {
+        errEl.textContent = 'Enter your email/username and password.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -5000,7 +5036,7 @@
       btn.textContent = 'Logging in...';
       try {
         const email = await resolveLoginEmail(rawId);
-        const { data, error } = await withTimeout(sb.auth.signInWithPassword({ email, password: 'SS_PIN_' + pin }), 10000);
+        const { data, error, usedLegacyPin } = await signInWithPasswordOrLegacyPin(email, pin);
         if (error) throw error;
         state.sessionUser = data.user;
         state.accessToken = data.session ? data.session.access_token : null;
@@ -5013,9 +5049,13 @@
           render();
         }
         maybeStartOnboardingOrTutorial();
-        showToast('Logged in with PIN!');
+        showToast(usedLegacyPin
+          ? 'Logged in! Tip: Upgrade your 4-digit PIN to a password in Profile → Account & Privacy.'
+          : 'Welcome back!');
       } catch (err) {
-        errEl.textContent = 'Incorrect email/username or PIN.';
+        errEl.textContent = (err && err.message && /No account found|timeout|Failed to fetch/i.test(err.message))
+          ? err.message
+          : 'Incorrect email/username or password.';
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
@@ -6070,7 +6110,7 @@
       errEl.classList.add('hidden');
 
       if (!pinVal) {
-        errEl.textContent = 'Enter your 4-digit PIN (or type COMPLETE if you have no PIN).';
+        errEl.textContent = 'Enter your password (or type COMPLETE if you have no password).';
         errEl.classList.remove('hidden');
         return;
       }
@@ -6079,14 +6119,9 @@
       btn.disabled = true;
       btn.textContent = 'Completing...';
       try {
-        if (/^\d{4}$/.test(pinVal)) {
-          const { error } = await withTimeout(sb.auth.signInWithPassword({
-            email: state.sessionUser.email,
-            password: 'SS_PIN_' + pinVal
-          }), 8000);
-          if (error) throw new Error('Incorrect 4-digit PIN.');
-        } else if (pinVal.toUpperCase() !== 'COMPLETE') {
-          throw new Error('Enter your 4-digit PIN or type COMPLETE.');
+        if (pinVal.toUpperCase() !== 'COMPLETE') {
+          const { error } = await signInWithPasswordOrLegacyPin(state.sessionUser.email, pinVal);
+          if (error) throw new Error('Incorrect password.');
         }
 
         await restReq('PATCH', 'ss_events', `id=eq.${encodeURIComponent(state.selectedEvent.id)}`, { status: 'completed' });
@@ -6487,8 +6522,8 @@
         errEl.classList.remove('hidden');
         return;
       }
-      if (!/^\d{4}$/.test(otherPin)) {
-        errEl.textContent = 'Enter the 4-digit PIN for that account.';
+      if (!otherPin || otherPin.length < 4) {
+        errEl.textContent = 'Enter the password (or legacy 4-digit PIN) for that account.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -6496,16 +6531,26 @@
       btn.disabled = true;
       btn.textContent = 'Verifying...';
       try {
-        // Verify other account's PIN without overwriting current session
-        const authRes = await withTimeout(
+        // Verify other account's password (or legacy 4-digit PIN) without overwriting current session
+        let authRes = await withTimeout(
           fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
             method: 'POST',
             headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: otherEmail, password: 'SS_PIN_' + otherPin })
+            body: JSON.stringify({ email: otherEmail, password: otherPin })
           }),
           8000
         );
-        if (!authRes.ok) throw new Error('Incorrect email or 4-digit PIN for that account.');
+        if (!authRes.ok && /^\d{4}$/.test(otherPin)) {
+          authRes = await withTimeout(
+            fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+              method: 'POST',
+              headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: otherEmail, password: 'SS_PIN_' + otherPin })
+            }),
+            8000
+          );
+        }
+        if (!authRes.ok) throw new Error('Incorrect email or password for that account.');
 
         btn.textContent = 'Merging...';
         const curEmail = state.sessionUser.email.toLowerCase();
@@ -6889,8 +6934,8 @@
         errEl.classList.remove('hidden');
         return;
       }
-      if (!/^\d{4}$/.test(pin)) {
-        errEl.textContent = 'Enter a 4-digit numeric PIN.';
+      if (pin.length < 6) {
+        errEl.textContent = 'Password must be at least 6 characters.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -6907,8 +6952,8 @@
           email: myEmail,
           username,
           avatar_url: state.myAvatarUrl
-        }, false, 'resolution=merge-duplicates');
-        const { error: pinErr } = await withTimeout(sb.auth.updateUser({ password: 'SS_PIN_' + pin }), 8000);
+        }, true, 'resolution=merge-duplicates');
+        const { error: pinErr } = await withTimeout(sb.auth.updateUser({ password: pin }), 8000);
         if (pinErr) throw pinErr;
         state.myUsername = username;
         render();
@@ -7053,6 +7098,9 @@
       }
     });
 
+    wirePasswordToggle('auth-pin-input', 'auth-pin-toggle-btn');
+    wirePasswordToggle('profile-new-pin-input', 'profile-pin-toggle-btn');
+    wirePasswordToggle('ob-pin', 'ob-pin-toggle-btn');
     loadThemeSettings();
     initApp().then(() => {
       maybeStartOnboardingOrTutorial();
